@@ -86,6 +86,7 @@ export interface SaveRenewalAttemptInput {
 
 export interface ApproveRenewalAttemptInput {
   consentGranted: boolean;
+  consentEvidenceReference: string;
   templateApproved: boolean;
   policyApproved: boolean;
   comment?: string;

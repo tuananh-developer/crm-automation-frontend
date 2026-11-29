@@ -114,8 +114,10 @@ export interface CustomerChurnAssessment {
 /** WF15 - Strategic Account Health snapshot types. */
 export type AccountHealthStatus =
   | "HEALTHY"
+  | "GOOD"
   | "AT_RISK"
   | "CRITICAL"
+  | "INSUFFICIENT_DATA"
   | "INSUFFICIENT_DATA"
   | string;
 

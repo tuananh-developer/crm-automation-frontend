@@ -72,22 +72,18 @@ export async function getCustomerChurnAssessments(
 
 /**
  * WF15 - Strategic Account Health snapshots.
- * Backend: GET /api/v1/account-health/snapshots/:customerId
- * Falls back gracefully to an empty array if the route requires internal service auth or is unavailable.
+ * Backend: GET /api/v1/customers/:customerId/health-assessments
+ * Uses the authenticated user endpoint and preserves authorization/server errors.
  */
 export async function getCustomerHealthSnapshots(
   customerId: string,
 ): Promise<AccountHealthSnapshot[]> {
-  try {
-    const response = await apiClient.get<
-      AccountHealthSnapshot[] | { data?: AccountHealthSnapshot[] }
-    >(`/account-health/snapshots/${encodeURIComponent(customerId)}`);
-    const body = response.data;
-    if (Array.isArray(body)) {
-      return body;
-    }
-    return Array.isArray(body?.data) ? body.data : [];
-  } catch {
-    return [];
+  const response = await apiClient.get<
+    AccountHealthSnapshot[] | { data?: AccountHealthSnapshot[] }
+  >(`/customers/${encodeURIComponent(customerId)}/health-assessments`);
+  const body = response.data;
+  if (Array.isArray(body)) {
+    return body;
   }
+  return Array.isArray(body?.data) ? body.data : [];
 }

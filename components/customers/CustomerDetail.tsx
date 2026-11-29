@@ -165,7 +165,7 @@ function churnRiskTone(level: string): BadgeTone {
 
 function healthStatusTone(status: string): BadgeTone {
   const normalized = status.toUpperCase();
-  if (normalized === "HEALTHY") return "success";
+  if (normalized === "HEALTHY" || normalized === "GOOD") return "success";
   if (normalized === "AT_RISK") return "warning";
   if (normalized === "CRITICAL") return "danger";
   return "neutral";
