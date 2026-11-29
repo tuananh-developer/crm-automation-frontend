@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -28,6 +28,7 @@ import {
   getCustomer,
   getCustomerChurnAssessments,
   getCustomerHealthSnapshots,
+  updateCustomerStrategicStatus,
 } from "@/services/customer.service";
 import { listContracts } from "@/services/renewal.service";
 import { ASSIGNMENT_TYPE_LABELS } from "@/types/segment";
@@ -165,7 +166,7 @@ function churnRiskTone(level: string): BadgeTone {
 
 function healthStatusTone(status: string): BadgeTone {
   const normalized = status.toUpperCase();
-  if (normalized === "HEALTHY") return "success";
+  if (normalized === "HEALTHY" || normalized === "GOOD") return "success";
   if (normalized === "AT_RISK") return "warning";
   if (normalized === "CRITICAL") return "danger";
   return "neutral";
@@ -430,6 +431,25 @@ function CustomerContractCard({ contract }: { contract: CustomerContract }) {
 
 function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
+
+  const strategicStatusMutation = useMutation({
+    mutationFn: (isStrategic: boolean) =>
+      updateCustomerStrategicStatus(customer.id, isStrategic),
+    onSuccess: (result) => {
+      queryClient.setQueryData<CustomerDetail>(
+        ["customers", customer.id],
+        (current) =>
+          current ? { ...current, isStrategic: result.isStrategic } : current,
+      );
+      void queryClient.invalidateQueries({
+        queryKey: ["customers", customer.id],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["customers"],
+      });
+    },
+  });
 
   const churnQuery = useQuery({
     queryKey: ["customers", customer.id, "churn-assessments"],
@@ -483,8 +503,29 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
                 <Layers />
                 {customer.segmentCount} segment
               </Badge>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={strategicStatusMutation.isPending}
+                onClick={() =>
+                  strategicStatusMutation.mutate(!customer.isStrategic)
+                }
+              >
+                {strategicStatusMutation.isPending
+                  ? "Đang cập nhật…"
+                  : customer.isStrategic
+                    ? "Bỏ gắn cờ Strategic"
+                    : "Đánh dấu Strategic"}
+              </Button>
             </div>
           </div>
+          {strategicStatusMutation.isError ? (
+            <p className="text-sm text-red-600" role="alert">
+              Không thể cập nhật trạng thái Strategic:{" "}
+              {getApiErrorMessage(strategicStatusMutation.error)}
+            </p>
+          ) : null}
 
           <div className="grid gap-4 border-t border-[#edf0ee] pt-4 sm:grid-cols-2">
             <Row icon={Mail} label="Email" value={customer.email} />
@@ -660,6 +701,23 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
             <CardContent className="flex items-center gap-2 p-5 text-sm text-gray-500">
               <Loader2 className="size-4 animate-spin text-[#173b2b]" />
               Đang tải lịch sử Account Health…
+            </CardContent>
+          </Card>
+        ) : healthQuery.isError ? (
+          <Card>
+            <CardContent className="flex flex-wrap items-center justify-between gap-3 p-5">
+              <p className="text-sm text-red-600" role="alert">
+                Không tải được lịch sử Account Health:{" "}
+                {getApiErrorMessage(healthQuery.error)}
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void healthQuery.refetch()}
+              >
+                Thử lại
+              </Button>
             </CardContent>
           </Card>
         ) : healthSnapshots.length > 0 ? (

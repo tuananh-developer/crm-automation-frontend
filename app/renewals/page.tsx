@@ -134,9 +134,10 @@ function RenewalsWorkbenchContent() {
   const [draftContent, setDraftContent] = useState<string>("");
 
   // Approval attestation state
-  const [consentGranted, setConsentGranted] = useState<boolean>(true);
-  const [templateApproved, setTemplateApproved] = useState<boolean>(true);
-  const [policyApproved, setPolicyApproved] = useState<boolean>(true);
+  const [consentGranted, setConsentGranted] = useState<boolean>(false);
+  const [consentEvidenceReference, setConsentEvidenceReference] = useState<string>("");
+  const [templateApproved, setTemplateApproved] = useState<boolean>(false);
+  const [policyApproved, setPolicyApproved] = useState<boolean>(false);
   const [approvalComment, setApprovalComment] = useState<string>("");
 
   const customersQuery = useQuery({
@@ -257,12 +258,17 @@ function RenewalsWorkbenchContent() {
     mutationFn: (attemptId: string) =>
       approveRenewalAttempt(attemptId, {
         consentGranted,
+        consentEvidenceReference: consentEvidenceReference.trim(),
         templateApproved,
         policyApproved,
         comment: approvalComment.trim() || undefined,
       }),
     onSuccess: () => {
       setApprovalComment("");
+      setConsentGranted(false);
+      setConsentEvidenceReference("");
+      setTemplateApproved(false);
+      setPolicyApproved(false);
       queryClient.invalidateQueries({
         queryKey: ["renewal-attempts", activeContract?.id],
       });
@@ -813,8 +819,9 @@ function RenewalsWorkbenchContent() {
                             <code className={styles.codeText}>
                               POST /api/v1/renewal-attempts/:attemptId/approve
                             </code>
-                            . Backend independently verifies customer
-                            contactability and contract grounding.
+                            . A valid email and absence of opt-out markers are
+                            contactability checks, not proof of consent. Record
+                            the external consent evidence reference below.
                           </span>
                         </div>
 
@@ -828,9 +835,9 @@ function RenewalsWorkbenchContent() {
                               }
                             />
                             <span>
-                              <strong>Customer consent verified</strong> —
-                              Customer has valid outreach email and no opt-out
-                              marker.
+                              <strong>Explicit customer consent verified</strong> —
+                              I checked the customer&apos;s recorded consent evidence
+                              outside this form.
                             </span>
                           </label>
 
@@ -866,6 +873,23 @@ function RenewalsWorkbenchContent() {
 
                         <label className={styles.field}>
                           <span className={styles.fieldLabel}>
+                            Consent evidence reference (required)
+                          </span>
+                          <input
+                            type="text"
+                            className={styles.textInput}
+                            maxLength={200}
+                            placeholder="CRM consent record ID, signed form reference, or source ticket"
+                            value={consentEvidenceReference}
+                            onChange={(event) =>
+                              setConsentEvidenceReference(event.target.value)
+                            }
+                            required
+                          />
+                        </label>
+
+                        <label className={styles.field}>
+                          <span className={styles.fieldLabel}>
                             Reviewer comment (optional)
                           </span>
                           <textarea
@@ -884,7 +908,11 @@ function RenewalsWorkbenchContent() {
                           className={styles.primaryButton}
                           disabled={
                             approveAttemptMutation.isPending ||
-                            activeAttempt.status === "SENT"
+                            activeAttempt.status === "SENT" ||
+                            !consentGranted ||
+                            !consentEvidenceReference.trim() ||
+                            !templateApproved ||
+                            !policyApproved
                           }
                           onClick={() =>
                             approveAttemptMutation.mutate(activeAttempt.id)
