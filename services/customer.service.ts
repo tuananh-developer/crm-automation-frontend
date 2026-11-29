@@ -87,3 +87,20 @@ export async function getCustomerHealthSnapshots(
   }
   return Array.isArray(body?.data) ? body.data : [];
 }
+
+export interface UpdateCustomerStrategicStatusResponse {
+  id: string;
+  isStrategic: boolean;
+  markedBy: string;
+}
+
+export async function updateCustomerStrategicStatus(
+  customerId: string,
+  isStrategic: boolean,
+): Promise<UpdateCustomerStrategicStatusResponse> {
+  const response = await apiClient.patch<UpdateCustomerStrategicStatusResponse>(
+    `/customers/${encodeURIComponent(customerId)}/strategic-status`,
+    { isStrategic },
+  );
+  return response.data;
+}

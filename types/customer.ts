@@ -17,6 +17,10 @@ export interface Customer {
   industry: string | null;
   /** Whether the customer is flagged as a strategic account (WF15 Account Health). */
   isStrategic?: boolean;
+  /** Last user who explicitly changed the strategic-account flag. */
+  strategicMarkedBy?: string | null;
+  /** Timestamp of the last explicit strategic-account change. */
+  strategicMarkedAt?: string | null;
   /** Free-form varchar in the schema, e.g. CONVERTED. */
   status: string | null;
   createdBy: string;
@@ -117,7 +121,6 @@ export type AccountHealthStatus =
   | "GOOD"
   | "AT_RISK"
   | "CRITICAL"
-  | "INSUFFICIENT_DATA"
   | "INSUFFICIENT_DATA"
   | string;
 
