@@ -28,43 +28,49 @@
 
 ---
 
-## 🖥️ 3. Các phân hệ chức năng chính
+## 🖥️ 3. Các phân hệ chức năng đang có trên main
 
-### 1. 📊 Executive Dashboard (`/`)
-- Tổng hợp các chỉ số KPI theo thời gian thực: Tổng số Leads, Tỷ lệ chuyển đổi khách hàng, Số lượng Lead tiềm năng cao (`HOT`), Số lượng chuỗi kịch bản đang chạy.
-- Phân bố trạng thái phễu Lead (New $\rightarrow$ Qualifying $\rightarrow$ Qualified $\rightarrow$ Converted $\rightarrow$ Lost).
-- Lối tắt tác vụ nhanh (Tạo Lead, Rà soát tác vụ cần duyệt, Quét dọn dữ liệu).
+### 1. Executive Dashboard (`/`)
+- Hiển thị danh sách lead gần đây, trạng thái lead trong phần dữ liệu đã tải và số review tasks đọc được từ API.
+- Đây là dashboard overview ban đầu, **chưa phải dashboard KPI read model toàn hệ thống**. Các số liệu chuyển đổi/workflow/customer-health cần được lấy từ backend dashboard APIs trước khi được xem là KPI toàn workspace.
 
-### 2. 👥 Quản lý Khách hàng tiềm năng (`/leads`)
-- **Bảng dữ liệu Lead**: Hỗ trợ tìm kiếm từ khóa, phân trang, lọc nâng cao theo Nguồn Lead (Lead Sources), Chủ sở hữu (Owner) và Trạng thái vòng đời.
-- **Thêm mới Lead**: Form Drawer tiện lợi với cơ chế tự động chọn nguồn khả dụng đầu tiên.
-- **Trang chi tiết Lead**:
-  - Huy hiệu **AI Qualification** (BANT/CHAMP score, lý do phân loại).
-  - Đồng hồ đo **AI Lead Score** (Thang 0-100, nhãn HOT/WARM/COLD kèm các yếu tố giải thích).
-  - Khối **AI Company Enrichment** (Thông tin doanh nghiệp, website, quy mô, liên hệ LinkedIn).
-  - Dòng thời gian lịch sử tương tác (Interactions timeline).
-  - Nút chuyển đổi Lead sang Khách hàng chính thức (**Convert to Customer**).
+### 2. Lead Pipeline (`/leads`, `/qualification`)
+- Quản lý Lead, nguồn, owner, vòng đời và trang chi tiết.
+- Hiển thị qualification, enrichment/scoring history khi backend có kết quả.
+- Enrichment hiện có backend mock adapter cho development/test; không được hiểu là đã kết nối provider enrichment production.
 
-### 3. ⚡ Chuỗi kịch bản chăm sóc khách hàng (`/follow-ups`)
-- **Trình tạo kịch bản trực quan (Sequence Builder)**: Thiết lập chuỗi các bước (Steps) gửi Email, SMS hoặc Webhook với độ trễ tùy biến (Delay minutes/hours).
-- **Ghi danh Lead (Enrollment)**: Gắn Lead vào kịch bản nuôi dưỡng phù hợp, có cơ chế chống ghi danh trùng lặp.
-- **Lịch sử thực thi (Execution History)**: Theo dõi trạng thái từng bước (`PENDING`, `RUNNING`, `SUCCESS`, `FAILED`, `RETRYING`), mã tin nhắn và nhật ký lỗi.
+### 3. Follow-up Cadence (`/follow-ups`)
+- Quản lý sequence, steps, enrollment và execution history.
+- Backend hiện chỉ hỗ trợ delivery action `EMAIL / SEND_EMAIL`; các kênh SMS/Webhook chưa được triển khai như adapter gửi thật và active unsupported actions bị backend từ chối.
 
-### 4. 💼 Quản lý Khách hàng & Phân khúc (`/customers`, `/segments`)
-- Danh bạ khách hàng đã chuyển đổi, bảo mật tuyệt đối không để lộ dữ liệu nhạy cảm.
-- Bộ tạo phân khúc theo quy tắc động (Dynamic JSON Rules: quy mô công ty, doanh thu, ngành nghề) và kích hoạt đánh giá phân khúc tự động.
+### 4. Customers & Segmentation (`/customers`, `/customers/[id]`, `/segments`)
+- Danh sách/chi tiết customer và phân khúc theo rule.
+- Hiển thị churn assessment history và account-health history.
+- Có thao tác gắn/bỏ cờ Strategic Account; backend giới hạn theo Admin hoặc Sales sở hữu customer.
+- Phần Customer 360 hợp nhất, Conversation Intelligence và Feedback tabs chưa có trong frontend main tại thời điểm README này được cập nhật.
 
-### 5. 📬 Hộp thư duyệt xét AI (`/review`)
-- Trung tâm **Human-in-the-Loop Review**: Nơi các Lead có độ tự tin AI thấp ($< 0.80$) hoặc có ngoại lệ cần phê duyệt của con người.
-- Nhân viên có thể đưa ra quyết định: **APPROVE**, **REJECT** hoặc **MODIFY** kèm nhận xét phản hồi.
-- Tích hợp chuông thông báo (Notifications) theo thời gian thực.
+### 5. Human Review & Data Cleaning (`/review`, `/data-cleaning`)
+- Hộp thư xử lý ReviewTask.
+- Tạo scan, xem finding và gửi yêu cầu apply các thay đổi được backend revalidate.
 
-### 6. 🧹 AI CRM Data Cleaning Studio (`/data-cleaning`)
-- Quét toàn diện cơ sở dữ liệu CRM để phát hiện các trường hợp dữ liệu rác, lỗi format:
-  - Email sai cú pháp hoặc dùng tên miền tạm.
-  - Số điện thoại thiếu mã quốc gia hoặc sai độ dài.
-  - Họ tên bị dính ký tự lạ, khoảng trắng thừa hoặc lỗi viết hoa.
-- Báo cáo phân tích bất thường trực quan và nút **Áp dụng chuẩn hóa** (Apply Fixes) một chạm.
+### 6. T12 workbenches
+- Next Best Action: `/next-best-actions`
+- Quote & Proposal: `/quotes`
+- Contract Renewal: `/renewals`
+- Sales Meetings: `/sales-meetings`
+
+### 7. Authentication (`/login`, `/register`)
+- Đăng nhập và đăng ký tài khoản theo role mặc định do backend quyết định.
+- Backend có API Admin user management; giao diện quản trị users chưa có route riêng trên frontend main.
+
+### Phạm vi chưa nên coi là nghiệm thu
+- Dashboard backend read models và KPI toàn workspace.
+- CustomerTask user-facing lifecycle và WorkflowRun history/detail screens.
+- Conversation Intelligence / Customer Feedback UI.
+- Admin user-management UI.
+- Live n8n import/runtime evidence cho 15 workflows.
+
+Các hạn chế trên là các phần chưa có trên frontend main hoặc chưa có bằng chứng nghiệm thu; không suy ra chúng đã hoàn tất chỉ từ workflow JSON hoặc backend service.
 
 ---
 
@@ -72,27 +78,31 @@
 
 ```text
 crm-automation-frontend/
-├── app/                       # Next.js App Router Pages
-│   ├── customers/             # Quản lý khách hàng
-│   ├── data-cleaning/         # Phân hệ AI Data Cleaning Agent
-│   ├── follow-ups/            # Quản lý kịch bản chăm sóc & thực thi
-│   ├── leads/                 # Quản lý danh sách & chi tiết Lead
-│   ├── review/                # Hộp thư duyệt xét con người (Human Review)
-│   ├── segments/              # Phân khúc khách hàng tự động
-│   ├── layout.tsx             # Root Layout (Sidebar, Topbar, QueryClient Provider)
-│   └── page.tsx               # Executive Dashboard chính
-├── components/                # Reusable UI Components (Buttons, Dialogs, Tables, Cards)
-├── hooks/                     # Custom React Hooks (useLeads, useFollowUps, v.v.)
-├── lib/                       # Utility functions, axios client setup
-├── services/                  # API Service layer gọi Backend NestJS
-├── types/                     # TypeScript definitions đồng bộ với Backend
-├── public/                    # Static Assets (Logos, Icons)
-├── package.json
-└── tsconfig.json
+├── app/                         # Next.js App Router
+│   ├── customers/               # Customer list/detail
+│   ├── data-cleaning/           # Data Cleaning workbench
+│   ├── follow-ups/              # Sequences, enrollments and execution history
+│   ├── leads/                   # Lead list/detail
+│   ├── login/, register/        # Authentication
+│   ├── next-best-actions/       # WF10
+│   ├── qualification/           # Lead qualification workbench
+│   ├── quotes/                  # WF12
+│   ├── renewals/                # WF13
+│   ├── review/                  # Human review
+│   ├── sales-meetings/          # WF11
+│   ├── segments/                # Customer segmentation
+│   └── page.tsx                 # Dashboard overview
+├── components/                  # Reusable UI and workbench components
+├── hooks/                       # Custom React hooks
+├── lib/                         # HTTP client and shared utilities
+├── services/                    # Backend API service layer
+├── types/                       # TypeScript API/domain contracts
+├── public/                      # Static assets
+└── package.json
 ```
 
 ---
-
+ 
 ## 🛠️ 5. Hướng dẫn cài đặt & Khởi chạy
 
 ### Yêu cầu tiên quyết:
