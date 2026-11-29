@@ -85,3 +85,14 @@ export function getApiErrorMessage(error: unknown): string {
 
   return "Unexpected error.";
 }
+
+/** Generate a bounded idempotency key (<= 120 chars) for workflow ingress APIs. */
+export function createIdempotencyKey(prefix = "req"): string {
+  const safePrefix = prefix.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 20) || "req";
+  const token =
+    typeof globalThis.crypto !== "undefined" &&
+    typeof globalThis.crypto.randomUUID === "function"
+      ? globalThis.crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+  return `${safePrefix}-${token}`.slice(0, 120);
+}

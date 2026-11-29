@@ -1,4 +1,4 @@
-import { apiClient } from "./api-client";
+import { apiClient, createIdempotencyKey } from "./api-client";
 import type {
   AccountHealthSnapshot,
   Customer,
@@ -40,7 +40,9 @@ export async function getCustomers(
 }
 
 export async function getCustomer(id: string): Promise<CustomerDetail> {
-  const response = await apiClient.get<CustomerDetail>(`/customers/${id}`);
+  const response = await apiClient.get<CustomerDetail>(
+    `/customers/${encodeURIComponent(id)}`,
+  );
   return response.data;
 }
 
@@ -58,13 +60,7 @@ export async function getCustomer360(id: string): Promise<Customer360Response> {
  * Build a bounded Idempotency-Key (<= 120 chars) for POST /customers/:id/360/trigger.
  */
 export function createCustomer360IdempotencyKey(): string {
-  if (
-    typeof globalThis.crypto !== "undefined" &&
-    typeof globalThis.crypto.randomUUID === "function"
-  ) {
-    return `wf05-${globalThis.crypto.randomUUID()}`;
-  }
-  return `wf05-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+  return createIdempotencyKey("wf05");
 }
 
 /**

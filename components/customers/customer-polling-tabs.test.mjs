@@ -778,3 +778,95 @@ test('CustomerFeedbackTab covers pending/NEW, PROCESSED, ESCALATED, FAILED, and 
     apiClientMod.apiClient.get = originalGet;
   }
 });
+
+test('createTranscript supplies Idempotency-Key when meetingId/sourceEventId are omitted and CustomerConversationsTab reuses key across retries', async () => {
+  setupMockWindow();
+  const apiClientMod = loadFrontendModule('services/api-client.ts');
+  const convServiceMod = loadFrontendModule('services/conversation.service.ts');
+  const { CustomerConversationsTab } = loadFrontendModule(
+    'components/customers/CustomerConversationsTab.tsx',
+  );
+
+  const originalPost = apiClientMod.apiClient.post;
+  const recorded = [];
+  let shouldFail = false;
+
+  apiClientMod.apiClient.post = async (url, body, config) => {
+    recorded.push({ url, body, headers: config?.headers ?? {} });
+    if (shouldFail) {
+      const err = new Error('Temporary gateway error');
+      err.response = { status: 502 };
+      throw err;
+    }
+    return {
+      data: {
+        message: 'Queued',
+        transcriptId: 'tx-idem-1',
+        workflowRunId: 'run-tx-1',
+        processingStatus: 'PENDING',
+      },
+    };
+  };
+
+  try {
+    // 1. Direct createTranscript without meetingId/sourceEventId sends Idempotency-Key header
+    await convServiceMod.createTranscript({
+      customerId: 'cust-wf09',
+      sourceType: 'CALL',
+      content: 'Customer agreed on renewal timeline.',
+    });
+    assert.equal(recorded.length, 1);
+    assert.equal(recorded[0].url, '/conversation-transcripts');
+    const autoKey = recorded[0].headers['Idempotency-Key'];
+    assert.equal(typeof autoKey, 'string');
+    assert.ok(autoKey.startsWith('wf09-') && autoKey.length <= 120);
+
+    // 2. When caller passes body idempotencyKey directly, avoid sending a second conflicting header
+    await convServiceMod.createTranscript({
+      customerId: 'cust-wf09',
+      sourceType: 'CALL',
+      idempotencyKey: 'caller-key-1',
+      content: 'Second note',
+    });
+    assert.equal('Idempotency-Key' in recorded[1].headers, false);
+
+    // 3. CustomerConversationsTab submit mutation reuses same key across failed retry, then rotates after success
+    recorded.length = 0;
+    const queryClient = new ReactQuery.QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const rendered = renderWithQuerySpy(() =>
+      ReactDOMServer.renderToStaticMarkup(
+        React.createElement(
+          ReactQuery.QueryClientProvider,
+          { client: queryClient },
+          React.createElement(CustomerConversationsTab, {
+            customerId: 'cust-wf09',
+          }),
+        ),
+      ),
+    );
+    const submitMutation = rendered.capturedMutations[0];
+    assert.ok(submitMutation?.mutationFn);
+
+    shouldFail = true;
+    await assert.rejects(() => submitMutation.mutationFn());
+    shouldFail = false;
+    await submitMutation.mutationFn();
+    submitMutation.onSuccess?.({
+      transcriptId: 'tx-idem-1',
+      processingStatus: 'PENDING',
+    });
+    await submitMutation.mutationFn();
+
+    assert.equal(recorded.length, 3);
+    const firstKey = recorded[0].headers['Idempotency-Key'];
+    const retryKey = recorded[1].headers['Idempotency-Key'];
+    const nextKey = recorded[2].headers['Idempotency-Key'];
+    assert.ok(firstKey && firstKey.length <= 120);
+    assert.equal(retryKey, firstKey);
+    assert.notEqual(nextKey, firstKey);
+  } finally {
+    apiClientMod.apiClient.post = originalPost;
+  }
+});

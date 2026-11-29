@@ -47,6 +47,8 @@ export interface CreateTranscriptPayload {
   customerId?: string;
   leadId?: string;
   meetingId?: string;
+  sourceEventId?: string;
+  idempotencyKey?: string;
   sourceType?: string;
   content: string;
 }

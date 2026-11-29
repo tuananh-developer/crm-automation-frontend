@@ -22,6 +22,7 @@ import {
 
 import {
   createTranscript,
+  createTranscriptIdempotencyKey,
   getTranscriptSummary,
   updateActionItem,
 } from "@/services/conversation.service";
@@ -74,6 +75,7 @@ function CustomerConversationsTabContent({
   const [submitError, setSubmitError] = React.useState<string | null>(null);
   const [isPollingTimedOut, setIsPollingTimedOut] = React.useState(false);
   const pollAttemptsRef = React.useRef(0);
+  const pendingIdempotencyKeyRef = React.useRef<string | null>(null);
 
   const updateLastTranscriptId = React.useCallback(
     (nextTranscriptId: string | null) => {
@@ -121,13 +123,21 @@ function CustomerConversationsTabContent({
   };
 
   const submitMutation = useMutation({
-    mutationFn: () =>
-      createTranscript({
-        customerId,
-        sourceType,
-        content,
-      }),
+    mutationFn: () => {
+      if (!pendingIdempotencyKeyRef.current) {
+        pendingIdempotencyKeyRef.current = createTranscriptIdempotencyKey();
+      }
+      return createTranscript(
+        {
+          customerId,
+          sourceType,
+          content,
+        },
+        pendingIdempotencyKeyRef.current,
+      );
+    },
     onSuccess: (data) => {
+      pendingIdempotencyKeyRef.current = null;
       setContent("");
       setIsFormOpen(false);
       setSubmitError(null);
@@ -136,6 +146,10 @@ function CustomerConversationsTabContent({
       updateLastTranscriptId(data.transcriptId);
     },
     onError: (err) => {
+      const status = (err as { response?: { status?: number } })?.response?.status;
+      if (status === 400 || status === 409) {
+        pendingIdempotencyKeyRef.current = null;
+      }
       setSubmitError(getApiErrorMessage(err));
     },
   });
@@ -277,7 +291,10 @@ function CustomerConversationsTabContent({
                 <select
                   id="source-type"
                   value={sourceType}
-                  onChange={(e) => setSourceType(e.target.value)}
+                  onChange={(e) => {
+                    pendingIdempotencyKeyRef.current = null;
+                    setSourceType(e.target.value);
+                  }}
                   className="h-8 w-full rounded-lg border border-gray-300 bg-white px-2.5 text-xs font-medium text-gray-800 focus:border-[#173b2b] focus:outline-none"
                 >
                   <option value="CALL">Cuộc gọi điện thoại (Phone Call)</option>
@@ -302,7 +319,10 @@ function CustomerConversationsTabContent({
                   id="transcript-content"
                   rows={5}
                   value={content}
-                  onChange={(e) => setContent(e.target.value)}
+                  onChange={(e) => {
+                    pendingIdempotencyKeyRef.current = null;
+                    setContent(e.target.value);
+                  }}
                   placeholder="Dán nội dung trao đổi hoặc biên bản cuộc họp vào đây (VD: Khách hàng trao đổi về việc nâng gói Enterprise 50 user vào tháng tới...)"
                   className="bg-white font-mono text-xs"
                   required
@@ -620,7 +640,11 @@ function TranscriptDetailCard({
             Văn bản đã qua khử PII:{" "}
           </span>
           <span className="font-mono italic">
-            {data.redactedContent.slice(0, 150)}...
+            {data.redactedContent
+              ? data.redactedContent.length > 150
+                ? `${data.redactedContent.slice(0, 150)}...`
+                : data.redactedContent
+              : "—"}
           </span>
         </div>
       </CardContent>

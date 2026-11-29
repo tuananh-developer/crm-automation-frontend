@@ -11,7 +11,7 @@ export async function getCustomerFeedback(
   customerId: string,
 ): Promise<CustomerFeedbackItem[]> {
   const response = await apiClient.get<CustomerFeedbackItem[]>(
-    `/customers/${customerId}/feedback`,
+    `/customers/${encodeURIComponent(customerId)}/feedback`,
   );
   return response.data;
 }
