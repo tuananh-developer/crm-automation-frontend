@@ -703,6 +703,23 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
               Đang tải lịch sử Account Health…
             </CardContent>
           </Card>
+        ) : healthQuery.isError ? (
+          <Card>
+            <CardContent className="flex flex-wrap items-center justify-between gap-3 p-5">
+              <p className="text-sm text-red-600" role="alert">
+                Không tải được lịch sử Account Health:{" "}
+                {getApiErrorMessage(healthQuery.error)}
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void healthQuery.refetch()}
+              >
+                Thử lại
+              </Button>
+            </CardContent>
+          </Card>
         ) : healthSnapshots.length > 0 ? (
           <ul className="space-y-3">
             {healthSnapshots.map((snapshot) => (
