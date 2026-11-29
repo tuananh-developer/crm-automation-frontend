@@ -15,6 +15,12 @@ export interface Customer {
   jobTitle: string | null;
   companySize: number | null;
   industry: string | null;
+  /** Whether the customer is flagged as a strategic account (WF15 Account Health). */
+  isStrategic?: boolean;
+  /** Last user who explicitly changed the strategic-account flag. */
+  strategicMarkedBy?: string | null;
+  /** Timestamp of the last explicit strategic-account change. */
+  strategicMarkedAt?: string | null;
   /** Free-form varchar in the schema, e.g. CONVERTED. */
   status: string | null;
   createdBy: string;
@@ -81,4 +87,61 @@ export interface CustomerListMeta {
 export interface CustomerListResponse {
   data: Customer[];
   meta?: CustomerListMeta;
+}
+
+/** WF06 - Churn Risk Monitoring assessment types. */
+export type ChurnRiskLevel = "LOW" | "MEDIUM" | "HIGH" | "INSUFFICIENT_DATA";
+
+export interface CustomerChurnEvidenceItem {
+  source?: string;
+  signal?: string;
+  value?: unknown;
+  occurredAt?: string;
+  [key: string]: unknown;
+}
+
+export interface CustomerChurnAssessment {
+  id: string;
+  customerId: string;
+  score: number | null;
+  riskLevel: ChurnRiskLevel | string;
+  asOfDate: string | null;
+  policyVersion: string;
+  evidence: CustomerChurnEvidenceItem[] | null;
+  coverage: Record<string, unknown> | null;
+  workflowRunId: string | null;
+  metadata: Record<string, unknown> | null;
+  createdAt: string;
+  assessedAt: string;
+}
+
+/** WF15 - Strategic Account Health snapshot types. */
+export type AccountHealthStatus =
+  | "HEALTHY"
+  | "GOOD"
+  | "AT_RISK"
+  | "CRITICAL"
+  | "INSUFFICIENT_DATA"
+  | string;
+
+export interface AccountHealthBreakdown {
+  engagement?: number | null;
+  feedback?: number | null;
+  openIssues?: number | null;
+  followUpCompletion?: number | null;
+  policyVersion?: string;
+  [key: string]: unknown;
+}
+
+export interface AccountHealthSnapshot {
+  id: string;
+  customerId: string;
+  score: number;
+  status: AccountHealthStatus;
+  breakdown: AccountHealthBreakdown | null;
+  evidence: Array<Record<string, unknown>> | null;
+  missingData: string[] | null;
+  dataCoverage: Record<string, unknown> | null;
+  assessedAt: string;
+  createdAt: string;
 }

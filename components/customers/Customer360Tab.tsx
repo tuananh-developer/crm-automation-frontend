@@ -19,7 +19,11 @@ import {
   UserCheck,
 } from "lucide-react";
 
-import { getCustomer360, triggerCustomer360 } from "@/services/customer.service";
+import {
+  createCustomer360IdempotencyKey,
+  getCustomer360,
+  triggerCustomer360,
+} from "@/services/customer.service";
 import { getApiErrorMessage } from "@/services/api-client";
 import {
   evaluatePollingInterval,
@@ -82,9 +86,14 @@ interface Customer360TabProps {
 }
 
 export function Customer360Tab({ customerId }: Customer360TabProps) {
+  return <Customer360TabContent key={customerId} customerId={customerId} />;
+}
+
+function Customer360TabContent({ customerId }: Customer360TabProps) {
   const queryClient = useQueryClient();
   const [isPollingTimedOut, setIsPollingTimedOut] = React.useState(false);
   const pollAttemptsRef = React.useRef(0);
+  const pendingIdempotencyKeyRef = React.useRef<string | null>(null);
 
   const {
     data: data360,
@@ -123,17 +132,27 @@ export function Customer360Tab({ customerId }: Customer360TabProps) {
   const [triggerError, setTriggerError] = React.useState<string | null>(null);
 
   const triggerMutation = useMutation({
-    mutationFn: () => triggerCustomer360(customerId),
+    mutationFn: () => {
+      if (!pendingIdempotencyKeyRef.current) {
+        pendingIdempotencyKeyRef.current = createCustomer360IdempotencyKey();
+      }
+      return triggerCustomer360(customerId, pendingIdempotencyKeyRef.current);
+    },
     onMutate: () => {
       setTriggerError(null);
     },
     onSuccess: () => {
+      pendingIdempotencyKeyRef.current = null;
       setTriggerError(null);
       pollAttemptsRef.current = 0;
       setIsPollingTimedOut(false);
       queryClient.invalidateQueries({ queryKey: ["customer-360", customerId] });
     },
     onError: (err: unknown) => {
+      const status = (err as { response?: { status?: number } })?.response?.status;
+      if (status === 400 || status === 409) {
+        pendingIdempotencyKeyRef.current = null;
+      }
       const msg =
         getApiErrorMessage(err) ||
         "Không thể kích hoạt quy trình AI Customer 360. Vui lòng kiểm tra kết nối và thử lại.";

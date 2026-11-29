@@ -506,3 +506,275 @@ test('CustomerConversationsTab restores persisted lastTranscriptId across tab re
     apiClientMod.apiClient.post = originalPost;
   }
 });
+
+test('triggerCustomer360 sends Idempotency-Key header and Customer360Tab reuses key across retries until success', async () => {
+  setupMockWindow();
+  const apiClientMod = loadFrontendModule('services/api-client.ts');
+  const customerServiceMod = loadFrontendModule('services/customer.service.ts');
+  const { Customer360Tab } = loadFrontendModule(
+    'components/customers/Customer360Tab.tsx',
+  );
+
+  const originalPost = apiClientMod.apiClient.post;
+  const recordedCalls = [];
+  let shouldFail = true;
+
+  apiClientMod.apiClient.post = async (url, body, config) => {
+    recordedCalls.push({ url, body, headers: config?.headers ?? {} });
+    if (shouldFail) {
+      const err = new Error('Transient upstream timeout');
+      err.response = { status: 503 };
+      throw err;
+    }
+    return {
+      data: { message: 'Queued', workflowRunId: 'run-idem-1' },
+    };
+  };
+
+  try {
+    // 1. Direct service call attaches bounded non-empty Idempotency-Key
+    shouldFail = false;
+    await customerServiceMod.triggerCustomer360('cust/id-1');
+    assert.equal(recordedCalls.length, 1);
+    assert.equal(recordedCalls[0].url, '/customers/cust%2Fid-1/360/trigger');
+    const directKey = recordedCalls[0].headers['Idempotency-Key'];
+    assert.equal(typeof directKey, 'string');
+    assert.ok(directKey.length > 0 && directKey.length <= 120);
+
+    // 2. Customer360Tab reuses the same key across failed attempt + retry, then rotates after success
+    recordedCalls.length = 0;
+    const queryClient = new ReactQuery.QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    queryClient.setQueryData(
+      ['customer-360', 'cust-idem'],
+      build360Payload('COMPLETED'),
+    );
+
+    const rendered = renderWithQuerySpy(() =>
+      ReactDOMServer.renderToStaticMarkup(
+        React.createElement(
+          ReactQuery.QueryClientProvider,
+          { client: queryClient },
+          React.createElement(Customer360Tab, { customerId: 'cust-idem' }),
+        ),
+      ),
+    );
+    const triggerMutation = rendered.capturedMutations[0];
+    assert.ok(triggerMutation?.mutationFn);
+
+    shouldFail = true;
+    await assert.rejects(() => triggerMutation.mutationFn());
+    shouldFail = false;
+    await triggerMutation.mutationFn();
+    triggerMutation.onSuccess?.();
+    await triggerMutation.mutationFn();
+
+    assert.equal(recordedCalls.length, 3);
+    const firstAttemptKey = recordedCalls[0].headers['Idempotency-Key'];
+    const retryKey = recordedCalls[1].headers['Idempotency-Key'];
+    const nextTriggerKey = recordedCalls[2].headers['Idempotency-Key'];
+    assert.ok(firstAttemptKey.length > 0 && firstAttemptKey.length <= 120);
+    assert.equal(retryKey, firstAttemptKey);
+    assert.notEqual(nextTriggerKey, firstAttemptKey);
+  } finally {
+    apiClientMod.apiClient.post = originalPost;
+  }
+});
+
+test('CustomerConversationsTab isolates persisted transcript ID per customerId when navigating A -> B', () => {
+  setupMockWindow();
+  const pollingMod = loadFrontendModule('lib/workflow-polling.ts');
+  pollingMod.setPersistedTranscriptId('cust-a', 'tx-customer-a');
+
+  const { CustomerConversationsTab } = loadFrontendModule(
+    'components/customers/CustomerConversationsTab.tsx',
+  );
+  const queryClient = new ReactQuery.QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  queryClient.setQueryData(['conversation-summary', 'tx-customer-a'], {
+    transcriptId: 'tx-customer-a',
+    processingStatus: 'SUCCESS',
+    redactedContent: 'Customer A confidential transcript',
+    sourceType: 'CALL',
+    summary: null,
+    createdAt: new Date().toISOString(),
+  });
+
+  const renderA = renderWithQuerySpy(() =>
+    ReactDOMServer.renderToStaticMarkup(
+      React.createElement(
+        ReactQuery.QueryClientProvider,
+        { client: queryClient },
+        React.createElement(CustomerConversationsTab, { customerId: 'cust-a' }),
+      ),
+    ),
+  );
+  assert.match(renderA.html, /Customer A confidential transcript/);
+
+  const renderB = renderWithQuerySpy(() =>
+    ReactDOMServer.renderToStaticMarkup(
+      React.createElement(
+        ReactQuery.QueryClientProvider,
+        { client: queryClient },
+        React.createElement(CustomerConversationsTab, { customerId: 'cust-b' }),
+      ),
+    ),
+  );
+  const queryB = renderB.capturedQueries.find(
+    (q) => q.queryKey?.[0] === 'conversation-summary',
+  );
+  assert.deepEqual(queryB?.queryKey, ['conversation-summary', null]);
+  assert.equal(queryB?.enabled, false);
+  assert.doesNotMatch(renderB.html, /Customer A confidential transcript/);
+});
+
+test('CustomerFeedbackTab covers pending/NEW, PROCESSED, ESCALATED, FAILED, and JWT ingress routes', async () => {
+  setupMockWindow();
+  const apiClientMod = loadFrontendModule('services/api-client.ts');
+  const feedbackServiceMod = loadFrontendModule('services/feedback.service.ts');
+  const { CustomerFeedbackTab } = loadFrontendModule(
+    'components/customers/CustomerFeedbackTab.tsx',
+  );
+
+  const originalPost = apiClientMod.apiClient.post;
+  const originalGet = apiClientMod.apiClient.get;
+  const calls = [];
+  apiClientMod.apiClient.post = async (url, body) => {
+    calls.push({ method: 'POST', url, body });
+    return {
+      data: {
+        feedbackId: 'fb-new-1',
+        status: 'NEW',
+        workflowRunId: 'wf-fb-1',
+        message: 'Queued',
+      },
+    };
+  };
+  apiClientMod.apiClient.get = async (url) => {
+    calls.push({ method: 'GET', url });
+    return { data: [] };
+  };
+
+  try {
+    await feedbackServiceMod.createFeedback({
+      customerId: 'cust-fb',
+      source: 'WEB_PORTAL',
+      content: 'Great onboarding experience',
+    });
+    await feedbackServiceMod.getCustomerFeedback('cust-fb');
+    assert.deepEqual(
+      calls.map((c) => `${c.method} ${c.url}`),
+      ['POST /feedback', 'GET /customers/cust-fb/feedback'],
+    );
+    assert.equal(
+      calls.some((c) => c.url.includes('internal') || c.url.includes('n8n')),
+      false,
+    );
+
+    const queryClient = new ReactQuery.QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const now = new Date().toISOString();
+    queryClient.setQueryData(
+      ['customer-feedback', 'cust-fb'],
+      [
+        {
+          id: 'fb-1',
+          customerId: 'cust-fb',
+          source: 'WEB_PORTAL',
+          content: 'Pending classification',
+          rating: null,
+          status: 'NEW',
+          sentiment: null,
+          category: null,
+          urgency: null,
+          errorMessage: null,
+          receivedAt: now,
+          createdAt: now,
+        },
+        {
+          id: 'fb-2',
+          customerId: 'cust-fb',
+          source: 'EMAIL',
+          content: 'Very smooth upgrade',
+          rating: 5,
+          status: 'PROCESSED',
+          sentiment: 'POSITIVE',
+          category: 'PRODUCT',
+          urgency: 'LOW',
+          errorMessage: null,
+          receivedAt: now,
+          createdAt: now,
+        },
+        {
+          id: 'fb-3',
+          customerId: 'cust-fb',
+          source: 'CALL',
+          content: 'Production outage needs immediate escalation',
+          rating: 1,
+          status: 'ESCALATED',
+          sentiment: 'NEGATIVE',
+          category: 'OUTAGE',
+          urgency: 'CRITICAL',
+          errorMessage: null,
+          receivedAt: now,
+          createdAt: now,
+        },
+        {
+          id: 'fb-4',
+          customerId: 'cust-fb',
+          source: 'CHAT',
+          content: 'Failed AI run',
+          rating: null,
+          status: 'FAILED',
+          sentiment: null,
+          category: null,
+          urgency: null,
+          errorMessage: 'LLM quota exceeded',
+          receivedAt: now,
+          createdAt: now,
+        },
+      ],
+    );
+
+    const rendered = renderWithQuerySpy(() =>
+      ReactDOMServer.renderToStaticMarkup(
+        React.createElement(
+          ReactQuery.QueryClientProvider,
+          { client: queryClient },
+          React.createElement(CustomerFeedbackTab, { customerId: 'cust-fb' }),
+        ),
+      ),
+    );
+
+    assert.match(rendered.html, /Đang phân loại AI\.\.\./);
+    assert.match(rendered.html, /Đã phân loại AI/);
+    assert.match(rendered.html, /ĐÃ LEO THANG \(ESCALATED\)/);
+    assert.match(rendered.html, /Phân loại thất bại/);
+    assert.match(rendered.html, /LLM quota exceeded/);
+
+    const feedbackQuery = rendered.capturedQueries.find(
+      (q) => q.queryKey?.[0] === 'customer-feedback',
+    );
+    assert.equal(
+      feedbackQuery?.refetchInterval({
+        state: {
+          status: 'success',
+          data: [{ id: 'fb-1', status: 'NEW', createdAt: now, receivedAt: now }],
+        },
+      }),
+      3000,
+    );
+    assert.equal(
+      feedbackQuery?.refetchInterval({
+        state: { status: 'error', data: undefined },
+      }),
+      false,
+    );
+  } finally {
+    apiClientMod.apiClient.post = originalPost;
+    apiClientMod.apiClient.get = originalGet;
+  }
+});

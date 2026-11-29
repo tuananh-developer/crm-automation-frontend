@@ -57,6 +57,14 @@ interface CustomerConversationsTabProps {
 export function CustomerConversationsTab({
   customerId,
 }: CustomerConversationsTabProps) {
+  return (
+    <CustomerConversationsTabContent key={customerId} customerId={customerId} />
+  );
+}
+
+function CustomerConversationsTabContent({
+  customerId,
+}: CustomerConversationsTabProps) {
   const [isFormOpen, setIsFormOpen] = React.useState(false);
   const [sourceType, setSourceType] = React.useState("CALL");
   const [content, setContent] = React.useState("");

@@ -49,6 +49,10 @@ interface CustomerFeedbackTabProps {
 }
 
 export function CustomerFeedbackTab({ customerId }: CustomerFeedbackTabProps) {
+  return <CustomerFeedbackTabContent key={customerId} customerId={customerId} />;
+}
+
+function CustomerFeedbackTabContent({ customerId }: CustomerFeedbackTabProps) {
   const queryClient = useQueryClient();
   const [isFormOpen, setIsFormOpen] = React.useState(false);
   const [content, setContent] = React.useState("");
@@ -519,6 +523,16 @@ function FeedbackItemCard({
               <Badge tone="danger" className="gap-1 font-medium">
                 <AlertCircle className="size-3" />
                 Phân loại thất bại
+              </Badge>
+            )}
+
+            {(item.status === "PROCESSED" || item.status === "RESOLVED") && (
+              <Badge
+                tone="success"
+                data-testid={`feedback-success-badge-${item.id}`}
+                className="font-medium"
+              >
+                {item.status === "RESOLVED" ? "Đã giải quyết" : "Đã phân loại AI"}
               </Badge>
             )}
           </div>
