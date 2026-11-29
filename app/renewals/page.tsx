@@ -836,7 +836,7 @@ function RenewalsWorkbenchContent() {
                             />
                             <span>
                               <strong>Explicit customer consent verified</strong> —
-                              I checked the customer's recorded consent evidence
+                              I checked the customer&apos;s recorded consent evidence
                               outside this form.
                             </span>
                           </label>
