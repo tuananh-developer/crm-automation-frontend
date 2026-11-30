@@ -171,7 +171,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (!mobileOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileOpenPath(null);
+      if (event.key === "Escape") {
+        setMobileOpenPath(null);
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const focusable = document.querySelectorAll<HTMLElement>(
+        "#app-navigation a[href], #app-navigation button:not([disabled]), #app-navigation [tabindex]:not([tabindex='-1'])",
+      );
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (!first || !last) {
+        event.preventDefault();
+        return;
+      }
+
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !document.querySelector("#app-navigation")?.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !document.querySelector("#app-navigation")?.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      }
     };
 
     document.addEventListener("keydown", handleKeyDown);
@@ -189,6 +214,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <aside
         id="app-navigation"
         className={mobileOpen ? `${styles.sidebar} ${styles.sidebarOpen}` : styles.sidebar}
+        role={mobileOpen ? "dialog" : undefined}
+        aria-modal={mobileOpen || undefined}
         aria-label="Main navigation"
       >
         <Link href="/" className={styles.brand} aria-label="Signal Desk overview">
