@@ -702,3 +702,52 @@
   background: #f7f9fb;
   color: var(--app-ink);
 }
+
+/* Preserve the overview's dark hero contrast while the rest of the app uses the shared type scale. */
+.content > main .overviewHero h1 {
+  color: var(--desk-hero-ink);
+  font-size: clamp(3rem, 5.2vw, 5.15rem);
+  font-weight: 600;
+  letter-spacing: -0.075em;
+  line-height: 0.98;
+}
+
+.content > main .overviewHero .overviewDescription,
+.content > main .overviewHero .overviewMetricLabel,
+.content > main .overviewHero .overviewMetricNote,
+.content > main .overviewHero .overviewReviewCopy span,
+.content > main .overviewHero .overviewHeroFoot {
+  color: var(--desk-hero-muted);
+}
+
+/* Auth pages share the workspace's form, focus, radius, and surface tokens. */
+:global(.app-auth-screen [data-slot="input"]) {
+  min-height: 2.7rem;
+  border-color: #d7dfe8;
+  border-radius: 0.7rem;
+  background: #ffffff;
+  color: var(--app-ink);
+  box-shadow: none;
+}
+
+:global(.app-auth-screen [data-slot="input"]:focus-visible) {
+  border-color: var(--app-accent);
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(52 120 168 / 14%);
+}
+
+:global(.app-auth-screen [data-slot="button"]) {
+  min-height: 2.7rem;
+  border-radius: 0.7rem;
+  font-family: var(--font-ibm-plex-sans), "IBM Plex Sans", sans-serif;
+  font-weight: 600;
+}
+
+:global(.app-auth-screen [class~="bg-emerald-400/20"]) {
+  background-color: var(--app-accent-soft);
+}
+
+:global(.app-auth-screen [class~="bg-teal-500/20"]) {
+  background-color: #e3edf5;
+}
+
