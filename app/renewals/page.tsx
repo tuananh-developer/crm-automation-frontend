@@ -26,6 +26,7 @@ import {
   listRenewalAttempts,
 } from "@/services/renewal.service";
 import type { CustomerContract, RenewalAttempt } from "@/types/renewal";
+import { PageHeading, PageHeadingMetric } from "@/components/workspace/PageHeading";
 import styles from "@/components/workspace/workspace.module.css";
 
 function formatMoney(amount: string | number | null): string {
@@ -293,21 +294,16 @@ function RenewalsWorkbenchContent() {
     <>
 
       <main id="main-content" tabIndex={-1} className={styles.screen}>
-        <header className={styles.screenHead}>
-          <div className={styles.screenHeadCopy}>
-            <h1 className={styles.screenTitle}>Manage contract renewals.</h1>
-            <p className={styles.screenDescription}>
-              Monitor contracts approaching renewal windows, inspect AI-drafted
-              renewal proposals, and record audited consent, template, and
-              policy approvals (T12-WF13).
-            </p>
-          </div>
-          <div className={styles.headMetric}>
-            <span className={styles.meta}>Outreach policy</span>
-            <strong>Fail-closed</strong>
-            <span>consent, template &amp; policy verified</span>
-          </div>
-        </header>
+        <PageHeading
+          title="Manage contract renewals."
+          description="Monitor contracts approaching renewal windows, inspect AI-drafted renewal proposals, and record audited consent, template, and policy approvals (T12-WF13)."
+        >
+          <PageHeadingMetric
+            label="Outreach policy"
+            value="Fail-closed"
+            note="consent, template & policy verified"
+          />
+        </PageHeading>
 
         <div className={styles.twoColumn}>
           <section className={styles.panel}>
