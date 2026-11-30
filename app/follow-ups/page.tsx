@@ -35,11 +35,11 @@ function FollowUpsContent() {
           onClick={() => switchTab("sequences")}
           className={`flex items-center gap-2 border-b-2 px-5 py-3 text-sm font-bold transition-all ${
             activeTab === "sequences"
-              ? "border-emerald-700 text-emerald-900 bg-emerald-50/30"
+              ? "border-transparent"
               : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-800"
           }`}
         >
-          <Sliders className="size-4 text-emerald-700" />
+          <Sliders className="size-4" />
           <span>Cadence Sequences</span>
         </button>
 
@@ -50,11 +50,11 @@ function FollowUpsContent() {
           onClick={() => switchTab("executions")}
           className={`flex items-center gap-2 border-b-2 px-5 py-3 text-sm font-bold transition-all ${
             activeTab === "executions"
-              ? "border-emerald-700 text-emerald-900 bg-emerald-50/30"
+              ? "border-transparent"
               : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-800"
           }`}
         >
-          <Clock3 className="size-4 text-emerald-700" />
+          <Clock3 className="size-4" />
           <span>Execution History &amp; Logs</span>
         </button>
       </div>
