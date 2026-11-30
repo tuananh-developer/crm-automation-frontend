@@ -214,7 +214,7 @@ function Customer360TabContent({ customerId }: Customer360TabProps) {
           <div className="flex items-center gap-2">
             <BrainCircuit className="size-5 text-[#173b2b]" />
             <h3 className="text-base font-bold text-[#17221c]">
-              Hồ sơ tổng hợp AI Customer 360 (T12-WF05)
+              AI Customer 360 analysis (T12-WF05)
             </h3>
             {aiSummary?.aiModel && (
               <Badge tone="info" className="font-mono text-[11px]">
@@ -223,7 +223,7 @@ function Customer360TabContent({ customerId }: Customer360TabProps) {
             )}
           </div>
           <p className="mt-0.5 text-xs text-gray-500">
-            Tổng hợp đa nguồn: Vòng đời Lead, Tương tác thực tế, Lead Intelligence, Chiến dịch và Phân khúc.
+            Consolidated view across lead lifecycle, customer interactions, lead intelligence, campaigns, and segments.
           </p>
         </div>
 
@@ -238,12 +238,12 @@ function Customer360TabContent({ customerId }: Customer360TabProps) {
             {isAnalyzing ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
-                AI đang phân tích...
+                AI analysis in progress...
               </>
             ) : (
               <>
                 <Sparkles className="size-4" />
-                Cập nhật phân tích AI 360
+                Run AI Customer 360
               </>
             )}
           </Button>
@@ -253,7 +253,7 @@ function Customer360TabContent({ customerId }: Customer360TabProps) {
             size="icon"
             onClick={handleManualRefresh}
             disabled={isFetching}
-            title="Tải lại dữ liệu"
+            title="Refresh data"
           >
             <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
           </Button>
