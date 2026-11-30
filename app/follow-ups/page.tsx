@@ -22,6 +22,10 @@ function FollowUpsContent() {
 
   return (
     <div className="space-y-6">
+      <PageHeading
+        title="Follow-up cadences"
+        description="Build outreach sequences, enroll leads, and inspect every workflow execution."
+      />
       {/* Top Tab Navigator */}
       <div className="flex border-b border-[#e2e8e4]">
         <button
