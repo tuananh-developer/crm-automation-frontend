@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
 import { ReviewInbox } from "@/components/review/ReviewInbox";
+import { PageHeading } from "@/components/workspace/PageHeading";
 
 function ReviewInboxFromUrl() {
   const router = useRouter();
@@ -27,7 +28,7 @@ function ReviewInboxFromUrl() {
     [router, searchParams],
   );
 
-  return <ReviewInbox taskId={taskId} onTaskIdChange={handleTaskIdChange} />;
+  return (\n    <div className="space-y-6">\n      <PageHeading\n        title="Review queue"\n        description="Resolve pending decisions with clear ownership, evidence, and an auditable outcome."\n      />\n      <ReviewInbox taskId={taskId} onTaskIdChange={handleTaskIdChange} />\n    </div>\n  );
 }
 
 export default function ReviewPage() {
