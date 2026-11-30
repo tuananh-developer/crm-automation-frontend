@@ -155,7 +155,7 @@ function CustomerFeedbackTabContent({ customerId }: CustomerFeedbackTabProps) {
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#e2e8e4] bg-[#f9faf9] p-4">
         <div>
           <div className="flex items-center gap-2">
-            <MessageSquare className="size-5 text-[#173b2b]" />
+            <MessageSquare className="size-5 text-[var(--app-accent)]" />
             <h3 className="text-base font-bold text-[#17221c]">
               Customer feedback & SLA monitoring (T12-WF14)
             </h3>
@@ -173,7 +173,7 @@ function CustomerFeedbackTabContent({ customerId }: CustomerFeedbackTabProps) {
             type="button"
             data-testid="btn-open-feedback-form"
             onClick={() => setIsFormOpen(!isFormOpen)}
-            className="bg-[#173b2b] text-white hover:bg-[#123023]"
+            className="bg-[var(--app-accent)] text-white hover:bg-[#123023]"
           >
             <Plus className="size-4" />
             {isFormOpen ? "Close form" : "Submit feedback"}
@@ -308,7 +308,7 @@ function CustomerFeedbackTabContent({ customerId }: CustomerFeedbackTabProps) {
                   size="sm"
                   data-testid="btn-submit-feedback"
                   disabled={submitMutation.isPending || !content.trim()}
-                  className="bg-[#173b2b] text-white hover:bg-[#123023]"
+                  className="bg-[var(--app-accent)] text-white hover:bg-[#123023]"
                 >
                   {submitMutation.isPending ? (
                     <>
@@ -385,7 +385,7 @@ function CustomerFeedbackTabContent({ customerId }: CustomerFeedbackTabProps) {
       {/* Feedback List */}
       {isLoading ? (
         <div className="flex min-h-[200px] flex-col items-center justify-center gap-2 text-gray-500">
-          <Loader2 className="size-6 animate-spin text-[#173b2b]" />
+          <Loader2 className="size-6 animate-spin text-[var(--app-accent)]" />
           <p className="text-xs">Đang tải danh sách phản hồi...</p>
         </div>
       ) : isError ? (
