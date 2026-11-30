@@ -259,7 +259,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <div id="app-content" className={styles.content}>
+        <div id="app-content" data-app-content className={styles.content}>
           {children}
         </div>
       </div>
