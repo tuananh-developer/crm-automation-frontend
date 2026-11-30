@@ -14,7 +14,6 @@ import {
   RefreshCw,
   ShieldCheck,
 } from "lucide-react";
-import { WorkspaceHeader } from "@/components/workspace/WorkspaceHeader";
 import { getApiErrorMessage } from "@/services/api-client";
 import { getCustomers } from "@/services/customer.service";
 import {
@@ -292,7 +291,7 @@ function RenewalsWorkbenchContent() {
 
   return (
     <>
-      <WorkspaceHeader />
+
       <main id="main-content" tabIndex={-1} className={styles.screen}>
         <header className={styles.screenHead}>
           <div className={styles.screenHeadCopy}>
@@ -999,7 +998,7 @@ export default function RenewalsPage() {
     <Suspense
       fallback={
         <>
-          <WorkspaceHeader />
+
           <main id="main-content" className={styles.screen}>
             <p className={styles.loadingState}>
               Loading contract renewals workbench…
