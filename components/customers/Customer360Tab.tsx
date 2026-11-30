@@ -166,7 +166,7 @@ function Customer360TabContent({ customerId }: Customer360TabProps) {
         data-testid="customer-360-loading"
         className="flex min-h-[300px] flex-col items-center justify-center gap-3 text-gray-500"
       >
-        <Loader2 className="size-8 animate-spin text-[#173b2b]" />
+        <Loader2 className="size-8 animate-spin text-[var(--app-accent)]" />
         <p className="text-sm font-medium">Đang tổng hợp dữ liệu Customer 360...</p>
       </div>
     );
@@ -212,7 +212,7 @@ function Customer360TabContent({ customerId }: Customer360TabProps) {
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#e2e8e4] bg-[#f9faf9] p-4">
         <div>
           <div className="flex items-center gap-2">
-            <BrainCircuit className="size-5 text-[#173b2b]" />
+            <BrainCircuit className="size-5 text-[var(--app-accent)]" />
             <h3 className="text-base font-bold text-[#17221c]">
               AI Customer 360 analysis (T12-WF05)
             </h3>
@@ -233,7 +233,7 @@ function Customer360TabContent({ customerId }: Customer360TabProps) {
             data-testid="btn-trigger-360"
             onClick={() => triggerMutation.mutate()}
             disabled={isAnalyzing}
-            className="bg-[#173b2b] text-white hover:bg-[#123023] disabled:opacity-60"
+            className="bg-[var(--app-accent)] text-white hover:bg-[#123023] disabled:opacity-60"
           >
             {isAnalyzing ? (
               <>
@@ -342,8 +342,8 @@ function Customer360TabContent({ customerId }: Customer360TabProps) {
 
       {/* AI 360 Executive Summary Card */}
       {aiSummary ? (
-        <Card data-testid="customer-360-ai-summary" className="overflow-hidden border-[#173b2b]/20 shadow-sm">
-          <div className="bg-gradient-to-r from-[#173b2b] to-[#255740] px-5 py-3 text-white">
+        <Card data-testid="customer-360-ai-summary" className="overflow-hidden border-[var(--app-accent)]/20 shadow-sm">
+          <div className="bg-gradient-to-r from-[var(--app-accent)] to-[#255740] px-5 py-3 text-white">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 font-semibold">
                 <Sparkles className="size-4 text-emerald-300" />
@@ -573,7 +573,7 @@ function Customer360TabContent({ customerId }: Customer360TabProps) {
         <Card data-testid="converted-leads-card">
           <CardContent className="space-y-4 p-5">
             <div className="flex items-center gap-2 border-b border-[#edf0ee] pb-3">
-              <UserCheck className="size-4 text-[#173b2b]" />
+              <UserCheck className="size-4 text-[var(--app-accent)]" />
               <h4 className="text-sm font-bold text-[#17221c]">
                 Lead chuyển đổi liên kết ({convertedLeads.length})
               </h4>
@@ -610,7 +610,7 @@ function Customer360TabContent({ customerId }: Customer360TabProps) {
         <Card data-testid="interaction-history-card">
           <CardContent className="space-y-4 p-5">
             <div className="flex items-center gap-2 border-b border-[#edf0ee] pb-3">
-              <Activity className="size-4 text-[#173b2b]" />
+              <Activity className="size-4 text-[var(--app-accent)]" />
               <h4 className="text-sm font-bold text-[#17221c]">
                 Nhật ký tương tác gần đây ({interactions.length})
               </h4>
