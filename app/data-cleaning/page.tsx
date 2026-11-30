@@ -9,7 +9,6 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { WorkspaceHeader } from "@/components/workspace/WorkspaceHeader";
 import { ScopeSelector } from "@/components/data-cleaning/ScopeSelector";
 import { FindingsTable } from "@/components/data-cleaning/FindingsTable";
 import { ScanStatusBadge } from "@/components/data-cleaning/ScanStatusBadge";
@@ -154,7 +153,6 @@ export default function DataCleaningPage() {
 
   return (
     <div className={styles.page} data-cleaning-workbench>
-      <WorkspaceHeader />
 
       <main id="main-content" className={styles.main}>
         <section className={styles.intro}>
