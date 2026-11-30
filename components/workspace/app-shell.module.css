@@ -482,7 +482,6 @@
 }
 
 .content :global([data-slot="button"]) {
-  min-height: 2.35rem;
   border-radius: 0.7rem;
   font-family: var(--font-ibm-plex-sans), "IBM Plex Sans", sans-serif;
   font-weight: 600;
@@ -738,7 +737,6 @@
 }
 
 :global(.app-auth-screen [data-slot="button"]) {
-  min-height: 2.7rem;
   border-radius: 0.7rem;
   font-family: var(--font-ibm-plex-sans), "IBM Plex Sans", sans-serif;
   font-weight: 600;
