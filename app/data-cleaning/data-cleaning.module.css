@@ -935,8 +935,8 @@
 /* Align WF08 with the shared Clearline operations shell */
 @media (min-width: 76.001rem) {
   .main {
-    width: min(calc(100% - var(--desk-sidebar-width) - 4rem), 88rem);
-    margin-left: calc(var(--desk-sidebar-width) + max(2rem, (100% - var(--desk-sidebar-width) - 88rem) / 2));
+    width: min(calc(100% - var(--app-sidebar-width) - 4rem), 88rem);
+    margin-left: calc(var(--app-sidebar-width) + max(2rem, (100% - var(--app-sidebar-width) - 88rem) / 2));
     margin-right: 0;
   }
 }
@@ -962,13 +962,13 @@
   min-height: 14rem;
   align-items: center;
   overflow: clip;
-  border: 1px solid color-mix(in oklab, var(--desk-cobalt-deep) 70%, var(--desk-blue));
+  border: 1px solid color-mix(in oklab, #285f86 70%, var(--app-accent));
   border-radius: 1.45rem;
   padding: 2rem clamp(1.4rem, 3vw, 2.6rem);
   background:
-    radial-gradient(ellipse at 90% 0%, var(--desk-cobalt-glow), transparent 42%),
-    linear-gradient(118deg, var(--desk-cobalt-night), var(--desk-cobalt-deep) 66%, var(--desk-rail));
-  box-shadow: 0 18px 44px color-mix(in oklab, var(--desk-cobalt-night) 16%, transparent);
+    radial-gradient(ellipse at 90% 0%, rgb(52 120 168 / 14%), transparent 42%),
+    linear-gradient(118deg, #18212f, #285f86 66%, #172232);
+  box-shadow: 0 18px 44px color-mix(in oklab, #18212f 16%, transparent);
 }
 .page .intro::after {
   position: absolute;
@@ -987,7 +987,7 @@
 }
 .page .intro h2 {
   max-width: 16ch;
-  color: var(--desk-hero-ink);
+  color: #ffffff;
   font-size: clamp(2rem, 4vw, 3.45rem);
   font-weight: 600;
   letter-spacing: -0.065em;
@@ -996,23 +996,23 @@
 .page .intro p {
   max-width: 54ch;
   margin-top: 0.75rem;
-  color: var(--desk-hero-muted);
+  color: #d6e2ed;
   font-size: 0.94rem;
   line-height: 1.6;
 }
 .page .runReference {
   max-width: 32rem;
   margin-top: 1rem;
-  border-left: 2px solid var(--desk-blue-mid);
+  border-left: 2px solid var(--app-accent);
   padding-left: 0.8rem;
   text-align: left;
 }
 .page .runReference span {
-  color: var(--desk-hero-muted);
+  color: #d6e2ed;
   font-size: 0.75rem;
 }
 .page .runReference code {
-  color: var(--desk-hero-ink);
+  color: #ffffff;
   font-size: 0.77rem;
 }
 .page .headerEnd {
@@ -1025,7 +1025,7 @@
   border: 1px solid color-mix(in oklab, white 23%, transparent);
   border-radius: var(--wf08-control-radius);
   background: color-mix(in oklab, white 7%, transparent);
-  color: var(--desk-hero-ink);
+  color: #ffffff;
 }
 .page .leadsLink:hover {
   border-color: color-mix(in oklab, white 42%, transparent);
@@ -1035,7 +1035,7 @@
 .page .refreshButton {
   border-color: color-mix(in oklab, white 25%, transparent);
   background: color-mix(in oklab, white 8%, transparent);
-  color: var(--desk-hero-ink);
+  color: #ffffff;
 }
 .page .refreshButton:hover {
   border-color: color-mix(in oklab, white 45%, transparent);
@@ -1044,7 +1044,7 @@
 }
 .page .refreshButton:focus-visible,
 .page .leadsLink:focus-visible {
-  outline-color: var(--desk-blue-mid);
+  outline-color: var(--app-accent);
 }
 
 .page .summarySection,
@@ -1133,8 +1133,8 @@
 .page :global([data-dc-findings] .sticky) {
   border: 1px solid color-mix(in oklab, var(--wf08-blue) 70%, var(--wf08-ink)) !important;
   border-radius: 0.95rem !important;
-  background: linear-gradient(115deg, var(--desk-cobalt-deep), var(--desk-cobalt-night)) !important;
-  box-shadow: 0 12px 32px color-mix(in oklab, var(--desk-cobalt-night) 19%, transparent) !important;
+  background: linear-gradient(115deg, #285f86, #18212f) !important;
+  box-shadow: 0 12px 32px color-mix(in oklab, #18212f 19%, transparent) !important;
 }
 .page :global([data-dc-summary]) {
   border-radius: 1.1rem !important;
