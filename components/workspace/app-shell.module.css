@@ -784,3 +784,37 @@
   line-height: 1.35;
 }
 
+
+/* Customer intelligence tabs retain their behavior but use the shared workspace surface. */
+.content :global([data-testid="customer-360-container"] > div:first-child),
+.content :global([data-testid="customer-feedback-container"] > div:first-child) {
+  border-color: var(--app-line);
+  border-radius: var(--app-radius);
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 3%), 0 8px 24px rgb(15 23 42 / 3%);
+}
+
+.content :global([data-testid="customer-360-container"] button[class*="bg-[#173b2b]"]),
+.content :global([data-testid="customer-feedback-container"] button[class*="bg-[#173b2b]"]) {
+  border-color: var(--app-accent);
+  background: var(--app-accent);
+  color: #ffffff;
+}
+
+.content :global([data-testid="customer-360-container"] button[class*="bg-[#173b2b]"]:hover),
+.content :global([data-testid="customer-feedback-container"] button[class*="bg-[#173b2b]"]:hover) {
+  border-color: #285f86;
+  background: #285f86;
+  color: #ffffff;
+}
+
+.content :global([data-testid="customer-360-container"] button[class*="text-[#173b2b]"]),
+.content :global([data-testid="customer-feedback-container"] button[class*="text-[#173b2b]"]) {
+  color: var(--app-accent);
+}
+
+.content :global([data-testid="customer-360-container"] [class*="text-[#173b2b]"]),
+.content :global([data-testid="customer-feedback-container"] [class*="text-[#173b2b]"]) {
+  color: var(--app-accent);
+}
+
