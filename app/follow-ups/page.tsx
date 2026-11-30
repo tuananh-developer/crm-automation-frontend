@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Sliders, Clock3 } from "lucide-react";
 import { SequenceList } from "@/components/follow-ups/SequenceList";
+import { PageHeading } from "@/components/workspace/PageHeading";
 import { FollowUpExecutionTimeline } from "@/components/follow-ups/FollowUpExecutionTimeline";
 
 function FollowUpsContent() {
