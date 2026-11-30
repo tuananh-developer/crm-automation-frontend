@@ -3720,3 +3720,100 @@
     transform: none;
   }
 }
+
+/* Unified Signal Desk surfaces for legacy workflow module classes. */
+.panel {
+  border-color: var(--desk-rule);
+  border-radius: 1rem;
+  background: var(--desk-panel);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 3%), 0 8px 24px rgb(15 23 42 / 3%);
+}
+
+.panelHeader {
+  border-bottom-color: var(--desk-rule);
+  border-radius: 1rem 1rem 0 0;
+  background: #f8fafc;
+}
+
+.panelBody {
+  background: var(--desk-panel);
+}
+
+.primaryButton {
+  border-color: var(--desk-blue);
+  border-radius: 0.7rem;
+  background: var(--desk-blue);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.primaryButton:hover {
+  border-color: var(--desk-blue-strong);
+  background: var(--desk-blue-strong);
+  color: #ffffff;
+}
+
+.secondaryButton {
+  border-color: var(--desk-rule);
+  border-radius: 0.7rem;
+  background: #ffffff;
+  color: var(--desk-ink);
+}
+
+.secondaryButton:hover {
+  border-color: color-mix(in oklab, var(--desk-blue) 28%, var(--desk-rule));
+  background: var(--desk-blue-soft);
+  color: var(--desk-blue-strong);
+}
+
+.dangerButton {
+  border-color: color-mix(in oklab, var(--desk-red) 38%, var(--desk-rule));
+  border-radius: 0.7rem;
+  background: #ffffff;
+  color: var(--desk-red);
+}
+
+.dangerButton:hover {
+  background: var(--desk-red-soft);
+  color: var(--desk-red);
+}
+
+.textInput,
+.textArea,
+.selectInput {
+  border-color: #d7dfe8;
+  border-radius: 0.7rem;
+  background: #ffffff;
+  color: var(--desk-ink);
+  box-shadow: none;
+}
+
+.textInput:focus,
+.textArea:focus,
+.selectInput:focus {
+  border-color: var(--desk-blue);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--desk-blue) 14%, transparent);
+}
+
+.status {
+  border-color: var(--desk-rule);
+  border-radius: 999px;
+  background: #f7f9fb;
+}
+
+.dataTable {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.dataTable th {
+  background: #f7f9fb;
+  color: var(--desk-ink-2);
+  font-weight: 650;
+}
+
+.dataTable tbody tr:hover {
+  background: #f4f8fb;
+}
+
