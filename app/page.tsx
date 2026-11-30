@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Activity, ArrowUpRight, BadgeCheck, BrainCircuit, ClipboardCheck, FileText, ScanSearch, Users, Workflow } from "lucide-react";
-import { WorkspaceHeader } from "@/components/workspace/WorkspaceHeader";
 import { leadService } from "@/services/lead.service";
 import { getReviewTasks } from "@/services/review.service";
 import { getApiErrorMessage } from "@/services/api-client";
@@ -59,7 +58,6 @@ export default function DashboardPage() {
 
   return (
     <>
-      <WorkspaceHeader />
       <main id="main-content" tabIndex={-1} className={styles.screen}>
         <section className={styles.overviewHero} aria-labelledby="overview-title">
           <div className={styles.overviewHeroMain}>
