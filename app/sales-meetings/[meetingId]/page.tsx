@@ -8,7 +8,8 @@ import { AlertCircle, ArrowLeft, Check, Clock3, ShieldCheck, X } from "lucide-re
 import { getApiErrorMessage } from "@/services/api-client";
 import { t12WorkflowService } from "@/services/t12-workflow.service";
 import type { MeetingActionItem } from "@/types/t12-workflows";
-import { PageHeading, PageHeadingMetric } from "@/components/workspace/PageHeading";
+import { Button } from "@/components/ui/button";
+import { PageHeading } from "@/components/workspace/PageHeading";
 import styles from "@/components/workspace/workspace.module.css";
 
 function statusClass(status: string) {
