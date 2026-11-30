@@ -131,7 +131,8 @@ function isRouteActive(pathname: string, href: string) {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileOpenPath, setMobileOpenPath] = useState<string | null>(null);
+  const mobileOpen = mobileOpenPath === pathname;
 
   const activeItem = useMemo(
     () =>
@@ -151,7 +152,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (!mobileOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileOpen(false);
+      if (event.key === "Escape") setMobileOpenPath(null);
     };
 
     document.addEventListener("keydown", handleKeyDown);
@@ -201,7 +202,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       href={item.href}
                       className={active ? `${styles.navLink} ${styles.navLinkActive}` : styles.navLink}
                       aria-current={active ? "page" : undefined}
-                      onClick={() => setMobileOpen(false)}
+                      onClick={() => setMobileOpenPath(null)}
                       title={item.description}
                     >
                       <Icon className={styles.navIcon} size={18} strokeWidth={1.9} aria-hidden="true" />
@@ -229,7 +230,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           type="button"
           className={styles.backdrop}
           aria-label="Close navigation menu"
-          onClick={() => setMobileOpen(false)}
+          onClick={() => setMobileOpenPath(null)}
         />
       ) : null}
 
@@ -242,7 +243,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={mobileOpen}
               aria-controls="app-navigation"
-              onClick={() => setMobileOpen((open) => !open)}
+              onClick={() => setMobileOpenPath(mobileOpen ? null : pathname)}
             >
               {mobileOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
