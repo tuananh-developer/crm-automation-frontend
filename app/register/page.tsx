@@ -77,7 +77,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-[#f7f9f8] px-4 py-12 sm:px-6 lg:px-8">
+    <div className="app-auth-screen flex min-h-screen flex-col justify-center bg-[#f7f9f8] px-4 py-12 sm:px-6 lg:px-8">
       {/* Background Glow */}
       <div className="pointer-events-none fixed inset-0 flex items-center justify-center opacity-30">
         <div className="h-96 w-96 rounded-full bg-emerald-400/20 blur-3xl" />
