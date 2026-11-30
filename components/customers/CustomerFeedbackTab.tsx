@@ -157,15 +157,14 @@ function CustomerFeedbackTabContent({ customerId }: CustomerFeedbackTabProps) {
           <div className="flex items-center gap-2">
             <MessageSquare className="size-5 text-[#173b2b]" />
             <h3 className="text-base font-bold text-[#17221c]">
-              Ý kiến phản hồi & Giám sát SLA (T12-WF14)
+              Customer feedback & SLA monitoring (T12-WF14)
             </h3>
             <Badge tone="info" className="text-[11px]">
-              AI Tự động phân loại
+              AI classification
             </Badge>
           </div>
           <p className="mt-0.5 text-xs text-gray-500">
-            Hệ thống tự động khử thông tin nhạy cảm (PII), phân tích sắc thái
-            cảm xúc, mức độ khẩn cấp và leo thang khiếu nại.
+            The workflow redacts sensitive information (PII), classifies sentiment and urgency, and escalates complaints when required.
           </p>
         </div>
 
@@ -177,7 +176,7 @@ function CustomerFeedbackTabContent({ customerId }: CustomerFeedbackTabProps) {
             className="bg-[#173b2b] text-white hover:bg-[#123023]"
           >
             <Plus className="size-4" />
-            {isFormOpen ? "Đóng form" : "Gửi phản hồi mới"}
+            {isFormOpen ? "Close form" : "Submit feedback"}
           </Button>
 
           <Button
@@ -186,7 +185,7 @@ function CustomerFeedbackTabContent({ customerId }: CustomerFeedbackTabProps) {
             size="icon"
             onClick={handleManualRefresh}
             disabled={isFetching}
-            title="Làm mới"
+            title="Refresh"
           >
             <RefreshCw
               className={`size-4 ${isFetching ? "animate-spin" : ""}`}
@@ -204,7 +203,7 @@ function CustomerFeedbackTabContent({ customerId }: CustomerFeedbackTabProps) {
           <CardContent className="p-5">
             <form onSubmit={handleSubmit} className="space-y-4">
               <h4 className="text-sm font-bold text-[#17221c]">
-                Nhập phản hồi từ khách hàng
+                Enter customer feedback
               </h4>
 
               {submitError && (
