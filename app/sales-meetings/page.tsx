@@ -8,6 +8,7 @@ import { leadService } from "@/services/lead.service";
 import { getCustomers } from "@/services/customer.service";
 import { getApiErrorMessage } from "@/services/api-client";
 import { createIdempotencyKey, t12WorkflowService } from "@/services/t12-workflow.service";
+import { PageHeading, PageHeadingMetric } from "@/components/workspace/PageHeading";
 import styles from "@/components/workspace/workspace.module.css";
 
 export default function SalesMeetingsPage() {
@@ -86,19 +87,12 @@ export default function SalesMeetingsPage() {
     <>
 
       <main id="main-content" tabIndex={-1} className={styles.screen}>
-        <header className={styles.screenHead}>
-          <div className={styles.screenHeadCopy}>
-            <h1 className={styles.screenTitle}>Bring the meeting into focus.</h1>
-            <p className={styles.screenDescription}>
-              Turn meeting transcripts into redacted summaries and reviewable commitments.
-            </p>
-          </div>
-          <div className={styles.headMetric}>
-            <span className={styles.meta}>Input limit</span>
-            <strong>150k</strong>
-            <span>characters maximum</span>
-          </div>
-        </header>
+        <PageHeading
+          title="Bring the meeting into focus."
+          description="Turn meeting transcripts into redacted summaries and reviewable commitments."
+        >
+          <PageHeadingMetric label="Input limit" value="150k" note="characters maximum" />
+        </PageHeading>
 
         {acceptedRun && (
           <div className={styles.successPanel}>
