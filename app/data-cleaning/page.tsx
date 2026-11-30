@@ -16,6 +16,7 @@ import { ApplyConfirmationModal } from "@/components/data-cleaning/ApplyConfirma
 import { ApplySummaryCard } from "@/components/data-cleaning/ApplySummaryCard";
 import { dataCleaningService } from "@/services/data-cleaning.service";
 import { getApiErrorMessage } from "@/services/api-client";
+import { PageHeading } from "@/components/workspace/PageHeading";
 import type {
   CreateScanRequest,
   DataCleaningScanResponse,
@@ -155,38 +156,32 @@ export default function DataCleaningPage() {
     <div className={styles.page} data-cleaning-workbench>
 
       <main id="main-content" className={styles.main}>
-        <section className={styles.intro}>
-          <div>
-            <h2>Find the noise in your CRM.</h2>
-            <p>
-              Scan lead records, inspect each proposed correction, and choose what is written back.
-            </p>
-            {activeWorkflowRunId && (
-              <div className={styles.runReference}>
-                <span>Current workflow run</span>
-                <code>{activeWorkflowRunId}</code>
-              </div>
-            )}
-          </div>
-          <div className={styles.headerEnd}>
-            {scanData && <ScanStatusBadge status={scanData.status} />}
-            {activeWorkflowRunId && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleRefresh}
-                disabled={isPolling}
-                className={styles.refreshButton}
-                title="Refresh scan findings"
-              >
-                <RefreshCw className={isPolling ? styles.spin : ""} aria-hidden="true" />
-                Refresh
-              </Button>
-            )}
-            <Link href="/leads" className={styles.leadsLink}>Leads pipeline</Link>
-          </div>
-        </section>
+        <PageHeading
+          title="Data cleaning"
+          description="Scan lead records, inspect proposed corrections, and choose exactly what is written back."
+        >
+          {activeWorkflowRunId ? (
+            <div className={styles.runReference}>
+              <span>Current workflow run</span>
+              <code>{activeWorkflowRunId}</code>
+            </div>
+          ) : null}
+          {scanData ? <ScanStatusBadge status={scanData.status} /> : null}
+          {activeWorkflowRunId ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleRefresh}
+              disabled={isPolling}
+              title="Refresh scan findings"
+            >
+              <RefreshCw className={isPolling ? styles.spin : ""} aria-hidden="true" />
+              Refresh
+            </Button>
+          ) : null}
+          <Link href="/leads" className={styles.leadsLink}>Leads pipeline</Link>
+        </PageHeading>
 
         {errorMessage && (
           <div className={styles.errorBanner} role="alert">
