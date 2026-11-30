@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { AppQueryProvider } from "@/components/providers/AppQueryProvider";
 import { AuthProvider } from "@/components/providers/AuthProvider";
+import { AppShell } from "@/components/workspace/AppShell";
 import "./globals.css";
 
 const ibmPlexSans = IBM_Plex_Sans({
@@ -31,7 +32,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="min-h-full flex flex-col">
         <AppQueryProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <AppShell>{children}</AppShell>
+          </AuthProvider>
         </AppQueryProvider>
       </body>
     </html>
