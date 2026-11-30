@@ -18,3 +18,19 @@ export function PageHeading({ title, description, children }: PageHeadingProps) 
     </header>
   );
 }
+
+type PageHeadingMetricProps = {
+  label: string;
+  value: ReactNode;
+  note?: string;
+};
+
+export function PageHeadingMetric({ label, value, note }: PageHeadingMetricProps) {
+  return (
+    <div className={styles.pageHeadingMetric}>
+      <span>{label}</span>
+      <strong>{value}</strong>
+      {note ? <small>{note}</small> : null}
+    </div>
+  );
+}
