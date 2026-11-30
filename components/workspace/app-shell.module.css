@@ -533,3 +533,50 @@
   outline-color: var(--app-accent);
   outline-offset: 2px;
 }
+
+:global(.app-auth-screen) {
+  background: var(--app-canvas);
+  color: var(--app-ink);
+}
+
+:global(.app-auth-screen .rounded-3xl) {
+  border-radius: var(--app-radius);
+}
+
+:global(.app-auth-screen [class~="bg-emerald-700"]) {
+  background-color: var(--app-accent);
+}
+
+:global(.app-auth-screen [class~="hover:bg-emerald-800"]:hover) {
+  background-color: #285f86;
+}
+
+:global(.app-auth-screen [class~="text-emerald-700"]),
+:global(.app-auth-screen [class~="text-emerald-800"]) {
+  color: var(--app-accent);
+}
+
+:global(.app-auth-screen [class~="text-emerald-950"]) {
+  color: var(--app-ink);
+}
+
+:global(.app-auth-screen [class~="bg-emerald-50"]),
+:global(.app-auth-screen [class~="bg-emerald-50/50"]),
+:global(.app-auth-screen [class~="bg-emerald-100/70"]) {
+  background-color: var(--app-accent-soft);
+}
+
+:global(.app-auth-screen [class~="border-emerald-200"]),
+:global(.app-auth-screen [class~="border-emerald-300"]),
+:global(.app-auth-screen [class~="border-emerald-600"]) {
+  border-color: #c5d8e6;
+}
+
+:global(.app-auth-screen [class~="from-emerald-600"]) {
+  --tw-gradient-from: #3478a8 var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(52 120 168 / 0%) var(--tw-gradient-to-position);
+}
+
+:global(.app-auth-screen [class~="to-teal-800"]) {
+  --tw-gradient-to: #255f87 var(--tw-gradient-to-position);
+}
