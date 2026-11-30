@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { PageHeading } from "@/components/workspace/PageHeading";
 import {
   EvaluateOutcomeMessage,
   EvaluateResultList,
@@ -139,12 +140,10 @@ export default function EvaluateSegmentPage() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <h2 className="text-lg font-bold">Segment evaluation</h2>
-        <p className="text-sm text-gray-500">
-          Evaluate one or many customers against a segment using RULE or AI.
-        </p>
-      </div>
+      <PageHeading
+        title="Evaluate customers"
+        description="Run RULE or AI evaluation against a selected customer segment and inspect the resulting assignments."
+      />
 
       {error ? <Notice tone="danger">{error}</Notice> : null}
 
