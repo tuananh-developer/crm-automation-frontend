@@ -795,27 +795,27 @@
   box-shadow: 0 1px 2px rgb(15 23 42 / 3%), 0 8px 24px rgb(15 23 42 / 3%);
 }
 
-.content :global([data-testid="customer-360-container"] button[class*="bg-[#173b2b]"]),
-.content :global([data-testid="customer-feedback-container"] button[class*="bg-[#173b2b]"]) {
+.content :global([data-testid="customer-360-container"] button[class*="bg-[var(--app-accent)]"]),
+.content :global([data-testid="customer-feedback-container"] button[class*="bg-[var(--app-accent)]"]) {
   border-color: var(--app-accent);
   background: var(--app-accent);
   color: #ffffff;
 }
 
-.content :global([data-testid="customer-360-container"] button[class*="bg-[#173b2b]"]:hover),
-.content :global([data-testid="customer-feedback-container"] button[class*="bg-[#173b2b]"]:hover) {
+.content :global([data-testid="customer-360-container"] button[class*="bg-[var(--app-accent)]"]:hover),
+.content :global([data-testid="customer-feedback-container"] button[class*="bg-[var(--app-accent)]"]:hover) {
   border-color: #285f86;
   background: #285f86;
   color: #ffffff;
 }
 
-.content :global([data-testid="customer-360-container"] button[class*="text-[#173b2b]"]),
-.content :global([data-testid="customer-feedback-container"] button[class*="text-[#173b2b]"]) {
+.content :global([data-testid="customer-360-container"] button[class*="text-[var(--app-accent)]"]),
+.content :global([data-testid="customer-feedback-container"] button[class*="text-[var(--app-accent)]"]) {
   color: var(--app-accent);
 }
 
-.content :global([data-testid="customer-360-container"] [class*="text-[#173b2b]"]),
-.content :global([data-testid="customer-feedback-container"] [class*="text-[#173b2b]"]) {
+.content :global([data-testid="customer-360-container"] [class*="text-[var(--app-accent)]"]),
+.content :global([data-testid="customer-feedback-container"] [class*="text-[var(--app-accent)]"]) {
   color: var(--app-accent);
 }
 
@@ -856,4 +856,87 @@
 
 .content :global([data-app-status="success"]) {
   color: var(--app-success);
+}
+
+
+/* One action palette across legacy workflow links and controls; semantic status badges keep their tones. */
+.content :global(button[class*="bg-emerald-"]),
+.content :global(a[class*="bg-emerald-"]) {
+  border-color: var(--app-accent);
+  background-color: var(--app-accent);
+  color: #ffffff;
+}
+
+.content :global(button[class*="bg-emerald-"]:hover),
+.content :global(a[class*="bg-emerald-"]:hover) {
+  border-color: #285f86;
+  background-color: #285f86;
+  color: #ffffff;
+}
+
+.content :global(button[class*="text-emerald-"]),
+.content :global(a[class*="text-emerald-"]),
+.content :global(button[class*="text-[#173b2b]"]),
+.content :global(a[class*="text-[#173b2b]"]) {
+  color: var(--app-accent);
+}
+
+.content :global(button[class*="border-emerald-"]),
+.content :global(a[class*="border-emerald-"]) {
+  border-color: #c5d8e6;
+}
+
+.content :global(button[class*="bg-[var(--app-accent)]"]),
+.content :global(a[class*="bg-[var(--app-accent)]"]) {
+  border-color: var(--app-accent);
+  background: var(--app-accent);
+  color: #ffffff;
+}
+
+.content :global(button[class*="bg-[var(--app-accent)]"]:hover),
+.content :global(a[class*="bg-[var(--app-accent)]"]:hover) {
+  border-color: #285f86;
+  background: #285f86;
+  color: #ffffff;
+}
+
+.content :global([class*="text-[var(--app-accent)]"]) {
+  color: var(--app-accent);
+}
+
+.content :global([data-slot="badge"]) {
+  min-height: 1.55rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.22rem 0.58rem;
+  font-size: 0.7rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.content :global(table) {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.content :global(thead th) {
+  border-bottom: 1px solid var(--app-line);
+  padding: 0.8rem 1rem;
+  background: #f7f9fb;
+}
+
+.content :global(tbody td) {
+  border-bottom: 1px solid #edf1f5;
+  padding: 0.78rem 1rem;
+  vertical-align: middle;
+}
+
+.content :global(tbody tr:last-child td) {
+  border-bottom: 0;
+}
+
+.content :global([role="tablist"]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
 }
