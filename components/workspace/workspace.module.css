@@ -3817,3 +3817,32 @@
   background: #f4f8fb;
 }
 
+
+.segmentControl {
+  border-radius: 999px;
+  background: #f2f5f8;
+  padding: 0.24rem;
+}
+
+.segment,
+.segmentActive {
+  min-height: 2.5rem;
+  border-radius: 999px;
+  padding-inline: 1rem;
+}
+
+.segmentActive {
+  border-color: transparent;
+  background: #ffffff;
+  color: var(--desk-blue-strong);
+  box-shadow: 0 1px 3px rgb(15 23 42 / 10%);
+}
+
+.checkItem {
+  border-radius: 0.65rem;
+}
+
+.checkItem:hover {
+  background: #f4f8fb;
+}
+
