@@ -56,18 +56,6 @@ const navigationGroups: NavigationGroup[] = [
         icon: BadgeCheck,
       },
       {
-        href: "/follow-ups",
-        label: "Follow-up cadences",
-        description: "Sequences and execution history",
-        icon: Clock3,
-      },
-      {
-        href: "/segments",
-        label: "Customer segments",
-        description: "Audience definition and evaluation",
-        icon: Layers,
-      },
-      {
         href: "/data-cleaning",
         label: "Data cleaning",
         description: "Review and approve CRM corrections",
@@ -91,12 +79,6 @@ const navigationGroups: NavigationGroup[] = [
         description: "Commercial proposals",
         icon: FileText,
       },
-      {
-        href: "/renewals",
-        label: "Contract renewals",
-        description: "Renewal decisions and approvals",
-        icon: Activity,
-      },
     ],
   },
   {
@@ -113,6 +95,29 @@ const navigationGroups: NavigationGroup[] = [
         label: "Customers",
         description: "Customer profiles and 360 view",
         icon: Building2,
+      },
+    ],
+  },
+  {
+    label: "Operations",
+    items: [
+      {
+        href: "/follow-ups",
+        label: "Follow-up cadences",
+        description: "Sequences and execution history",
+        icon: Clock3,
+      },
+      {
+        href: "/segments",
+        label: "Customer segments",
+        description: "Audience definition and evaluation",
+        icon: Layers,
+      },
+      {
+        href: "/renewals",
+        label: "Contract renewals",
+        description: "Renewal decisions and approvals",
+        icon: FileText,
       },
       {
         href: "/review",
@@ -184,7 +189,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className={styles.workspaceLabel}>
           <span className={styles.workspaceDot} aria-hidden="true" />
-          CRM workspace
+          Revenue operations
         </div>
 
         <nav className={styles.navigation}>
