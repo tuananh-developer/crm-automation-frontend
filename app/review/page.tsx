@@ -28,7 +28,15 @@ function ReviewInboxFromUrl() {
     [router, searchParams],
   );
 
-  return (\n    <div className="space-y-6">\n      <PageHeading\n        title="Review queue"\n        description="Resolve pending decisions with clear ownership, evidence, and an auditable outcome."\n      />\n      <ReviewInbox taskId={taskId} onTaskIdChange={handleTaskIdChange} />\n    </div>\n  );
+  return (
+    <div className="space-y-6">
+      <PageHeading
+        title="Review queue"
+        description="Resolve pending decisions with clear ownership, evidence, and an auditable outcome."
+      />
+      <ReviewInbox taskId={taskId} onTaskIdChange={handleTaskIdChange} />
+    </div>
+  );
 }
 
 export default function ReviewPage() {
