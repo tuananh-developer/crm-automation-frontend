@@ -92,7 +92,7 @@ function SegmentMembershipCard({
       <CardContent className="space-y-3 p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Layers className="size-4 text-[#173b2b]" />
+            <Layers className="size-4 text-[var(--app-accent)]" />
             <span className="font-bold text-[#17221c]">
               {membership.segment?.name ?? membership.segmentId.slice(0, 8)}
             </span>
@@ -126,7 +126,7 @@ function SegmentMembershipCard({
         {confidence !== null ? (
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#e2e8e4]">
             <div
-              className="h-full rounded-full bg-[#173b2b]"
+              className="h-full rounded-full bg-[var(--app-accent)]"
               style={{
                 width: `${Math.min(100, Math.max(0, confidence <= 1 ? confidence * 100 : confidence))}%`,
               }}
@@ -152,7 +152,7 @@ function SegmentMembershipCard({
           ) : null}
           <Link
             href={`/segments/${membership.segmentId}`}
-            className="font-semibold text-[#173b2b] underline-offset-2 hover:underline"
+            className="font-semibold text-[var(--app-accent)] underline-offset-2 hover:underline"
           >
             Open segment
           </Link>
@@ -215,7 +215,7 @@ function ChurnAssessmentCard({
       <CardContent className="space-y-3 p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex items-center gap-2">
-            <ShieldAlert className="size-4 text-[#173b2b]" />
+            <ShieldAlert className="size-4 text-[var(--app-accent)]" />
             <span className="font-bold text-[#17221c]">
               Score:{" "}
               {assessment.score !== null && assessment.score !== undefined
@@ -232,7 +232,7 @@ function ChurnAssessmentCard({
         {assessment.score !== null && assessment.score !== undefined ? (
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#e2e8e4]">
             <div
-              className="h-full rounded-full bg-[#173b2b]"
+              className="h-full rounded-full bg-[var(--app-accent)]"
               style={{
                 width: `${Math.min(100, Math.max(0, assessment.score))}%`,
               }}
@@ -281,7 +281,7 @@ function ChurnAssessmentCard({
               {evidenceItems.map((item, idx) => (
                 <span
                   key={`${assessment.id}-ev-${idx}`}
-                  className="inline-flex items-center gap-1 rounded-md border border-[#e2e8e4] bg-[#f6f8f7] px-2 py-1 text-xs text-[#17221c]"
+                  className="inline-flex items-center gap-1 rounded-md border border-[#e2e8e4] bg-[var(--app-canvas)] px-2 py-1 text-xs text-[#17221c]"
                 >
                   <span className="font-semibold">
                     {String(item.source ?? "signal")}:
@@ -313,7 +313,7 @@ function HealthSnapshotCard({ snapshot }: { snapshot: AccountHealthSnapshot }) {
       <CardContent className="space-y-3 p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex items-center gap-2">
-            <HeartPulse className="size-4 text-[#173b2b]" />
+            <HeartPulse className="size-4 text-[var(--app-accent)]" />
             <span className="font-bold text-[#17221c]">
               Health Score: {snapshot.score} / 100
             </span>
@@ -326,14 +326,14 @@ function HealthSnapshotCard({ snapshot }: { snapshot: AccountHealthSnapshot }) {
 
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#e2e8e4]">
           <div
-            className="h-full rounded-full bg-[#173b2b]"
+            className="h-full rounded-full bg-[var(--app-accent)]"
             style={{
               width: `${Math.min(100, Math.max(0, snapshot.score))}%`,
             }}
           />
         </div>
 
-        <div className="grid gap-3 rounded-xl border border-[#edf0ee] bg-[#f6f8f7] p-3 text-xs sm:grid-cols-4">
+        <div className="grid gap-3 rounded-xl border border-[#edf0ee] bg-[var(--app-canvas)] p-3 text-xs sm:grid-cols-4">
           <div>
             <p className="font-semibold uppercase tracking-wide text-gray-500">
               Engagement (30%)
@@ -387,7 +387,7 @@ function CustomerContractCard({ contract }: { contract: CustomerContract }) {
       <CardContent className="space-y-3 p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex items-center gap-2">
-            <FileText className="size-4 text-[#173b2b]" />
+            <FileText className="size-4 text-[var(--app-accent)]" />
             <span className="font-bold text-[#17221c]">
               {contract.contractNumber}
             </span>
@@ -553,7 +553,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
           onClick={() => setActiveTab("360")}
           className={`flex items-center gap-2 border-b-2 px-4 py-2.5 font-bold transition-colors ${
             activeTab === "360"
-              ? "border-[#173b2b] text-[#173b2b]"
+              ? "border-[var(--app-accent)] text-[var(--app-accent)]"
               : "border-transparent text-gray-500 hover:text-gray-900"
           }`}
         >
@@ -572,7 +572,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
           onClick={() => setActiveTab("conversations")}
           className={`flex items-center gap-2 border-b-2 px-4 py-2.5 font-bold transition-colors ${
             activeTab === "conversations"
-              ? "border-[#173b2b] text-[#173b2b]"
+              ? "border-[var(--app-accent)] text-[var(--app-accent)]"
               : "border-transparent text-gray-500 hover:text-gray-900"
           }`}
         >
@@ -591,7 +591,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
           onClick={() => setActiveTab("feedback")}
           className={`flex items-center gap-2 border-b-2 px-4 py-2.5 font-bold transition-colors ${
             activeTab === "feedback"
-              ? "border-[#173b2b] text-[#173b2b]"
+              ? "border-[var(--app-accent)] text-[var(--app-accent)]"
               : "border-transparent text-gray-500 hover:text-gray-900"
           }`}
         >
@@ -610,7 +610,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
           onClick={() => setActiveTab("overview")}
           className={`flex items-center gap-2 border-b-2 px-4 py-2.5 font-bold transition-colors ${
             activeTab === "overview"
-              ? "border-[#173b2b] text-[#173b2b]"
+              ? "border-[var(--app-accent)] text-[var(--app-accent)]"
               : "border-transparent text-gray-500 hover:text-gray-900"
           }`}
         >
@@ -657,7 +657,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
                         href={customer.companyWebsite}
                         target="_blank"
                         rel="noreferrer"
-                        className="underline underline-offset-2 text-[#173b2b]"
+                        className="underline underline-offset-2 text-[var(--app-accent)]"
                       >
                         {customer.companyWebsite}
                       </a>
@@ -693,7 +693,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
                   {customer.convertedLeads.map((item) => (
                     <li
                       key={item.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e2e8e4] bg-[#f6f8f7] px-4 py-3"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e2e8e4] bg-[var(--app-canvas)] px-4 py-3"
                     >
                       <div>
                         <p className="text-sm font-semibold text-[#17221c]">
@@ -746,7 +746,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <ShieldAlert className="size-4 text-[#173b2b]" />
+            <ShieldAlert className="size-4 text-[var(--app-accent)]" />
             <h3 className="font-bold text-[#17221c]">
               Churn risk history — Monitoring (WF06) (
               {churnAssessments.length})
@@ -758,7 +758,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
         {churnQuery.isLoading ? (
           <Card>
             <CardContent className="flex items-center gap-2 p-5 text-sm text-gray-500">
-              <Loader2 className="size-4 animate-spin text-[#173b2b]" />
+              <Loader2 className="size-4 animate-spin text-[var(--app-accent)]" />
               Đang tải lịch sử đánh giá churn…
             </CardContent>
           </Card>
@@ -786,7 +786,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Activity className="size-4 text-[#173b2b]" />
+            <Activity className="size-4 text-[var(--app-accent)]" />
             <h3 className="font-bold text-[#17221c]">
               Strategic account health (WF15) (
               {healthSnapshots.length})
@@ -802,7 +802,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
         {healthQuery.isLoading ? (
           <Card>
             <CardContent className="flex items-center gap-2 p-5 text-sm text-gray-500">
-              <Loader2 className="size-4 animate-spin text-[#173b2b]" />
+              <Loader2 className="size-4 animate-spin text-[var(--app-accent)]" />
               Đang tải lịch sử Account Health…
             </CardContent>
           </Card>
@@ -846,7 +846,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <FileText className="size-4 text-[#173b2b]" />
+            <FileText className="size-4 text-[var(--app-accent)]" />
             <h3 className="font-bold text-[#17221c]">
               Hợp đồng &amp; Gia hạn — Renewal Management (WF13) (
               {contracts.length})
@@ -864,7 +864,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
         {contractsQuery.isLoading ? (
           <Card>
             <CardContent className="flex items-center gap-2 p-5 text-sm text-gray-500">
-              <Loader2 className="size-4 animate-spin text-[#173b2b]" />
+              <Loader2 className="size-4 animate-spin text-[var(--app-accent)]" />
               Đang tải danh sách hợp đồng…
             </CardContent>
           </Card>
@@ -916,7 +916,7 @@ export function CustomerDetailPanel() {
         role="status"
         aria-live="polite"
       >
-        <Loader2 className="size-5 animate-spin text-[#173b2b]" />
+        <Loader2 className="size-5 animate-spin text-[var(--app-accent)]" />
         Đang tải khách hàng…
       </div>
     );
