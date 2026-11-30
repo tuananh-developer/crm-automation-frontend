@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ArrowLeft, Check, Clock3, ShieldCheck, X } from "lucide-react";
-import { WorkspaceHeader } from "@/components/workspace/WorkspaceHeader";
 import { getApiErrorMessage } from "@/services/api-client";
 import { t12WorkflowService } from "@/services/t12-workflow.service";
 import type { MeetingActionItem } from "@/types/t12-workflows";
@@ -56,7 +55,7 @@ export default function SalesMeetingDetailPage() {
 
   return (
     <>
-      <WorkspaceHeader />
+
       <main id="main-content" className={styles.screen}>
         <header className={styles.screenHead}>
           <div className={styles.screenHeadCopy}>
