@@ -4,7 +4,6 @@ import { type FormEvent, useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { CalendarClock, FileAudio, Users } from "lucide-react";
-import { WorkspaceHeader } from "@/components/workspace/WorkspaceHeader";
 import { leadService } from "@/services/lead.service";
 import { getCustomers } from "@/services/customer.service";
 import { getApiErrorMessage } from "@/services/api-client";
@@ -85,7 +84,7 @@ export default function SalesMeetingsPage() {
 
   return (
     <>
-      <WorkspaceHeader />
+
       <main id="main-content" tabIndex={-1} className={styles.screen}>
         <header className={styles.screenHead}>
           <div className={styles.screenHeadCopy}>
