@@ -9,6 +9,7 @@ import { getCustomers } from "@/services/customer.service";
 import { getApiErrorMessage } from "@/services/api-client";
 import { createIdempotencyKey, t12WorkflowService } from "@/services/t12-workflow.service";
 import type { CatalogItem } from "@/types/t12-workflows";
+import { PageHeading, PageHeadingMetric } from "@/components/workspace/PageHeading";
 import styles from "@/components/workspace/workspace.module.css";
 
 function money(value: string | number, currency: string) {
@@ -145,19 +146,12 @@ export default function QuotesPage() {
     <>
 
       <main id="main-content" className={styles.screen}>
-        <header className={styles.screenHead}>
-          <div className={styles.screenHeadCopy}>
-            <h1 className={styles.screenTitle}>Shape the proposal.</h1>
-            <p className={styles.screenDescription}>
-              Draft proposals from catalog items; backend pricing stays authoritative.
-            </p>
-          </div>
-          <div className={styles.headMetric}>
-            <span className={styles.meta}>Pricing authority</span>
-            <strong>API</strong>
-            <span>backend-calculated</span>
-          </div>
-        </header>
+        <PageHeading
+          title="Shape the proposal."
+          description="Draft proposals from catalog items; backend pricing stays authoritative."
+        >
+          <PageHeadingMetric label="Pricing authority" value="API" note="backend-calculated" />
+        </PageHeading>
 
         <div className={styles.twoColumn}>
           <section className={styles.panel}>
