@@ -941,3 +941,40 @@
   flex-wrap: wrap;
   gap: 0.25rem;
 }
+
+
+/* Bridge legacy Tailwind literals to the single workspace palette. */
+.content :global([class*="text-[#173b2b]"]) {
+  color: var(--app-accent);
+}
+
+.content :global([class*="bg-[#173b2b]"]) {
+  background-color: var(--app-accent);
+  color: #ffffff;
+}
+
+.content :global([class*="bg-[#173b2b]"]:hover) {
+  background-color: #285f86;
+}
+
+.content :global([class*="border-[#173b2b]"]) {
+  border-color: var(--app-accent);
+}
+
+.content :global([class*="text-[#17221c]"]) {
+  color: var(--app-ink);
+}
+
+.content :global([class*="border-[#e2e8e4]"]),
+.content :global([class*="border-[#edf0ee]"]) {
+  border-color: var(--app-line);
+}
+
+.content :global([class*="bg-[#f6f8f7]"]),
+.content :global([class*="bg-[#f7f9f8]"]) {
+  background-color: var(--app-canvas);
+}
+
+.content :global([class*="hover:text-[#173b2b]"]:hover) {
+  color: var(--app-accent);
+}
