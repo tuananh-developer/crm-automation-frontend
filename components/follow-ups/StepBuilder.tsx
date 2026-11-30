@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { SequenceStatusBadge } from "./SequenceStatusBadge";
+import { PageHeading } from "@/components/workspace/PageHeading";
 import { StepBuilderItem } from "./StepBuilderItem";
 import { VisualFlowTimeline } from "./VisualFlowTimeline";
 import { CadenceSimulatorModal } from "./CadenceSimulatorModal";
@@ -291,66 +292,46 @@ function StepBuilderWorkspace({
 
   return (
     <div className="space-y-8">
-      {/* Header Bar */}
-      <div className="flex flex-col gap-4 border-b border-[#e2e8e4] pb-6 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => (onBack ? onBack() : router.push("/follow-ups"))}
-            className="size-9 p-0 text-gray-500 hover:text-gray-900"
-            title="Back to sequences"
-          >
-            <ArrowLeft className="size-5" />
-          </Button>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-                Cadence Studio
-              </span>
-              <SequenceStatusBadge status={status} />
-            </div>
-            <h2 className="text-xl font-black text-gray-900 tracking-tight">
-              {isNew ? "Create New Follow-up Sequence" : name || "Edit Sequence"}
-            </h2>
-          </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Simulator button */}
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setIsSimulatorOpen(true)}
-            className="text-xs font-semibold text-emerald-800 border-emerald-300 hover:bg-emerald-50 h-9"
-          >
-            <Sparkles className="size-3.5 mr-1.5 text-emerald-600" />
-            Simulate Cadence
-          </Button>
-
-          {/* Save button */}
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => {
-              setSaveStatus({ type: null, message: null });
-              saveMutation.mutate();
-            }}
-            disabled={saveMutation.isPending || validationErrors.length > 0}
-            className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs h-9 shadow-sm"
-          >
-            {saveMutation.isPending ? (
-              <span className="size-3.5 animate-spin rounded-full border-2 border-white border-t-transparent mr-1.5" />
-            ) : (
-              <Save className="size-3.5 mr-1.5" />
-            )}
-            {isNew ? "Publish Sequence" : "Save Changes"}
-          </Button>
-        </div>
-      </div>
+      <PageHeading
+        title={isNew ? "Create follow-up sequence" : name || "Edit follow-up sequence"}
+        description="Configure the cadence, delivery steps, timing, and conditions before publishing."
+      >
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => (onBack ? onBack() : router.push("/follow-ups"))}
+        >
+          <ArrowLeft />
+          Back to cadences
+        </Button>
+        <SequenceStatusBadge status={status} />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setIsSimulatorOpen(true)}
+        >
+          <Sparkles />
+          Simulate
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          onClick={() => {
+            setSaveStatus({ type: null, message: null });
+            saveMutation.mutate();
+          }}
+          disabled={saveMutation.isPending || validationErrors.length > 0}
+        >
+          {saveMutation.isPending ? (
+            <span className="size-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+          ) : (
+            <Save />
+          )}
+          {isNew ? "Publish sequence" : "Save changes"}
+        </Button>
+      </PageHeading>
 
       {/* Save Notification Feedback */}
       {saveStatus.message && (
