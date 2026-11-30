@@ -242,7 +242,7 @@ export function LeadListTable({
           <Button
             onClick={() => setIsCreateOpen(true)}
             size="sm"
-            className="h-9 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm gap-1.5"
+            className="h-9 gap-1.5 text-xs font-semibold shadow-sm"
           >
             <Plus className="size-4" />
             Create Lead
