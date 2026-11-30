@@ -328,6 +328,7 @@
   width: 100%;
   max-width: none;
   margin: 0;
+  padding: 0;
 }
 
 .content > main > header {
@@ -818,3 +819,41 @@
   color: var(--app-accent);
 }
 
+
+
+/* Keep route-local visual systems inside the shared application frame. */
+.content > div[data-cleaning-workbench] {
+  min-height: 0;
+  background: transparent;
+  color: var(--app-ink);
+}
+
+.content > div[data-cleaning-workbench] > main {
+  width: 100%;
+  margin: 0;
+  padding-block: 0;
+}
+
+.content :global([data-slot="button"][class*="bg-emerald-600"]),
+.content :global(button[class~="bg-emerald-600"]),
+.content :global(a[class~="bg-emerald-600"]) {
+  border-color: var(--app-accent);
+  background-color: var(--app-accent);
+  color: #ffffff;
+}
+
+.content :global([data-slot="button"][class*="bg-emerald-600"]:hover),
+.content :global(button[class~="bg-emerald-600"]:hover),
+.content :global(a[class~="bg-emerald-600"]:hover) {
+  border-color: #285f86;
+  background-color: #285f86;
+  color: #ffffff;
+}
+
+.content :global([role="tab"][aria-selected="true"] svg) {
+  color: var(--app-accent);
+}
+
+.content :global([data-app-status="success"]) {
+  color: var(--app-success);
+}
