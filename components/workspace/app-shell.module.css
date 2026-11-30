@@ -633,3 +633,56 @@
   }
 }
 
+
+/* Keep custom workflow buttons on the same primary action color as the shared UI. */
+.content :global(button[class~="bg-emerald-700"]),
+.content :global(a[class~="bg-emerald-700"]),
+.content :global(button[class~="bg-emerald-800"]),
+.content :global(a[class~="bg-emerald-800"]) {
+  border-color: var(--app-accent);
+  background-color: var(--app-accent);
+  color: #ffffff;
+}
+
+.content :global(button[class~="bg-emerald-700"]:hover),
+.content :global(a[class~="bg-emerald-700"]:hover),
+.content :global(button[class~="bg-emerald-800"]:hover),
+.content :global(a[class~="bg-emerald-800"]:hover) {
+  border-color: #285f86;
+  background-color: #285f86;
+  color: #ffffff;
+}
+
+.content :global(button[class~="text-emerald-700"]),
+.content :global(button[class~="text-emerald-800"]),
+.content :global(a[class~="text-emerald-700"]),
+.content :global(a[class~="text-emerald-800"]) {
+  color: var(--app-accent);
+}
+
+.content :global(button[class~="border-emerald-200"]),
+.content :global(button[class~="border-emerald-300"]),
+.content :global(a[class~="border-emerald-200"]),
+.content :global(a[class~="border-emerald-300"]) {
+  border-color: #c5d8e6;
+}
+
+.content :global(.screenHead) {
+  margin-bottom: 1.6rem;
+}
+
+.content :global(.screenTitle) {
+  color: var(--app-ink);
+  font-size: clamp(1.9rem, 3.1vw, 2.65rem);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+}
+
+.content :global(.screenDescription) {
+  max-width: 64ch;
+  margin-top: 0.45rem;
+  color: var(--app-muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
