@@ -580,3 +580,56 @@
 :global(.app-auth-screen [class~="to-teal-800"]) {
   --tw-gradient-to: #255f87 var(--tw-gradient-to-position);
 }
+
+.pageHeading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin: 0 0 1.5rem;
+}
+
+.pageHeadingCopy {
+  min-width: 0;
+  max-width: 64rem;
+}
+
+.pageHeadingCopy h1 {
+  margin: 0;
+  color: var(--app-ink);
+  font-size: clamp(1.9rem, 3.1vw, 2.65rem);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+}
+
+.pageHeadingCopy p {
+  max-width: 64ch;
+  margin: 0.45rem 0 0;
+  color: var(--app-muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.pageHeadingActions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+@media (max-width: 640px) {
+  .pageHeading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .pageHeadingActions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
