@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
   BadgeCheck,
@@ -137,6 +137,7 @@ function isRouteActive(pathname: string, href: string) {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [mobileOpenPath, setMobileOpenPath] = useState<string | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const mobileOpen = mobileOpenPath === pathname;
 
   const activeItem = useMemo(
@@ -152,6 +153,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/login/") ||
     pathname === "/register" ||
     pathname.startsWith("/register/");
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.querySelector<HTMLAnchorElement>("#app-navigation a")?.focus();
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      menuButtonRef.current?.focus();
+    };
+  }, [mobileOpen]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -244,6 +258,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className={styles.topbarStart}>
             <button
               type="button"
+              ref={menuButtonRef}
               className={styles.mobileMenuButton}
               aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={mobileOpen}
