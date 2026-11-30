@@ -686,3 +686,19 @@
   font-size: 0.9rem;
   line-height: 1.55;
 }
+
+.content :global([role="tablist"]) {
+  border-bottom-color: var(--app-line);
+}
+
+.content :global([role="tab"][aria-selected="true"]) {
+  border-color: var(--app-accent);
+  background: var(--app-accent-soft);
+  color: var(--app-accent);
+}
+
+.content :global([role="tab"][aria-selected="false"]:hover) {
+  border-color: #d9e3ec;
+  background: #f7f9fb;
+  color: var(--app-ink);
+}
