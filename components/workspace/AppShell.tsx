@@ -253,11 +253,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <div className={styles.accountTools}>
-            <span className={styles.workspaceStatus}>
-              <span aria-hidden="true" />
-              Workspace active
-            </span>
-            <span className={styles.accountDivider} aria-hidden="true" />
             <NotificationBell />
             <UserNav />
           </div>
