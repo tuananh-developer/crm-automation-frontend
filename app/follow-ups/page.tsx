@@ -27,9 +27,11 @@ function FollowUpsContent() {
         description="Build outreach sequences, enroll leads, and inspect every workflow execution."
       />
       {/* Top Tab Navigator */}
-      <div className="flex border-b border-[#e2e8e4]">
+      <div className="flex border-b border-[#e2e8e4]" role="tablist" aria-label="Follow-up workbench">
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === "sequences"}
           onClick={() => switchTab("sequences")}
           className={`flex items-center gap-2 border-b-2 px-5 py-3 text-sm font-bold transition-all ${
             activeTab === "sequences"
@@ -43,6 +45,8 @@ function FollowUpsContent() {
 
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === "executions"}
           onClick={() => switchTab("executions")}
           className={`flex items-center gap-2 border-b-2 px-5 py-3 text-sm font-bold transition-all ${
             activeTab === "executions"
