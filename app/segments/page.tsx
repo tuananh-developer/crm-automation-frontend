@@ -1,6 +1,10 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
+import { Play, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { PageHeading } from "@/components/workspace/PageHeading";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -113,12 +117,23 @@ export default function SegmentsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-bold">Segment management</h2>
-        <p className="text-sm text-gray-500">
-          Group customers with RULE criteria or AI evaluation.
-        </p>
-      </div>
+      <PageHeading
+        title="Customer segments"
+        description="Define customer groups, evaluate membership, and review every assignment."
+      >
+        <Button asChild variant="outline">
+          <Link href="/segments/evaluate">
+            <Play />
+            Evaluate customers
+          </Link>
+        </Button>
+        <Button asChild>
+          <Link href="/segments/create">
+            <Plus />
+            Create segment
+          </Link>
+        </Button>
+      </PageHeading>
 
       {notice ? (
         <Notice tone={notice.tone}>{notice.message}</Notice>
