@@ -751,3 +751,36 @@
   background-color: #e3edf5;
 }
 
+
+.pageHeadingMetric {
+  display: grid;
+  min-width: 9.5rem;
+  gap: 0.12rem;
+  border: 1px solid var(--app-line);
+  border-radius: 0.75rem;
+  background: #ffffff;
+  padding: 0.65rem 0.85rem;
+}
+
+.pageHeadingMetric > span {
+  color: var(--app-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pageHeadingMetric > strong {
+  color: var(--app-ink);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.pageHeadingMetric > small {
+  color: var(--app-muted);
+  font-size: 0.69rem;
+  line-height: 1.35;
+}
+
