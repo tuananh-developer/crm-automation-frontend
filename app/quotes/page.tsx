@@ -3,7 +3,6 @@
 import { type FormEvent, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileText, Plus, Scale, ShieldCheck } from "lucide-react";
-import { WorkspaceHeader } from "@/components/workspace/WorkspaceHeader";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { leadService } from "@/services/lead.service";
 import { getCustomers } from "@/services/customer.service";
@@ -144,7 +143,7 @@ export default function QuotesPage() {
 
   return (
     <>
-      <WorkspaceHeader />
+
       <main id="main-content" className={styles.screen}>
         <header className={styles.screenHead}>
           <div className={styles.screenHeadCopy}>
