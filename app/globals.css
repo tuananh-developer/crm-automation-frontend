@@ -49,6 +49,8 @@
 }
 
 :root {
+  --font-ibm-plex-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-ibm-plex-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
   --background: oklch(97.4% 0.008 258);
   --foreground: oklch(22% 0.025 265);
   --card: oklch(99.8% 0.002 258);
