@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Search, UserRoundSearch } from "lucide-react";
-import { WorkspaceHeader } from "@/components/workspace/WorkspaceHeader";
 import { AiQualificationCard } from "@/components/leads/AiQualificationCard";
 import { LeadStatusBadge } from "@/components/leads/LeadStatusBadge";
 import { leadService } from "@/services/lead.service";
@@ -37,7 +36,6 @@ export default function QualificationPage() {
 
   return (
     <>
-      <WorkspaceHeader />
       <main id="main-content" tabIndex={-1} className={styles.screen}>
         <header className={styles.screenHead}>
           <div className={styles.screenHeadCopy}>
