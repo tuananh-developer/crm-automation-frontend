@@ -173,7 +173,7 @@ function CustomerConversationsTabContent({
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#e2e8e4] bg-[#f9faf9] p-4">
         <div>
           <div className="flex items-center gap-2">
-            <FileText className="size-5 text-[#173b2b]" />
+            <FileText className="size-5 text-[var(--app-accent)]" />
             <h3 className="text-base font-bold text-[#17221c]">
               Hội thoại & Biên bản Tóm lược AI (T12-WF09)
             </h3>
@@ -192,7 +192,7 @@ function CustomerConversationsTabContent({
             type="button"
             data-testid="btn-open-transcript-form"
             onClick={() => setIsFormOpen(!isFormOpen)}
-            className="bg-[#173b2b] text-white hover:bg-[#123023]"
+            className="bg-[var(--app-accent)] text-white hover:bg-[#123023]"
           >
             <Plus className="size-4" />
             {isFormOpen ? "Đóng form" : "Ghi nhận hội thoại mới"}
@@ -295,7 +295,7 @@ function CustomerConversationsTabContent({
                     pendingIdempotencyKeyRef.current = null;
                     setSourceType(e.target.value);
                   }}
-                  className="h-8 w-full rounded-lg border border-gray-300 bg-white px-2.5 text-xs font-medium text-gray-800 focus:border-[#173b2b] focus:outline-none"
+                  className="h-8 w-full rounded-lg border border-gray-300 bg-white px-2.5 text-xs font-medium text-gray-800 focus:border-[var(--app-accent)] focus:outline-none"
                 >
                   <option value="CALL">Cuộc gọi điện thoại (Phone Call)</option>
                   <option value="MEETING">
@@ -343,7 +343,7 @@ function CustomerConversationsTabContent({
                   size="sm"
                   data-testid="btn-submit-transcript"
                   disabled={submitMutation.isPending || !content.trim()}
-                  className="bg-[#173b2b] text-white hover:bg-[#123023]"
+                  className="bg-[var(--app-accent)] text-white hover:bg-[#123023]"
                 >
                   {submitMutation.isPending ? (
                     <>
@@ -374,7 +374,7 @@ function CustomerConversationsTabContent({
         />
       ) : lastTranscriptId && isFetchingSummary ? (
         <Card className="p-8 text-center text-gray-500">
-          <Loader2 className="mx-auto size-7 animate-spin text-[#173b2b]" />
+          <Loader2 className="mx-auto size-7 animate-spin text-[var(--app-accent)]" />
           <p className="mt-2 text-xs font-medium">
             AI đang tóm lược cuộc hội thoại và trích xuất Action Items...
           </p>
@@ -450,12 +450,12 @@ function TranscriptDetailCard({
   return (
     <Card
       data-testid="transcript-result-card"
-      className="border-[#173b2b]/20 shadow-sm"
+      className="border-[var(--app-accent)]/20 shadow-sm"
     >
       <div className="border-b border-[#e2e8e4] bg-[#f4f7f5] px-5 py-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Sparkles className="size-4 text-[#173b2b]" />
+            <Sparkles className="size-4 text-[var(--app-accent)]" />
             <span className="text-sm font-bold text-[#17221c]">
               Kết quả Tóm lược Hội thoại ({data.sourceType})
             </span>
@@ -525,7 +525,7 @@ function TranscriptDetailCard({
                 <ul className="space-y-1 text-xs text-gray-700">
                   {summary.keyPoints.map((point, idx) => (
                     <li key={idx} className="flex items-start gap-2">
-                      <span className="font-bold text-[#173b2b]">•</span>
+                      <span className="font-bold text-[var(--app-accent)]">•</span>
                       <span>{point}</span>
                     </li>
                   ))}
@@ -538,7 +538,7 @@ function TranscriptDetailCard({
               <div className="border-t border-[#edf0ee] pt-4">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <ListTodo className="size-4 text-[#173b2b]" />
+                    <ListTodo className="size-4 text-[var(--app-accent)]" />
                     <p className="text-xs font-bold uppercase tracking-wider text-gray-700">
                       Nhiệm vụ trích xuất (Action Items -{" "}
                       {summary.actionItems.length})
@@ -733,7 +733,7 @@ function ActionItemRow({
                 ? "Đánh dấu hoàn thành / chưa hoàn thành"
                 : "Cần phê duyệt (Approve) nhiệm vụ trước khi hoàn thành"
             }
-            className="text-[#173b2b] hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40"
+            className="text-[var(--app-accent)] hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {isDone ? (
               <CheckSquare className="size-4 text-emerald-600" />
