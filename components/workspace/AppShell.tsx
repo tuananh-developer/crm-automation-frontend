@@ -148,10 +148,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/register/");
 
   useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
     if (!mobileOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
