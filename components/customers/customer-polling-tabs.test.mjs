@@ -198,7 +198,7 @@ test('Customer360Tab keeps polling across PENDING -> RUNNING -> SUCCESS/FAILED a
   );
   assert.ok(triggerBtn, 'Expected trigger button to be rendered');
   assert.equal(triggerBtn.props.disabled, true);
-  assert.match(runningRender.html, /AI đang phân tích\.\.\./);
+  assert.match(runningRender.html, /AI analysis in progress\.\.\./);
 
   const queryOptions = runningRender.capturedQueries.find(
     (q) => Array.isArray(q.queryKey) && q.queryKey[0] === 'customer-360',
