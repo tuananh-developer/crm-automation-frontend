@@ -29,6 +29,7 @@ import { CustomerConversationsTab } from "./CustomerConversationsTab";
 import { CustomerFeedbackTab } from "./CustomerFeedbackTab";
 
 import { getApiErrorMessage } from "@/services/api-client";
+import { PageHeading } from "@/components/workspace/PageHeading";
 import {
   getCustomer,
   getCustomerChurnAssessments,
@@ -487,50 +488,40 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
         </Button>
       </div>
 
-      {/* Top Customer Summary Card */}
+      <PageHeading
+        title={customer.name}
+        description={[customer.companyName, customer.email].filter(Boolean).join(" · ") || "Customer profile"}
+      >
+        {customer.isStrategic ? (
+          <Badge tone="warning">
+            <Star className="size-3 fill-current" />
+            Strategic Account
+          </Badge>
+        ) : null}
+        <Badge tone={customer.status === "CONVERTED" ? "success" : "neutral"}>
+          {customer.status ?? "CHƯA GÁN TRẠNG THÁI"}
+        </Badge>
+        <Badge tone="info">
+          <Layers className="size-3.5" />
+          {customer.segmentCount} segment
+        </Badge>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={strategicStatusMutation.isPending}
+          onClick={() => strategicStatusMutation.mutate(!customer.isStrategic)}
+        >
+          {strategicStatusMutation.isPending
+            ? "Đang cập nhật…"
+            : customer.isStrategic
+              ? "Bỏ gắn cờ Strategic"
+              : "Đánh dấu Strategic"}
+        </Button>
+      </PageHeading>
+
       <Card>
         <CardContent className="space-y-4 p-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h2 className="text-xl font-bold text-[#17221c]">
-                {customer.name}
-              </h2>
-              <p className="mt-0.5 break-all font-mono text-xs text-gray-500">
-                {customer.companyName ? `${customer.companyName} • ` : ""}ID: {customer.id}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {customer.isStrategic ? (
-                <Badge tone="warning">
-                  <Star className="size-3 fill-current" />
-                  Strategic Account
-                </Badge>
-              ) : null}
-              <Badge tone={customer.status === "CONVERTED" ? "success" : "neutral"}>
-                {customer.status ?? "CHƯA GÁN TRẠNG THÁI"}
-              </Badge>
-              <Badge tone="info">
-                <Layers className="size-3.5" />
-                {customer.segmentCount} segment
-              </Badge>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={strategicStatusMutation.isPending}
-                onClick={() =>
-                  strategicStatusMutation.mutate(!customer.isStrategic)
-                }
-              >
-                {strategicStatusMutation.isPending
-                  ? "Đang cập nhật…"
-                  : customer.isStrategic
-                    ? "Bỏ gắn cờ Strategic"
-                    : "Đánh dấu Strategic"}
-              </Button>
-            </div>
-          </div>
           {strategicStatusMutation.isError ? (
             <p className="text-sm text-red-600" role="alert">
               Không thể cập nhật trạng thái Strategic:{" "}
@@ -543,6 +534,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
             <Row icon={Phone} label="Điện thoại" value={customer.phone ?? "—"} />
             <Row icon={Building2} label="Công ty" value={customer.companyName ?? "—"} />
             <Row icon={UserRound} label="Chức danh" value={customer.jobTitle ?? "—"} />
+            <Row icon={UserRound} label="Customer ID" value={<span className="font-mono text-xs">{customer.id}</span>} />
           </div>
         </CardContent>
       </Card>
