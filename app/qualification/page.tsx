@@ -8,6 +8,7 @@ import { LeadStatusBadge } from "@/components/leads/LeadStatusBadge";
 import { leadService } from "@/services/lead.service";
 import { getApiErrorMessage } from "@/services/api-client";
 import type { Lead } from "@/types/lead";
+import { PageHeading, PageHeadingMetric } from "@/components/workspace/PageHeading";
 import styles from "@/components/workspace/workspace.module.css";
 
 function displayName(lead: Lead) {
@@ -37,19 +38,16 @@ export default function QualificationPage() {
   return (
     <>
       <main id="main-content" tabIndex={-1} className={styles.screen}>
-        <header className={styles.screenHead}>
-          <div className={styles.screenHeadCopy}>
-            <h1 className={styles.screenTitle}>Qualification desk.</h1>
-            <p className={styles.screenDescription}>
-              Choose a lead, review its evidence, and decide whether it qualifies.
-            </p>
-          </div>
-          <div className={styles.headMetric}>
-            <span className={styles.meta}>Current scope</span>
-            <strong>{leadsQuery.isLoading ? "—" : leadsQuery.data?.meta?.total ?? leads.length}</strong>
-            <span>lead records</span>
-          </div>
-        </header>
+        <PageHeading
+          title="Qualification desk."
+          description="Choose a lead, review its evidence, and decide whether it qualifies."
+        >
+          <PageHeadingMetric
+            label="Current scope"
+            value={leadsQuery.isLoading ? "—" : leadsQuery.data?.meta?.total ?? leads.length}
+            note="lead records"
+          />
+        </PageHeading>
 
         {leadsQuery.isError && (
           <div className={styles.errorPanel} role="alert">{getApiErrorMessage(leadsQuery.error)}</div>
