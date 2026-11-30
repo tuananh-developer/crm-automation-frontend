@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 export type BadgeTone = "neutral" | "success" | "warning" | "danger" | "info";
 
 const badgeTones: Record<BadgeTone, string> = {
-  neutral: "bg-[#f0f4f1] text-gray-600",
+  neutral: "bg-[#eef3f7] text-gray-600",
   success: "bg-emerald-50 text-emerald-700",
   warning: "bg-amber-50 text-amber-700",
   danger: "bg-red-50 text-red-700",
