@@ -147,7 +147,8 @@ export default function QuotesPage() {
 
       <main id="main-content" className={styles.screen}>
         <PageHeading
-          title="Shape the proposal."
+          eyebrow="WORKFLOWS / COMMERCIAL PROPOSALS"
+        title="Shape the proposal."
           description="Draft proposals from catalog items; backend pricing stays authoritative."
         >
           <PageHeadingMetric label="Pricing authority" value="API" note="backend-calculated" />
