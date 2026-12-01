@@ -157,6 +157,7 @@ export default function DataCleaningPage() {
 
       <main id="main-content" className={styles.main}>
         <PageHeading
+          eyebrow="WORKFLOWS / DATA QUALITY"
           title="Data cleaning"
           description="Scan lead records, inspect proposed corrections, and choose exactly what is written back."
         >
