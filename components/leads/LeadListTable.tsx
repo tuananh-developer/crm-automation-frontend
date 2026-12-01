@@ -11,6 +11,7 @@ import {
   Edit3,
   Mail,
   Plus,
+  Phone,
   Search,
   Tag,
   ChevronLeft,
@@ -165,6 +166,7 @@ export function LeadListTable({
               value={search}
               onChange={(e) => handleSearchChange(e.target.value)}
               placeholder="Search leads by name, email, company, industry..."
+              aria-label="Search leads"
               className="pl-9 h-9 text-xs"
             />
             {search && (
@@ -486,7 +488,7 @@ export function LeadListTable({
                     </span>
                     {lead.phone ? (
                       <span className="inline-flex min-w-0 items-center gap-2">
-                        <Clock className="size-3.5 shrink-0 text-gray-400" />
+                        <Phone className="size-3.5 shrink-0 text-gray-400" />
                         <span>{lead.phone}</span>
                       </span>
                     ) : null}
