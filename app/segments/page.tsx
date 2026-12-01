@@ -118,6 +118,7 @@ export default function SegmentsPage() {
   return (
     <div className="space-y-4">
       <PageHeading
+        eyebrow="CRM / CUSTOMER SEGMENTATION"
         title="Customer segments"
         description="Define customer groups, evaluate membership, and review every assignment."
       >
