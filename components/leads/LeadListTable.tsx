@@ -16,6 +16,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Filter,
+  RefreshCw,
   X,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -237,8 +238,13 @@ export function LeadListTable({
           </div>
         </div>
 
-        {/* Primary Action Button: Create Lead */}
-        <div className="flex items-center gap-2 justify-end pt-2 lg:pt-0 border-t lg:border-t-0 border-gray-100">
+        {/* Result context and primary actions */}
+        <div className="flex items-center justify-between gap-2 border-t border-gray-100 pt-3 sm:justify-end lg:border-t-0 lg:pt-0">
+          {onRefresh ? (
+            <Button type="button" variant="ghost" size="icon" aria-label="Refresh leads" onClick={onRefresh}>
+              <RefreshCw className="size-4" />
+            </Button>
+          ) : null}
           <Button
             onClick={() => setIsCreateOpen(true)}
             size="sm"
@@ -252,7 +258,7 @@ export function LeadListTable({
 
       {/* Leads Table Container */}
       <div className="overflow-hidden rounded-2xl border border-[#e2e8e4] bg-white shadow-xs">
-        <div className="overflow-x-auto">
+        <div className="hidden overflow-x-auto lg:block">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-[#edf0ee] bg-gray-50/70 text-gray-500">
               <tr>
@@ -426,6 +432,89 @@ export function LeadListTable({
               )}
             </tbody>
           </table>
+        </div>
+
+
+        <div className="grid gap-3 p-3 lg:hidden">
+          {isLoading ? (
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--app-line)] bg-[#f8fafc] px-4 py-10 text-sm text-gray-500" role="status" aria-live="polite">
+              <span className="size-4 animate-spin rounded-full border-2 border-[var(--app-accent)] border-t-transparent" />
+              Loading leads…
+            </div>
+          ) : paginatedLeads.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-[var(--app-line)] bg-[#f8fafc] px-5 py-10 text-center">
+              <Filter className="mx-auto size-6 text-gray-400" />
+              <p className="mt-2 text-sm font-semibold text-gray-900">No matching leads found</p>
+              <p className="mx-auto mt-1 max-w-sm text-xs text-gray-500">
+                {hasActiveFilters
+                  ? "Clear the filters or adjust your search to see more records."
+                  : "Create a lead to start building the pipeline."}
+              </p>
+              {hasActiveFilters ? (
+                <Button type="button" variant="outline" size="sm" className="mt-3" onClick={handleResetFilters}>
+                  Clear filters
+                </Button>
+              ) : null}
+            </div>
+          ) : (
+            paginatedLeads.map((lead) => {
+              const score = scoresMap[lead.id];
+              const hasEnrichment = Boolean(lead.companySize || lead.industry);
+              const fullName = [lead.firstName, lead.lastName].filter(Boolean).join(" ") || "Unnamed lead";
+
+              return (
+                <article key={lead.id} className="rounded-xl border border-[var(--app-line)] bg-white p-4 shadow-[0_1px_2px_rgb(16_24_40/3%)]">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <Link href={"/leads/" + lead.id} className="block truncate text-sm font-bold text-[var(--app-ink)] hover:text-[var(--app-accent)]">
+                        {fullName}
+                      </Link>
+                      <p className="mt-0.5 truncate text-xs text-gray-500">{lead.jobTitle || "Business Lead"}</p>
+                    </div>
+                    <LeadStatusBadge status={lead.status} />
+                  </div>
+
+                  <div className="mt-3 grid gap-2 text-xs text-gray-600">
+                    <span className="inline-flex min-w-0 items-center gap-2">
+                      <Building2 className="size-3.5 shrink-0 text-gray-400" />
+                      <span className="truncate font-medium text-gray-800">{lead.companyName || "Company not provided"}</span>
+                      {lead.industry ? <span className="truncate text-gray-400">· {lead.industry}</span> : null}
+                    </span>
+                    <span className="inline-flex min-w-0 items-center gap-2">
+                      <Mail className="size-3.5 shrink-0 text-gray-400" />
+                      <span className="truncate">{lead.email}</span>
+                    </span>
+                    {lead.phone ? (
+                      <span className="inline-flex min-w-0 items-center gap-2">
+                        <Clock className="size-3.5 shrink-0 text-gray-400" />
+                        <span>{lead.phone}</span>
+                      </span>
+                    ) : null}
+                  </div>
+
+                  <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--app-line)] pt-3">
+                    {score ? <ScoreBadge score={score.score} label={score.label} size="md" /> : <span className="rounded-full bg-gray-100 px-2.5 py-1 text-[11px] text-gray-500">Unscored</span>}
+                    <span className={hasEnrichment ? "inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700" : "rounded-full bg-gray-100 px-2.5 py-1 text-[11px] text-gray-500"}>
+                      {hasEnrichment ? <><CheckCircle2 className="size-3" /> Enriched</> : "Basic profile"}
+                    </span>
+                    {lead.source?.name ? <span className="rounded-full bg-gray-100 px-2.5 py-1 text-[11px] text-gray-600">{lead.source.name}</span> : null}
+                  </div>
+
+                  <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+                    <Button type="button" size="sm" variant="ghost" onClick={() => setLeadToEdit(lead)}>
+                      <Edit3 /> Edit
+                    </Button>
+                    <Button type="button" size="sm" variant="outline" onClick={() => setLeadToEnroll(lead)}>
+                      <Clock /> Enroll
+                    </Button>
+                    <Button asChild size="sm">
+                      <Link href={"/leads/" + lead.id}>Intelligence <ArrowRight /></Link>
+                    </Button>
+                  </div>
+                </article>
+              );
+            })
+          )}
         </div>
 
         {/* Pagination Controls */}
