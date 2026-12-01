@@ -84,6 +84,7 @@ export default function NextBestActionsPage() {
 
       <main id="main-content" tabIndex={-1} className={styles.screen}>
         <PageHeading
+          eyebrow="WORKFLOWS / DECISION SUPPORT"
           title="Find the next best action."
           description="Review recommendations against CRM evidence. Keep every consequential action under human control."
         >
