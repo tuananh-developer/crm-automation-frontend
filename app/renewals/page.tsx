@@ -295,7 +295,8 @@ function RenewalsWorkbenchContent() {
 
       <main id="main-content" tabIndex={-1} className={styles.screen}>
         <PageHeading
-          title="Manage contract renewals."
+          eyebrow="OPERATIONS / CONTRACT LIFECYCLE"
+        title="Manage contract renewals."
           description="Monitor contracts approaching renewal windows, inspect AI-drafted renewal proposals, and record audited consent, template, and policy approvals (T12-WF13)."
         >
           <PageHeadingMetric
