@@ -19,6 +19,7 @@ export default function FollowUpEnrollmentHistoryPage() {
   return (
     <div className="space-y-5">
       <PageHeading
+        eyebrow="OPERATIONS / DELIVERY AUDIT"
         title="Execution history"
         description={`Inspect delivery attempts, outcomes, and retry eligibility for enrollment ${enrollmentId.slice(0, 8)}.`}
       >
