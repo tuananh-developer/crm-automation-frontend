@@ -39,6 +39,7 @@ export default function QualificationPage() {
     <>
       <main id="main-content" tabIndex={-1} className={styles.screen}>
         <PageHeading
+          eyebrow="WORKFLOWS / LEAD INTELLIGENCE"
           title="Qualification desk."
           description="Choose a lead, review its evidence, and decide whether it qualifies."
         >
