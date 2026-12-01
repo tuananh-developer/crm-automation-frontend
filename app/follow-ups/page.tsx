@@ -23,6 +23,7 @@ function FollowUpsContent() {
   return (
     <div className="space-y-6">
       <PageHeading
+        eyebrow="OPERATIONS / CUSTOMER ENGAGEMENT"
         title="Follow-up cadences"
         description="Build outreach sequences, enroll leads, and inspect every workflow execution."
       />

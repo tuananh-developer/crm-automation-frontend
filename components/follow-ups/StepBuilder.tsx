@@ -293,6 +293,7 @@ function StepBuilderWorkspace({
   return (
     <div className="space-y-8">
       <PageHeading
+        eyebrow="OPERATIONS / CADENCE BUILDER"
         title={isNew ? "Create follow-up sequence" : name || "Edit follow-up sequence"}
         description="Configure the cadence, delivery steps, timing, and conditions before publishing."
       >

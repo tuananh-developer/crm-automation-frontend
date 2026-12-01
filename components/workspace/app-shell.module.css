@@ -978,3 +978,244 @@
 .content :global([class*="hover:text-[#173b2b]"]:hover) {
   color: var(--app-accent);
 }
+
+
+/* Shared page-header hierarchy and legacy utility bridge for all CRM modules. */
+.pageHeadingEyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.48rem;
+  margin-bottom: 0.55rem;
+  color: #6d7b8d;
+  font-size: 0.66rem;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.pageHeadingEyebrow > span {
+  width: 0.42rem;
+  height: 0.42rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--app-accent);
+  box-shadow: 0 0 0 3px rgb(52 120 168 / 11%);
+}
+
+.pageHeading {
+  align-items: flex-end;
+  border-bottom: 1px solid var(--app-line);
+  padding-bottom: 1.25rem;
+}
+
+.pageHeadingCopy h1 {
+  font-size: clamp(1.95rem, 3.2vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1.05;
+}
+
+.pageHeadingCopy p {
+  margin-top: 0.58rem;
+  color: #6b7788;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.pageHeadingMetric {
+  min-width: 10rem;
+  border: 1px solid #e2e9f0;
+  border-radius: 0.8rem;
+  background: linear-gradient(145deg, #ffffff, #f8fafc);
+  padding: 0.7rem 0.9rem;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 3%);
+}
+
+.pageHeadingMetric > span {
+  color: #718096;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+}
+
+.pageHeadingMetric > strong {
+  color: #18212f;
+  font-size: 1.25rem;
+  letter-spacing: -0.035em;
+}
+
+/* Align legacy Tailwind-based modules with the same neutral surface system. */
+.content :global([data-slot="card"]) {
+  border: 1px solid var(--app-line);
+  border-radius: 1rem;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 3%), 0 8px 24px rgb(16 24 40 / 3%);
+}
+
+.content :global([data-slot="card-header"]) {
+  border-bottom-color: var(--app-line);
+  background: linear-gradient(180deg, #ffffff, #fbfcfe);
+  padding: 1.1rem 1.25rem;
+}
+
+.content :global([data-slot="card-title"]) {
+  color: var(--app-ink);
+  font-size: 0.98rem;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+}
+
+.content :global([data-slot="card-description"]) {
+  color: var(--app-muted);
+  font-size: 0.82rem;
+}
+
+.content :global([data-slot="card-content"]) {
+  color: var(--app-ink);
+}
+
+.content :global([class*="border-[#e2e8e4]"]),
+.content :global([class*="border-[#edf0ee]"]),
+.content :global([class*="border-gray-200"]) {
+  border-color: var(--app-line);
+}
+
+.content :global([class*="bg-[#f6f8f7]"]),
+.content :global([class*="bg-[#f7f9f8]"]),
+.content :global([class*="bg-gray-50"]) {
+  background-color: #f7f9fb;
+}
+
+.content :global([class*="text-[#17221c]"]),
+.content :global([class*="text-gray-900"]) {
+  color: var(--app-ink);
+}
+
+.content :global([class*="text-gray-500"]),
+.content :global([class*="text-gray-600"]) {
+  color: var(--app-muted);
+}
+
+.content :global([class*="shadow-xs"]),
+.content :global([class*="shadow-2xs"]) {
+  box-shadow: 0 1px 2px rgb(16 24 40 / 3%), 0 8px 24px rgb(16 24 40 / 3%);
+}
+
+.content :global(input:not([type="checkbox"]):not([type="radio"])),
+.content :global(select),
+.content :global(textarea) {
+  border-color: #d8e0e8;
+  border-radius: 0.7rem;
+  background-color: #ffffff;
+  color: var(--app-ink);
+}
+
+.content :global(input:not([type="checkbox"]):not([type="radio"]):focus-visible),
+.content :global(select:focus-visible),
+.content :global(textarea:focus-visible) {
+  border-color: var(--app-accent);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgb(52 120 168 / 13%);
+}
+
+.content :global([data-slot="button"]) {
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 120ms ease;
+}
+
+.content :global(table thead) {
+  background: #f7f9fb;
+}
+
+.content :global(table thead th) {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid var(--app-line);
+  background: #f7f9fb;
+  color: #647286;
+  font-size: 0.67rem;
+  font-weight: 750;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+
+.content :global(table tbody tr) {
+  transition: background-color 120ms ease;
+}
+
+.content :global(table tbody tr:hover) {
+  background: #f7fafc;
+}
+
+.content :global(table tbody td) {
+  border-bottom-color: #edf1f5;
+}
+
+.content :global([data-slot="badge"]) {
+  font-size: 0.68rem;
+  font-weight: 680;
+  letter-spacing: 0.005em;
+}
+
+@media (max-width: 640px) {
+  .pageHeading {
+    align-items: flex-start;
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .pageHeadingMetric {
+    width: 100%;
+  }
+
+  .content :global([data-slot="card-header"]) {
+    padding: 0.95rem 1rem;
+  }
+}
+
+
+/* Legacy brand-green accents are translated to the workspace blue accent.
+   Semantic status badges retain their success/warning/danger colors. */
+.content :global([class*="bg-[#123023]"]),
+.content :global(button[class*="bg-[#17221c]"]),
+.content :global(a[class*="bg-[#17221c]"]) {
+  border-color: var(--app-accent);
+  background-color: var(--app-accent);
+  color: #ffffff;
+}
+
+.content :global(button[class*="bg-[#255740]"]:hover),
+.content :global(a[class*="bg-[#255740]"]:hover),
+.content :global(button[class*="hover:bg-[#255740]"]:hover),
+.content :global(a[class*="hover:bg-[#255740]"]:hover),
+.content :global([class*="bg-[#123023]"]:hover) {
+  border-color: #285f86;
+  background-color: #285f86;
+  color: #ffffff;
+}
+
+.content :global([class*="text-[#123023]"]),
+.content :global(button[class*="text-[#123023]"]),
+.content :global(a[class*="text-[#123023]"]) {
+  color: var(--app-accent);
+}
+
+.content :global([class*="border-[#123023]"]) {
+  border-color: var(--app-accent);
+}
+
+.content :global([class*="hover:text-[#123023]"]:hover) {
+  color: var(--app-accent);
+}
+
+.content :global([class*="bg-[#f9faf9]"]),
+.content :global([class*="bg-[#fcfdfc]"]),
+.content :global([class*="bg-[#f4f7f5]"]) {
+  background-color: #f7f9fb;
+}
+
+.content :global([class*="border-[#e2e8e4]"]),
+.content :global([class*="border-[#edf0ee]"]),
+.content :global([class*="border-[#f1f4f2]"]) {
+  border-color: var(--app-line);
+}

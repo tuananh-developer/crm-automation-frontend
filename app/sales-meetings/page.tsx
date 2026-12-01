@@ -88,6 +88,7 @@ export default function SalesMeetingsPage() {
 
       <main id="main-content" tabIndex={-1} className={styles.screen}>
         <PageHeading
+          eyebrow="WORKFLOWS / MEETING INTELLIGENCE"
           title="Bring the meeting into focus."
           description="Turn meeting transcripts into redacted summaries and reviewable commitments."
         >

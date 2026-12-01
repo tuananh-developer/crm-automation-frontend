@@ -2813,3 +2813,464 @@
 
 
 /* Signal Desk · Material 3 Expressive · by request · adaptive workspace shell and tonal workbench surfaces. */
+
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Signal Desk UI system v2 — shared page surfaces for every CRM workbench.
+   The page-specific workflows keep their behavior; this layer normalizes
+   hierarchy, density, controls, data tables, and responsive composition.
+   ───────────────────────────────────────────────────────────────────────── */
+:global(:root) {
+  --desk-paper: var(--app-canvas, #f5f7fa);
+  --desk-panel: var(--app-surface, #ffffff);
+  --desk-well: #f8fafc;
+  --desk-ink: var(--app-ink, #18212f);
+  --desk-ink-2: var(--app-ink-soft, #344154);
+  --desk-muted: var(--app-muted, #6b7788);
+  --desk-rule: var(--app-line, #e5eaf0);
+  --desk-blue: var(--app-accent, #3478a8);
+  --desk-blue-strong: #285f86;
+  --desk-blue-soft: var(--app-accent-soft, #eaf3f9);
+  --desk-green: var(--app-success, #168264);
+  --desk-green-strong: #11694f;
+  --desk-green-soft: #eaf6f1;
+  --desk-red: #c34b53;
+  --desk-red-soft: #fff1f1;
+}
+
+:global(body) {
+  background: var(--app-canvas, #f5f7fa);
+  color: var(--app-ink, #18212f);
+  font-family: var(--font-ibm-plex-sans), "IBM Plex Sans", ui-sans-serif, sans-serif;
+}
+
+.screen {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.screenHead {
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.screenTitle {
+  color: var(--app-ink);
+  font-size: clamp(1.85rem, 3vw, 2.55rem);
+  font-weight: 680;
+  letter-spacing: -0.055em;
+  line-height: 1.08;
+}
+
+.screenDescription {
+  max-width: 66ch;
+  margin-top: 0.55rem;
+  color: var(--app-muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.sectionTitle {
+  color: var(--app-ink);
+  font-size: 1.15rem;
+  font-weight: 680;
+  letter-spacing: -0.035em;
+}
+
+.sectionDescription {
+  color: var(--app-muted);
+  font-size: 0.84rem;
+}
+
+.panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--app-line);
+  border-radius: 1rem;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 3%), 0 10px 28px rgb(16 24 40 / 4%);
+}
+
+.panelHeader {
+  align-items: center;
+  border-bottom: 1px solid var(--app-line);
+  background: linear-gradient(180deg, #ffffff 0%, #fbfcfe 100%);
+  padding: 1.1rem 1.25rem;
+}
+
+.panelBody {
+  padding: 1.25rem;
+}
+
+.panelTitle {
+  color: var(--app-ink);
+  font-size: 0.98rem;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+}
+
+.panelHint {
+  color: var(--app-muted);
+  font-size: 0.8rem;
+}
+
+.meta,
+.readingLabel,
+.fieldHelp {
+  color: var(--app-muted);
+}
+
+.reading {
+  color: var(--app-ink);
+  font-weight: 680;
+  letter-spacing: -0.055em;
+}
+
+.status {
+  min-height: 1.7rem;
+  border-radius: 999px;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.7rem;
+  font-weight: 680;
+}
+
+.statusBlue {
+  border-color: #c9ddec;
+  background: #edf5fb;
+  color: #27658f;
+}
+
+.statusAmber {
+  border-color: #f0dfbd;
+  background: #fff7e9;
+  color: #996314;
+}
+
+.statusGreen {
+  border-color: #cce8dc;
+  background: #edf8f3;
+  color: #167052;
+}
+
+.statusRed {
+  border-color: #f2d2d4;
+  background: #fff2f2;
+  color: #af3f49;
+}
+
+.primaryButton,
+.secondaryButton,
+.dangerButton {
+  min-height: 2.65rem;
+  border-radius: 0.7rem;
+  padding: 0.62rem 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.primaryButton {
+  border-color: var(--app-accent);
+  background: var(--app-accent);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgb(52 120 168 / 16%);
+}
+
+.primaryButton:hover {
+  border-color: #285f86;
+  background: #285f86;
+  box-shadow: 0 6px 16px rgb(52 120 168 / 20%);
+}
+
+.secondaryButton {
+  border-color: #d7e0e9;
+  background: #ffffff;
+  color: var(--app-ink);
+}
+
+.secondaryButton:hover {
+  border-color: #b9cad9;
+  background: #f7fafc;
+}
+
+.dangerButton {
+  border-color: #efc9cc;
+  background: #ffffff;
+  color: #b33d48;
+}
+
+.dangerButton:hover {
+  background: #fff3f3;
+}
+
+.textInput,
+.textArea,
+.selectInput {
+  min-height: 2.65rem;
+  border-color: #d8e0e8;
+  border-radius: 0.7rem;
+  background: #ffffff;
+  color: var(--app-ink);
+  box-shadow: none;
+}
+
+.textInput:hover,
+.textArea:hover,
+.selectInput:hover {
+  border-color: #b8c9d8;
+}
+
+.textInput:focus-visible,
+.textArea:focus-visible,
+.selectInput:focus-visible {
+  border-color: var(--app-accent);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgb(52 120 168 / 14%);
+}
+
+.field {
+  gap: 0.48rem;
+}
+
+.fieldLabel {
+  color: var(--app-ink-soft);
+  font-size: 0.77rem;
+  font-weight: 650;
+}
+
+.formGrid {
+  gap: 1rem;
+}
+
+.twoColumn {
+  grid-template-columns: minmax(0, 1.1fr) minmax(18rem, 0.9fr);
+  gap: 1.1rem;
+}
+
+.threeColumn {
+  gap: 1rem;
+}
+
+.statStrip {
+  border-color: var(--app-line);
+  border-radius: 1rem;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 2%);
+}
+
+.statCell {
+  padding: 1.05rem 1.2rem;
+}
+
+.statLabel {
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.statValue {
+  color: var(--app-ink);
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: -0.055em;
+}
+
+.errorPanel,
+.successPanel,
+.infoPanel {
+  border-radius: 0.8rem;
+  padding: 0.85rem 1rem;
+  font-size: 0.82rem;
+}
+
+.emptyState {
+  justify-items: center;
+  padding: 2.25rem 1.5rem;
+  text-align: center;
+}
+
+.emptyState p {
+  color: var(--app-muted);
+}
+
+.loadingState {
+  padding: 2rem 1.25rem;
+  text-align: center;
+}
+
+.searchField {
+  min-height: 2.7rem;
+  border: 1px solid #d8e0e8;
+  border-radius: 0.7rem;
+  background: #ffffff;
+}
+
+.searchField:focus-within {
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 3px rgb(52 120 168 / 12%);
+}
+
+.leadQueue {
+  display: grid;
+  gap: 0.35rem;
+  max-height: 44rem;
+  overflow: auto;
+  padding-right: 0.15rem;
+}
+
+.leadQueueItem,
+.leadQueueItemActive {
+  min-height: 3.7rem;
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  padding: 0.65rem 0.7rem;
+}
+
+.leadQueueItem:hover {
+  border-color: #e0e7ee;
+  background: #f8fafc;
+}
+
+.leadQueueItemActive {
+  border-color: #cfe0ed;
+  background: #edf5fb;
+  box-shadow: inset 3px 0 0 var(--app-accent);
+  padding-left: 0.85rem;
+}
+
+.queueInitial {
+  border-radius: 0.7rem;
+  background: #e8f1f7;
+  color: #2f6d97;
+  font-weight: 700;
+}
+
+.queueCopy strong {
+  color: var(--app-ink);
+  font-weight: 650;
+}
+
+.queueCopy small {
+  color: var(--app-muted);
+}
+
+.selectedRecord {
+  border: 1px solid var(--app-line);
+  border-radius: 1rem;
+  background: #ffffff;
+  padding: 1.1rem 1.2rem;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 3%);
+}
+
+.tableWrap {
+  border: 1px solid var(--app-line);
+  border-radius: 0.9rem;
+  background: #ffffff;
+}
+
+.dataTable {
+  font-size: 0.79rem;
+}
+
+.dataTable th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid var(--app-line);
+  background: #f7f9fb;
+  color: #58677a;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+}
+
+.dataTable td {
+  color: var(--app-ink-soft);
+}
+
+.dataTable tbody tr:hover {
+  background: #f7fafc;
+}
+
+.recommendationCard {
+  border: 1px solid var(--app-line);
+  border-radius: 0.9rem;
+  background: #ffffff;
+  padding: 1.1rem;
+}
+
+.recommendationCard + .recommendationCard {
+  margin-top: 0.75rem;
+}
+
+.recommendationHeader {
+  align-items: flex-start;
+}
+
+.meetingOverview,
+.meetingResultGrid > .panel,
+.catalogList,
+.quoteTotals {
+  border-color: var(--app-line);
+  border-radius: 1rem;
+}
+
+.catalogRow,
+.catalogRowActive {
+  border-bottom-color: var(--app-line);
+  border-radius: 0.65rem;
+}
+
+.catalogRow:hover {
+  background: #f7fafc;
+}
+
+.catalogRowActive {
+  background: #edf5fb;
+  box-shadow: inset 3px 0 0 var(--app-accent);
+}
+
+.inlineLink,
+.inlineAction {
+  color: var(--app-accent);
+  font-weight: 650;
+}
+
+@media (max-width: 60rem) {
+  .twoColumn,
+  .threeColumn,
+  .formGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .formWide {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 40rem) {
+  .screenHead {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .panelHeader,
+  .panelBody {
+    padding-inline: 1rem;
+  }
+
+  .statStrip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .statCell,
+  .statCell:last-child {
+    border-right: 0;
+    border-bottom: 1px solid var(--app-line);
+  }
+
+  .statCell:last-child {
+    border-bottom: 0;
+  }
+}

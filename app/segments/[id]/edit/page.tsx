@@ -78,6 +78,7 @@ export default function EditSegmentPage() {
       </nav>
 
       <PageHeading
+        eyebrow="CRM / SEGMENT DESIGN"
         title="Edit segment"
         description="Update the segment definition, assignment method, and availability."
       />

@@ -47,6 +47,7 @@ export default function CreateSegmentPage() {
   return (
     <div className="space-y-4">
       <PageHeading
+        eyebrow="CRM / SEGMENT DESIGN"
         title="Create segment"
         description="Define the rules and context used to group customers."
       />

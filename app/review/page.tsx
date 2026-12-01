@@ -31,6 +31,7 @@ function ReviewInboxFromUrl() {
   return (
     <div className="space-y-6">
       <PageHeading
+        eyebrow="OPERATIONS / HUMAN APPROVAL"
         title="Review queue"
         description="Resolve pending decisions with clear ownership, evidence, and an auditable outcome."
       />

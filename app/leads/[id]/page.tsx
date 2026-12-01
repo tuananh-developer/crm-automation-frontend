@@ -143,6 +143,7 @@ export default function LeadDetailPage() {
   return (
     <div className="space-y-6">
       <PageHeading
+        eyebrow="CRM / LEAD PROFILE"
         title={[lead.firstName, lead.lastName].filter(Boolean).join(" ") || "Lead profile"}
         description={[
           lead.jobTitle || "Business Lead",

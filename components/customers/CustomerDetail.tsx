@@ -489,6 +489,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
       </div>
 
       <PageHeading
+        eyebrow="CRM / CUSTOMER PROFILE"
         title={customer.name}
         description={[customer.companyName, customer.email].filter(Boolean).join(" · ") || "Customer profile"}
       >
