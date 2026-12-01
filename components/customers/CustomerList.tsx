@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 
 import { getApiErrorMessage } from "@/services/api-client";
-import { PageHeading } from "@/components/workspace/PageHeading";
+import { PageHeading, PageHeadingMetric } from "@/components/workspace/PageHeading";
 import { getCustomers } from "@/services/customer.service";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -168,20 +168,32 @@ export function CustomerList() {
   const customers = query.data?.data ?? [];
   const meta = query.data?.meta;
   const totalPages = meta?.totalPages ?? 1;
+  const hasActiveFilters = Boolean(search || status || strategicFilter !== "ALL");
   const openCustomer = (id: string) => router.push(`/customers/${id}`);
 
   return (
     <div className="space-y-5">
       <PageHeading
+        eyebrow="CRM / CUSTOMER DIRECTORY"
         title="Customers"
-        description="Browse converted customers, inspect account context, and open the customer intelligence workspace."
-      />
+        description="Browse customer accounts, inspect their context, and open the full customer intelligence workspace."
+      >
+        <PageHeadingMetric
+          label="Total customers"
+          value={meta?.total ?? "—"}
+          note={query.isLoading ? "Loading directory" : `${customers.length} shown on this page`}
+        />
+        <Button type="button" variant="outline" size="sm" onClick={() => query.refetch()} disabled={query.isFetching}>
+          <RefreshCw className={query.isFetching ? "animate-spin" : ""} />
+          Refresh
+        </Button>
+      </PageHeading>
       <Card>
         <CardContent className="space-y-4 p-0">
           <div className="flex flex-col gap-3 border-b border-[#edf0ee] px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center gap-2">
               <span className="text-sm font-semibold text-[#344154]">Customer directory</span>
-              <Badge tone="neutral">{meta ? meta.total : "—"} records</Badge>
+              <Badge tone="neutral">{meta ? `Showing ${customers.length} / ${meta.total}` : "Loading"}</Badge>
             </div>
 
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -225,12 +237,29 @@ export function CustomerList() {
                 <option value="STANDARD">Standard (Thường)</option>
               </Select>
 
+              {hasActiveFilters ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setSearch("");
+                    setStatus("");
+                    setStrategicFilter("ALL");
+                    setPage(1);
+                  }}
+                >
+                  Xoá bộ lọc
+                </Button>
+              ) : null}
+
               <Button
                 type="button"
                 variant="outline"
                 size="icon"
                 aria-label="Tải lại danh sách"
                 onClick={() => query.refetch()}
+                disabled={query.isFetching}
               >
                 <RefreshCw className={query.isFetching ? "animate-spin" : ""} />
               </Button>
