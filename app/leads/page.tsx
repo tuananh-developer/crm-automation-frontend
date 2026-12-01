@@ -65,6 +65,7 @@ export default function LeadsPage() {
   return (
     <div className="space-y-6">
       <PageHeading
+        eyebrow="CRM / LEAD PIPELINE"
         title="Leads"
         description="Manage the lead pipeline, inspect enrichment coverage, and review AI qualification signals."
       >
