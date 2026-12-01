@@ -29,6 +29,7 @@ import { CustomerConversationsTab } from "./CustomerConversationsTab";
 import { CustomerFeedbackTab } from "./CustomerFeedbackTab";
 
 import { getApiErrorMessage } from "@/services/api-client";
+import { PageHeading } from "@/components/workspace/PageHeading";
 import {
   getCustomer,
   getCustomerChurnAssessments,
@@ -91,7 +92,7 @@ function SegmentMembershipCard({
       <CardContent className="space-y-3 p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Layers className="size-4 text-[#173b2b]" />
+            <Layers className="size-4 text-[var(--app-accent)]" />
             <span className="font-bold text-[#17221c]">
               {membership.segment?.name ?? membership.segmentId.slice(0, 8)}
             </span>
@@ -125,7 +126,7 @@ function SegmentMembershipCard({
         {confidence !== null ? (
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#e2e8e4]">
             <div
-              className="h-full rounded-full bg-[#173b2b]"
+              className="h-full rounded-full bg-[var(--app-accent)]"
               style={{
                 width: `${Math.min(100, Math.max(0, confidence <= 1 ? confidence * 100 : confidence))}%`,
               }}
@@ -138,7 +139,7 @@ function SegmentMembershipCard({
             Reason
           </p>
           <p className="mt-0.5 text-sm break-words text-[#17221c]">
-            {membership.assignedReason ?? "Không có lý do được lưu."}
+            {membership.assignedReason ?? "No reason recorded."}
           </p>
         </div>
 
@@ -147,13 +148,13 @@ function SegmentMembershipCard({
             <Badge tone="warning">Segment đang tắt</Badge>
           ) : null}
           {membership.assignedByUser?.name ? (
-            <span>Người gán: {membership.assignedByUser.name}</span>
+            <span>Assigned by: {membership.assignedByUser.name}</span>
           ) : null}
           <Link
             href={`/segments/${membership.segmentId}`}
-            className="font-semibold text-[#173b2b] underline-offset-2 hover:underline"
+            className="font-semibold text-[var(--app-accent)] underline-offset-2 hover:underline"
           >
-            Mở segment
+            Open segment
           </Link>
         </div>
       </CardContent>
@@ -214,7 +215,7 @@ function ChurnAssessmentCard({
       <CardContent className="space-y-3 p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex items-center gap-2">
-            <ShieldAlert className="size-4 text-[#173b2b]" />
+            <ShieldAlert className="size-4 text-[var(--app-accent)]" />
             <span className="font-bold text-[#17221c]">
               Score:{" "}
               {assessment.score !== null && assessment.score !== undefined
@@ -231,7 +232,7 @@ function ChurnAssessmentCard({
         {assessment.score !== null && assessment.score !== undefined ? (
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#e2e8e4]">
             <div
-              className="h-full rounded-full bg-[#173b2b]"
+              className="h-full rounded-full bg-[var(--app-accent)]"
               style={{
                 width: `${Math.min(100, Math.max(0, assessment.score))}%`,
               }}
@@ -280,7 +281,7 @@ function ChurnAssessmentCard({
               {evidenceItems.map((item, idx) => (
                 <span
                   key={`${assessment.id}-ev-${idx}`}
-                  className="inline-flex items-center gap-1 rounded-md border border-[#e2e8e4] bg-[#f6f8f7] px-2 py-1 text-xs text-[#17221c]"
+                  className="inline-flex items-center gap-1 rounded-md border border-[#e2e8e4] bg-[var(--app-canvas)] px-2 py-1 text-xs text-[#17221c]"
                 >
                   <span className="font-semibold">
                     {String(item.source ?? "signal")}:
@@ -312,7 +313,7 @@ function HealthSnapshotCard({ snapshot }: { snapshot: AccountHealthSnapshot }) {
       <CardContent className="space-y-3 p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex items-center gap-2">
-            <HeartPulse className="size-4 text-[#173b2b]" />
+            <HeartPulse className="size-4 text-[var(--app-accent)]" />
             <span className="font-bold text-[#17221c]">
               Health Score: {snapshot.score} / 100
             </span>
@@ -325,14 +326,14 @@ function HealthSnapshotCard({ snapshot }: { snapshot: AccountHealthSnapshot }) {
 
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#e2e8e4]">
           <div
-            className="h-full rounded-full bg-[#173b2b]"
+            className="h-full rounded-full bg-[var(--app-accent)]"
             style={{
               width: `${Math.min(100, Math.max(0, snapshot.score))}%`,
             }}
           />
         </div>
 
-        <div className="grid gap-3 rounded-xl border border-[#edf0ee] bg-[#f6f8f7] p-3 text-xs sm:grid-cols-4">
+        <div className="grid gap-3 rounded-xl border border-[#edf0ee] bg-[var(--app-canvas)] p-3 text-xs sm:grid-cols-4">
           <div>
             <p className="font-semibold uppercase tracking-wide text-gray-500">
               Engagement (30%)
@@ -386,7 +387,7 @@ function CustomerContractCard({ contract }: { contract: CustomerContract }) {
       <CardContent className="space-y-3 p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex items-center gap-2">
-            <FileText className="size-4 text-[#173b2b]" />
+            <FileText className="size-4 text-[var(--app-accent)]" />
             <span className="font-bold text-[#17221c]">
               {contract.contractNumber}
             </span>
@@ -483,54 +484,44 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button type="button" variant="ghost" onClick={() => router.push("/customers")}>
           <ArrowLeft />
-          Danh sách khách hàng
+          Customer directory
         </Button>
       </div>
 
-      {/* Top Customer Summary Card */}
+      <PageHeading
+        title={customer.name}
+        description={[customer.companyName, customer.email].filter(Boolean).join(" · ") || "Customer profile"}
+      >
+        {customer.isStrategic ? (
+          <Badge tone="warning">
+            <Star className="size-3 fill-current" />
+            Strategic Account
+          </Badge>
+        ) : null}
+        <Badge tone={customer.status === "CONVERTED" ? "success" : "neutral"}>
+          {customer.status ?? "STATUS NOT SET"}
+        </Badge>
+        <Badge tone="info">
+          <Layers className="size-3.5" />
+          {customer.segmentCount} segment
+        </Badge>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={strategicStatusMutation.isPending}
+          onClick={() => strategicStatusMutation.mutate(!customer.isStrategic)}
+        >
+          {strategicStatusMutation.isPending
+            ? "Updating…"
+            : customer.isStrategic
+              ? "Remove strategic flag"
+              : "Mark as strategic"}
+        </Button>
+      </PageHeading>
+
       <Card>
         <CardContent className="space-y-4 p-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h2 className="text-xl font-bold text-[#17221c]">
-                {customer.name}
-              </h2>
-              <p className="mt-0.5 break-all font-mono text-xs text-gray-500">
-                {customer.companyName ? `${customer.companyName} • ` : ""}ID: {customer.id}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {customer.isStrategic ? (
-                <Badge tone="warning">
-                  <Star className="size-3 fill-current" />
-                  Strategic Account
-                </Badge>
-              ) : null}
-              <Badge tone={customer.status === "CONVERTED" ? "success" : "neutral"}>
-                {customer.status ?? "CHƯA GÁN TRẠNG THÁI"}
-              </Badge>
-              <Badge tone="info">
-                <Layers className="size-3.5" />
-                {customer.segmentCount} segment
-              </Badge>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={strategicStatusMutation.isPending}
-                onClick={() =>
-                  strategicStatusMutation.mutate(!customer.isStrategic)
-                }
-              >
-                {strategicStatusMutation.isPending
-                  ? "Đang cập nhật…"
-                  : customer.isStrategic
-                    ? "Bỏ gắn cờ Strategic"
-                    : "Đánh dấu Strategic"}
-              </Button>
-            </div>
-          </div>
           {strategicStatusMutation.isError ? (
             <p className="text-sm text-red-600" role="alert">
               Không thể cập nhật trạng thái Strategic:{" "}
@@ -543,6 +534,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
             <Row icon={Phone} label="Điện thoại" value={customer.phone ?? "—"} />
             <Row icon={Building2} label="Công ty" value={customer.companyName ?? "—"} />
             <Row icon={UserRound} label="Chức danh" value={customer.jobTitle ?? "—"} />
+            <Row icon={UserRound} label="Customer ID" value={<span className="font-mono text-xs">{customer.id}</span>} />
           </div>
         </CardContent>
       </Card>
@@ -561,7 +553,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
           onClick={() => setActiveTab("360")}
           className={`flex items-center gap-2 border-b-2 px-4 py-2.5 font-bold transition-colors ${
             activeTab === "360"
-              ? "border-[#173b2b] text-[#173b2b]"
+              ? "border-[var(--app-accent)] text-[var(--app-accent)]"
               : "border-transparent text-gray-500 hover:text-gray-900"
           }`}
         >
@@ -580,12 +572,12 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
           onClick={() => setActiveTab("conversations")}
           className={`flex items-center gap-2 border-b-2 px-4 py-2.5 font-bold transition-colors ${
             activeTab === "conversations"
-              ? "border-[#173b2b] text-[#173b2b]"
+              ? "border-[var(--app-accent)] text-[var(--app-accent)]"
               : "border-transparent text-gray-500 hover:text-gray-900"
           }`}
         >
           <FileText className="size-4" />
-          Biên bản hội thoại AI (WF09)
+          AI conversation summaries (WF09)
           <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] text-emerald-800">
             AI
           </span>
@@ -599,12 +591,12 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
           onClick={() => setActiveTab("feedback")}
           className={`flex items-center gap-2 border-b-2 px-4 py-2.5 font-bold transition-colors ${
             activeTab === "feedback"
-              ? "border-[#173b2b] text-[#173b2b]"
+              ? "border-[var(--app-accent)] text-[var(--app-accent)]"
               : "border-transparent text-gray-500 hover:text-gray-900"
           }`}
         >
           <MessageSquare className="size-4" />
-          Ý kiến phản hồi & CSAT (WF14)
+          Customer feedback & CSAT (WF14)
           <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] text-emerald-800">
             AI
           </span>
@@ -618,7 +610,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
           onClick={() => setActiveTab("overview")}
           className={`flex items-center gap-2 border-b-2 px-4 py-2.5 font-bold transition-colors ${
             activeTab === "overview"
-              ? "border-[#173b2b] text-[#173b2b]"
+              ? "border-[var(--app-accent)] text-[var(--app-accent)]"
               : "border-transparent text-gray-500 hover:text-gray-900"
           }`}
         >
@@ -650,7 +642,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
         <section aria-label="Customer Profile and Segments Panel" className="space-y-6">
           <Card>
             <CardContent className="space-y-5 p-5">
-              <h3 className="font-bold text-[#17221c]">Thông tin tổ chức & Liên hệ chi tiết</h3>
+              <h3 className="font-bold text-[#17221c]">Organization & contact details</h3>
               <div className="grid gap-4 border-t border-[#edf0ee] pt-4 sm:grid-cols-2">
                 <Row icon={Mail} label="Email" value={customer.email} />
                 <Row icon={Phone} label="Điện thoại" value={customer.phone ?? "—"} />
@@ -665,7 +657,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
                         href={customer.companyWebsite}
                         target="_blank"
                         rel="noreferrer"
-                        className="underline underline-offset-2 text-[#173b2b]"
+                        className="underline underline-offset-2 text-[var(--app-accent)]"
                       >
                         {customer.companyWebsite}
                       </a>
@@ -694,14 +686,14 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
 
           <Card>
             <CardContent className="space-y-3 p-5">
-              <h3 className="font-bold text-[#17221c]">Lead đã chuyển đổi</h3>
+              <h3 className="font-bold text-[#17221c]">Converted leads</h3>
 
               {customer.convertedLeads?.length ? (
                 <ul className="space-y-2">
                   {customer.convertedLeads.map((item) => (
                     <li
                       key={item.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e2e8e4] bg-[#f6f8f7] px-4 py-3"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e2e8e4] bg-[var(--app-canvas)] px-4 py-3"
                     >
                       <div>
                         <p className="text-sm font-semibold text-[#17221c]">
@@ -717,7 +709,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
                 </ul>
               ) : (
                 <p className="text-sm text-gray-500">
-                  Khách hàng này không liên kết với lead nào.
+                  This customer is not linked to a lead.
                 </p>
               )}
             </CardContent>
@@ -725,7 +717,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
 
           <div className="space-y-3">
             <h3 className="font-bold text-[#17221c]">
-              Segment đang thuộc ({customer.segmentCount})
+              Current customer segments ({customer.segmentCount})
             </h3>
 
             {customer.customerSegments?.length ? (
@@ -740,7 +732,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
               <Card>
                 <CardContent className="px-5 py-8 text-center">
                   <p className="text-sm text-gray-500">
-                    Khách hàng chưa thuộc segment nào. Chạy một segment để gán tự động.
+                    This customer is not assigned to a segment. Run a segment evaluation to assign it.
                   </p>
                   <Button asChild variant="outline" className="mt-3">
                     <Link href="/segments">Mở Segments</Link>
@@ -754,9 +746,9 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <ShieldAlert className="size-4 text-[#173b2b]" />
+            <ShieldAlert className="size-4 text-[var(--app-accent)]" />
             <h3 className="font-bold text-[#17221c]">
-              Lịch sử đánh giá rủi ro rời bỏ — Churn Monitoring (WF06) (
+              Churn risk history — Monitoring (WF06) (
               {churnAssessments.length})
             </h3>
           </div>
@@ -766,7 +758,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
         {churnQuery.isLoading ? (
           <Card>
             <CardContent className="flex items-center gap-2 p-5 text-sm text-gray-500">
-              <Loader2 className="size-4 animate-spin text-[#173b2b]" />
+              <Loader2 className="size-4 animate-spin text-[var(--app-accent)]" />
               Đang tải lịch sử đánh giá churn…
             </CardContent>
           </Card>
@@ -794,9 +786,9 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Activity className="size-4 text-[#173b2b]" />
+            <Activity className="size-4 text-[var(--app-accent)]" />
             <h3 className="font-bold text-[#17221c]">
-              Sức khỏe tài khoản chiến lược — Account Health (WF15) (
+              Strategic account health (WF15) (
               {healthSnapshots.length})
             </h3>
           </div>
@@ -810,7 +802,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
         {healthQuery.isLoading ? (
           <Card>
             <CardContent className="flex items-center gap-2 p-5 text-sm text-gray-500">
-              <Loader2 className="size-4 animate-spin text-[#173b2b]" />
+              <Loader2 className="size-4 animate-spin text-[var(--app-accent)]" />
               Đang tải lịch sử Account Health…
             </CardContent>
           </Card>
@@ -827,7 +819,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
                 size="sm"
                 onClick={() => void healthQuery.refetch()}
               >
-                Thử lại
+                Retry
               </Button>
             </CardContent>
           </Card>
@@ -843,8 +835,8 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
           <Card>
             <CardContent className="px-5 py-6 text-center text-sm text-gray-500">
               {customer.isStrategic
-                ? "Khách hàng này thuộc diện Strategic Account nhưng chưa có bản ghi Account Health Snapshot từ lần quét hàng tuần của WF15."
-                : "Khách hàng này chưa được gắn cờ Strategic Account. WF15 chỉ đánh giá tự động các tài khoản có isStrategic = true."}
+                ? "This strategic account has no health snapshot yet. WF15 creates snapshots during its weekly scan."
+                : "This account is not marked as strategic. WF15 evaluates accounts with isStrategic = true."}
             </CardContent>
           </Card>
         )}
@@ -854,7 +846,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <FileText className="size-4 text-[#173b2b]" />
+            <FileText className="size-4 text-[var(--app-accent)]" />
             <h3 className="font-bold text-[#17221c]">
               Hợp đồng &amp; Gia hạn — Renewal Management (WF13) (
               {contracts.length})
@@ -872,7 +864,7 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
         {contractsQuery.isLoading ? (
           <Card>
             <CardContent className="flex items-center gap-2 p-5 text-sm text-gray-500">
-              <Loader2 className="size-4 animate-spin text-[#173b2b]" />
+              <Loader2 className="size-4 animate-spin text-[var(--app-accent)]" />
               Đang tải danh sách hợp đồng…
             </CardContent>
           </Card>
@@ -888,13 +880,13 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
           <Card>
             <CardContent className="px-5 py-6 text-center">
               <p className="text-sm text-gray-500">
-                Khách hàng này chưa có hợp đồng nào được đăng ký.
+                This customer has no registered contracts yet.
               </p>
               <Button asChild variant="outline" size="sm" className="mt-3">
                 <Link
                   href={`/renewals?customerId=${encodeURIComponent(customer.id)}`}
                 >
-                  Tạo hợp đồng mới
+                  Create contract
                 </Link>
               </Button>
             </CardContent>
@@ -924,7 +916,7 @@ export function CustomerDetailPanel() {
         role="status"
         aria-live="polite"
       >
-        <Loader2 className="size-5 animate-spin text-[#173b2b]" />
+        <Loader2 className="size-5 animate-spin text-[var(--app-accent)]" />
         Đang tải khách hàng…
       </div>
     );
@@ -941,7 +933,7 @@ export function CustomerDetailPanel() {
         </div>
         <div>
           <p className="font-semibold text-[#17221c]">
-            Không tải được khách hàng
+            Unable to load customer
           </p>
           <p className="mt-1 max-w-md text-sm text-gray-500">
             {getApiErrorMessage(query.error)}
@@ -950,7 +942,7 @@ export function CustomerDetailPanel() {
         <div className="flex gap-2">
           <Button type="button" variant="outline" onClick={() => query.refetch()}>
             <RefreshCw />
-            Thử lại
+            Retry
           </Button>
           <Button asChild variant="ghost">
             <Link href="/customers">
@@ -966,7 +958,7 @@ export function CustomerDetailPanel() {
   if (!query.data) {
     return (
       <div className="py-16 text-center text-sm text-gray-500">
-        Không có dữ liệu khách hàng.
+        No customer data available.
       </div>
     );
   }

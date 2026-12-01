@@ -5,6 +5,8 @@ import { useParams } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 
 import { FollowUpExecutionTimeline } from "@/components/follow-ups/FollowUpExecutionTimeline";
+import { Button } from "@/components/ui/button";
+import { PageHeading } from "@/components/workspace/PageHeading";
 
 /**
  * /follow-ups/[enrollmentId] — "Execution History" tab for one enrollment.
@@ -15,18 +17,22 @@ export default function FollowUpEnrollmentHistoryPage() {
   const enrollmentId = params.enrollmentId;
 
   return (
-    <div className="space-y-4">
-      <Link
-        href="/follow-ups"
-        className="inline-flex items-center gap-1 text-sm font-medium text-gray-500 transition hover:text-[#173b2b]"
+    <div className="space-y-5">
+      <PageHeading
+        title="Execution history"
+        description={`Inspect delivery attempts, outcomes, and retry eligibility for enrollment ${enrollmentId.slice(0, 8)}.`}
       >
-        <ChevronLeft className="size-4" />
-        Tất cả follow-up
-      </Link>
+        <Button asChild variant="outline">
+          <Link href="/follow-ups">
+            <ChevronLeft />
+            All follow-up cadences
+          </Link>
+        </Button>
+      </PageHeading>
 
       <FollowUpExecutionTimeline
         enrollmentId={enrollmentId}
-        title="Execution History"
+        title="Execution timeline"
       />
     </div>
   );

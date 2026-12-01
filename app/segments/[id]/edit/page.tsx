@@ -13,6 +13,7 @@ import {
 } from "@/components/segments/SegmentForm";
 import { ErrorState, LoadingState } from "@/components/segments/States";
 import { useWorkspaceUser } from "@/components/notifications/useWorkspaceUser";
+import { PageHeading } from "@/components/workspace/PageHeading";
 
 export default function EditSegmentPage() {
   const params = useParams<{ id: string }>();
@@ -76,12 +77,10 @@ export default function EditSegmentPage() {
         <span className="text-[#17221c]">Edit</span>
       </nav>
 
-      <div className="space-y-1">
-        <h2 className="text-lg font-bold">Edit Segment</h2>
-        <p className="text-sm text-gray-500">
-          Update criteria, assignment type or status.
-        </p>
-      </div>
+      <PageHeading
+        title="Edit segment"
+        description="Update the segment definition, assignment method, and availability."
+      />
 
       <SegmentForm
         mode="edit"

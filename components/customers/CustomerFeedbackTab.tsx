@@ -155,17 +155,16 @@ function CustomerFeedbackTabContent({ customerId }: CustomerFeedbackTabProps) {
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#e2e8e4] bg-[#f9faf9] p-4">
         <div>
           <div className="flex items-center gap-2">
-            <MessageSquare className="size-5 text-[#173b2b]" />
+            <MessageSquare className="size-5 text-[var(--app-accent)]" />
             <h3 className="text-base font-bold text-[#17221c]">
-              Ý kiến phản hồi & Giám sát SLA (T12-WF14)
+              Customer feedback & SLA monitoring (T12-WF14)
             </h3>
             <Badge tone="info" className="text-[11px]">
-              AI Tự động phân loại
+              AI classification
             </Badge>
           </div>
           <p className="mt-0.5 text-xs text-gray-500">
-            Hệ thống tự động khử thông tin nhạy cảm (PII), phân tích sắc thái
-            cảm xúc, mức độ khẩn cấp và leo thang khiếu nại.
+            The workflow redacts sensitive information (PII), classifies sentiment and urgency, and escalates complaints when required.
           </p>
         </div>
 
@@ -174,10 +173,10 @@ function CustomerFeedbackTabContent({ customerId }: CustomerFeedbackTabProps) {
             type="button"
             data-testid="btn-open-feedback-form"
             onClick={() => setIsFormOpen(!isFormOpen)}
-            className="bg-[#173b2b] text-white hover:bg-[#123023]"
+            className="bg-[var(--app-accent)] text-white hover:bg-[#123023]"
           >
             <Plus className="size-4" />
-            {isFormOpen ? "Đóng form" : "Gửi phản hồi mới"}
+            {isFormOpen ? "Close form" : "Submit feedback"}
           </Button>
 
           <Button
@@ -186,7 +185,7 @@ function CustomerFeedbackTabContent({ customerId }: CustomerFeedbackTabProps) {
             size="icon"
             onClick={handleManualRefresh}
             disabled={isFetching}
-            title="Làm mới"
+            title="Refresh"
           >
             <RefreshCw
               className={`size-4 ${isFetching ? "animate-spin" : ""}`}
@@ -204,7 +203,7 @@ function CustomerFeedbackTabContent({ customerId }: CustomerFeedbackTabProps) {
           <CardContent className="p-5">
             <form onSubmit={handleSubmit} className="space-y-4">
               <h4 className="text-sm font-bold text-[#17221c]">
-                Nhập phản hồi từ khách hàng
+                Enter customer feedback
               </h4>
 
               {submitError && (
@@ -309,7 +308,7 @@ function CustomerFeedbackTabContent({ customerId }: CustomerFeedbackTabProps) {
                   size="sm"
                   data-testid="btn-submit-feedback"
                   disabled={submitMutation.isPending || !content.trim()}
-                  className="bg-[#173b2b] text-white hover:bg-[#123023]"
+                  className="bg-[var(--app-accent)] text-white hover:bg-[#123023]"
                 >
                   {submitMutation.isPending ? (
                     <>
@@ -386,7 +385,7 @@ function CustomerFeedbackTabContent({ customerId }: CustomerFeedbackTabProps) {
       {/* Feedback List */}
       {isLoading ? (
         <div className="flex min-h-[200px] flex-col items-center justify-center gap-2 text-gray-500">
-          <Loader2 className="size-6 animate-spin text-[#173b2b]" />
+          <Loader2 className="size-6 animate-spin text-[var(--app-accent)]" />
           <p className="text-xs">Đang tải danh sách phản hồi...</p>
         </div>
       ) : isError ? (

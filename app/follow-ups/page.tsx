@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Sliders, Clock3 } from "lucide-react";
 import { SequenceList } from "@/components/follow-ups/SequenceList";
+import { PageHeading } from "@/components/workspace/PageHeading";
 import { FollowUpExecutionTimeline } from "@/components/follow-ups/FollowUpExecutionTimeline";
 
 function FollowUpsContent() {
@@ -21,31 +22,39 @@ function FollowUpsContent() {
 
   return (
     <div className="space-y-6">
+      <PageHeading
+        title="Follow-up cadences"
+        description="Build outreach sequences, enroll leads, and inspect every workflow execution."
+      />
       {/* Top Tab Navigator */}
-      <div className="flex border-b border-[#e2e8e4]">
+      <div className="flex border-b border-[#e2e8e4]" role="tablist" aria-label="Follow-up workbench">
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === "sequences"}
           onClick={() => switchTab("sequences")}
           className={`flex items-center gap-2 border-b-2 px-5 py-3 text-sm font-bold transition-all ${
             activeTab === "sequences"
-              ? "border-emerald-700 text-emerald-900 bg-emerald-50/30"
+              ? "border-transparent"
               : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-800"
           }`}
         >
-          <Sliders className="size-4 text-emerald-700" />
+          <Sliders className="size-4" />
           <span>Cadence Sequences</span>
         </button>
 
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === "executions"}
           onClick={() => switchTab("executions")}
           className={`flex items-center gap-2 border-b-2 px-5 py-3 text-sm font-bold transition-all ${
             activeTab === "executions"
-              ? "border-emerald-700 text-emerald-900 bg-emerald-50/30"
+              ? "border-transparent"
               : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-800"
           }`}
         >
-          <Clock3 className="size-4 text-emerald-700" />
+          <Clock3 className="size-4" />
           <span>Execution History &amp; Logs</span>
         </button>
       </div>

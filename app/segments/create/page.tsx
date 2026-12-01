@@ -11,6 +11,7 @@ import {
   type SegmentFormSubmitValues,
 } from "@/components/segments/SegmentForm";
 import { useWorkspaceUser } from "@/components/notifications/useWorkspaceUser";
+import { PageHeading } from "@/components/workspace/PageHeading";
 
 export default function CreateSegmentPage() {
   const router = useRouter();
@@ -45,12 +46,10 @@ export default function CreateSegmentPage() {
 
   return (
     <div className="space-y-4">
-      <div className="space-y-1">
-        <h2 className="text-lg font-bold">Create Segment</h2>
-        <p className="text-sm text-gray-500">
-          Define the criteria used by RULE evaluation or the AI prompt context.
-        </p>
-      </div>
+      <PageHeading
+        title="Create segment"
+        description="Define the rules and context used to group customers."
+      />
 
       {usersLoading ? (
         <p className="text-sm text-gray-500">Đang tải tài khoản workspace…</p>

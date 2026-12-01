@@ -5,10 +5,11 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ArrowLeft, Check, Clock3, ShieldCheck, X } from "lucide-react";
-import { WorkspaceHeader } from "@/components/workspace/WorkspaceHeader";
 import { getApiErrorMessage } from "@/services/api-client";
 import { t12WorkflowService } from "@/services/t12-workflow.service";
 import type { MeetingActionItem } from "@/types/t12-workflows";
+import { Button } from "@/components/ui/button";
+import { PageHeading } from "@/components/workspace/PageHeading";
 import styles from "@/components/workspace/workspace.module.css";
 
 function statusClass(status: string) {
@@ -56,15 +57,19 @@ export default function SalesMeetingDetailPage() {
 
   return (
     <>
-      <WorkspaceHeader />
+
       <main id="main-content" className={styles.screen}>
-        <header className={styles.screenHead}>
-          <div className={styles.screenHeadCopy}>
-            <h1 className={styles.screenTitle}>Meeting intelligence.</h1>
-            <p className={styles.screenDescription}>Review the summary and decide which proposed actions become commitments.</p>
-          </div>
-          <Link href="/sales-meetings" className={styles.secondaryButton}><ArrowLeft size={15} /> New meeting</Link>
-        </header>
+        <PageHeading
+          title="Meeting intelligence."
+          description="Review the summary and decide which proposed actions become commitments."
+        >
+          <Button asChild variant="outline">
+            <Link href="/sales-meetings">
+              <ArrowLeft />
+              New meeting
+            </Link>
+          </Button>
+        </PageHeading>
 
         {meetingQuery.isLoading && <div className={styles.loadingState}>Loading meeting record…</div>}
         {meetingQuery.isError && (

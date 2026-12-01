@@ -5,7 +5,6 @@ import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import {
-  ArrowLeft,
   Building2,
   Clock3,
   Edit3,
@@ -19,6 +18,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageHeading } from "@/components/workspace/PageHeading";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScoreBadge } from "@/components/leads/ScoreBadge";
 import { LeadStatusBadge } from "@/components/leads/LeadStatusBadge";
@@ -142,148 +142,70 @@ export default function LeadDetailPage() {
 
   return (
     <div className="space-y-6">
-      {/* Breadcrumb & Navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-xs text-gray-500">
-          <Link
-            href="/leads"
-            className="flex items-center gap-1 font-medium hover:text-emerald-700 transition-colors"
-          >
-            <ArrowLeft className="size-3.5" />
-            Leads
+      <PageHeading
+        title={[lead.firstName, lead.lastName].filter(Boolean).join(" ") || "Lead profile"}
+        description={[
+          lead.jobTitle || "Business Lead",
+          lead.companyName,
+          lead.industry,
+        ].filter(Boolean).join(" · ")}
+      >
+        <LeadStatusBadge status={lead.status} />
+        {numericScore !== null ? (
+          <ScoreBadge score={numericScore} label={latestScore?.label} size="md" />
+        ) : null}
+        <Button type="button" size="sm" variant="outline" onClick={handleRefreshAll}>
+          <RefreshCw />
+          Refresh
+        </Button>
+        <Button type="button" size="sm" variant="outline" onClick={() => setIsEditModalOpen(true)}>
+          <Edit3 />
+          Edit lead
+        </Button>
+        {lead.status === "QUALIFIED" ? (
+          <Button type="button" size="sm" onClick={() => setIsConvertModalOpen(true)}>
+            <UserCheck />
+            Convert to customer
+          </Button>
+        ) : null}
+        <Button type="button" size="sm" onClick={() => setIsEnrollModalOpen(true)}>
+          <UserPlus />
+          Enroll in sequence
+        </Button>
+        <Button asChild type="button" size="sm" variant="outline">
+          <Link href="/follow-ups">
+            <Clock3 />
+            All cadences
           </Link>
-          <span>/</span>
-          <span className="font-semibold text-gray-700">
-            {lead.companyName}
-          </span>
-          <span>/</span>
-          <span className="text-gray-900 font-bold">
-            {[lead.firstName, lead.lastName].filter(Boolean).join(" ")}
-          </span>
-        </div>
+        </Button>
+      </PageHeading>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleRefreshAll}
-            className="h-8 gap-1 text-xs"
-          >
-            <RefreshCw className="size-3.5" />
-            Refresh Intelligence
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsEditModalOpen(true)}
-            className="h-8 gap-1 text-xs"
-          >
-            <Edit3 className="size-3.5 text-gray-500" />
-            Edit Lead
-          </Button>
-
-          {/* UC08 Convert to Customer CTA if Qualified */}
-          {lead.status === "QUALIFIED" && (
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => setIsConvertModalOpen(true)}
-              className="h-8 gap-1.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-semibold text-xs shadow-xs"
-            >
-              <UserCheck className="size-3.5" />
-              Convert to Customer
-            </Button>
-          )}
-
-          {/* Enroll in Sequence CTA Button */}
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => setIsEnrollModalOpen(true)}
-            className="h-8 gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-xs shadow-2xs"
-          >
-            <UserPlus className="size-3.5" />
-            Enroll in Sequence
-          </Button>
-
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="h-8 gap-1.5 text-gray-700 hover:text-gray-900 font-medium text-xs"
-          >
-            <Link href="/follow-ups">
-              <Clock3 className="size-3.5 text-gray-400" />
-              All Cadences
-            </Link>
-          </Button>
-        </div>
-      </div>
-
-      {/* Hero Header Card */}
-      <div className="rounded-2xl border border-[#e2e8e4] bg-white p-6 shadow-sm">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-start gap-4">
-            <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-800 text-xl font-black text-white shadow-sm">
-              {lead.firstName?.charAt(0) || ""}
-              {lead.lastName?.charAt(0) || ""}
+      <section className="rounded-xl border border-[#e2e8e4] bg-white p-5 shadow-sm">
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#eaf3f9] text-lg font-bold text-[#3478a8]">
+            {lead.firstName?.charAt(0) || ""}
+            {lead.lastName?.charAt(0) || ""}
+          </div>
+          <div className="grid min-w-0 flex-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="flex min-w-0 items-center gap-2 text-sm text-[#344154]">
+              <Mail className="size-4 shrink-0 text-[#6b7788]" />
+              <span className="truncate">{lead.email}</span>
             </div>
-
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-xl font-bold text-gray-900">
-                  {[lead.firstName, lead.lastName].filter(Boolean).join(" ")}
-                </h1>
-                <LeadStatusBadge status={lead.status} />
-                {numericScore !== null && (
-                  <ScoreBadge
-                    score={numericScore}
-                    label={latestScore?.label}
-                    size="md"
-                  />
-                )}
+            {lead.phone ? (
+              <div className="flex min-w-0 items-center gap-2 text-sm text-[#344154]">
+                <Phone className="size-4 shrink-0 text-[#6b7788]" />
+                <span>{lead.phone}</span>
               </div>
-
-              <p className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                <span>{lead.jobTitle || "Business Lead"}</span>
-                <span className="text-gray-300">·</span>
-                <span className="flex items-center gap-1 text-gray-800">
-                  <Building2 className="size-3.5 text-gray-400" />
-                  {lead.companyName}
-                </span>
-                {lead.industry && (
-                  <>
-                    <span className="text-gray-300">·</span>
-                    <span className="text-xs font-medium text-gray-500">
-                      {lead.industry}
-                    </span>
-                  </>
-                )}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500 pt-1">
-                <span className="flex items-center gap-1.5">
-                  <Mail className="size-3.5 text-gray-400" />
-                  {lead.email}
-                </span>
-                {lead.phone && (
-                  <span className="flex items-center gap-1.5">
-                    <Phone className="size-3.5 text-gray-400" />
-                    {lead.phone}
-                  </span>
-                )}
-                {lead.owner && (
-                  <span className="flex items-center gap-1.5">
-                    <User className="size-3.5 text-gray-400" />
-                    Owner: {lead.owner.name}
-                  </span>
-                )}
+            ) : null}
+            {lead.owner ? (
+              <div className="flex min-w-0 items-center gap-2 text-sm text-[#344154]">
+                <User className="size-4 shrink-0 text-[#6b7788]" />
+                <span>Owner: {lead.owner.name}</span>
               </div>
-            </div>
+            ) : null}
           </div>
         </div>
-      </div>
+      </section>
 
       {/* FE-07 UC05: Active Follow-up Cadences & Sequences Widget */}
       <LeadActiveSequencesWidget lead={lead} />

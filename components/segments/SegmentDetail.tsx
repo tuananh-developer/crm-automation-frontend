@@ -16,11 +16,9 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { SegmentStatusBadge } from "./SegmentStatusBadge";
+import { PageHeading } from "@/components/workspace/PageHeading";
 import {
   describeCriteria,
   formatDateTime,
@@ -69,64 +67,54 @@ export function SegmentDetail({
 
   return (
     <div className="space-y-6">
+      <PageHeading
+        title={segment.name}
+        description={segment.description || "No description provided."}
+      >
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={isMutating}
+          onClick={onToggle}
+        >
+          {segment.isActive ? <PowerOff /> : <Power />}
+          {segment.isActive ? "Deactivate" : "Activate"}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={isMutating}
+          onClick={onEdit}
+        >
+          <Pencil />
+          Edit
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={isMutating}
+          onClick={onEvaluate}
+        >
+          <Sparkles />
+          Evaluate
+        </Button>
+        <Button
+          type="button"
+          variant="destructive"
+          size="sm"
+          disabled={isMutating}
+          onClick={onDelete}
+        >
+          <Trash2 />
+          Delete
+        </Button>
+      </PageHeading>
+
       <Card>
-        <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
-          <div>
-            <CardTitle>{segment.name}</CardTitle>
-            <CardDescription>
-              {segment.description || "No description provided."}
-            </CardDescription>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={isMutating}
-              onClick={onToggle}
-            >
-              {segment.isActive ? <PowerOff /> : <Power />}
-              {segment.isActive ? "Deactivate" : "Activate"}
-            </Button>
-
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={isMutating}
-              onClick={onEdit}
-            >
-              <Pencil />
-              Edit
-            </Button>
-
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={isMutating}
-              onClick={onEvaluate}
-            >
-              <Sparkles />
-              Evaluate Customer
-            </Button>
-
-            <Button
-              type="button"
-              variant="destructive"
-              size="sm"
-              disabled={isMutating}
-              onClick={onDelete}
-            >
-              <Trash2 />
-              Delete
-            </Button>
-          </div>
-        </CardHeader>
-
-        <CardContent className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          <DetailRow label="Name">{segment.name}</DetailRow>
+        <CardContent className="grid gap-5 p-5 sm:grid-cols-2 lg:grid-cols-3">
 
           <DetailRow label="Assignment type">
             <Badge tone={assignmentType === "AI" ? "info" : "neutral"}>

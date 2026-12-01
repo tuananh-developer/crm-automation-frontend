@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import { getApiErrorMessage } from "@/services/api-client";
+import { PageHeading } from "@/components/workspace/PageHeading";
 import { getCustomers } from "@/services/customer.service";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -170,16 +171,17 @@ export function CustomerList() {
   const openCustomer = (id: string) => router.push(`/customers/${id}`);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
+      <PageHeading
+        title="Customers"
+        description="Browse converted customers, inspect account context, and open the customer intelligence workspace."
+      />
       <Card>
         <CardContent className="space-y-4 p-0">
           <div className="flex flex-col gap-3 border-b border-[#edf0ee] px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <h2 className="font-bold text-[#17221c]">Customers</h2>
-              <p className="text-sm text-gray-500">
-                Khách hàng đã chuyển đổi từ lead.{" "}
-                {meta ? `${meta.total} bản ghi.` : ""}
-              </p>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-semibold text-[#344154]">Customer directory</span>
+              <Badge tone="neutral">{meta ? meta.total : "—"} records</Badge>
             </div>
 
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
