@@ -4,13 +4,23 @@ import styles from "./app-shell.module.css";
 type PageHeadingProps = {
   title: string;
   description?: string;
+  eyebrow?: string;
   children?: ReactNode;
 };
 
-export function PageHeading({ title, description, children }: PageHeadingProps) {
+export function PageHeading({
+  title,
+  description,
+  eyebrow = "SIGNAL DESK / WORKSPACE",
+  children,
+}: PageHeadingProps) {
   return (
     <header className={styles.pageHeading}>
       <div className={styles.pageHeadingCopy}>
+        <div className={styles.pageHeadingEyebrow}>
+          <span aria-hidden="true" />
+          {eyebrow}
+        </div>
         <h1>{title}</h1>
         {description ? <p>{description}</p> : null}
       </div>
