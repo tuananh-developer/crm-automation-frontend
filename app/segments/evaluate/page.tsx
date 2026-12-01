@@ -141,6 +141,7 @@ export default function EvaluateSegmentPage() {
   return (
     <div className="space-y-6">
       <PageHeading
+        eyebrow="CRM / SEGMENT EVALUATION"
         title="Evaluate customers"
         description="Run RULE or AI evaluation against a selected customer segment and inspect the resulting assignments."
       />
