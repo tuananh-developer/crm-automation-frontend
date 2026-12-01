@@ -1172,3 +1172,50 @@
     padding: 0.95rem 1rem;
   }
 }
+
+
+/* Legacy brand-green accents are translated to the workspace blue accent.
+   Semantic status badges retain their success/warning/danger colors. */
+.content :global([class*="bg-[#123023]"]),
+.content :global(button[class*="bg-[#17221c]"]),
+.content :global(a[class*="bg-[#17221c]"]) {
+  border-color: var(--app-accent);
+  background-color: var(--app-accent);
+  color: #ffffff;
+}
+
+.content :global(button[class*="bg-[#255740]"]:hover),
+.content :global(a[class*="bg-[#255740]"]:hover),
+.content :global(button[class*="hover:bg-[#255740]"]:hover),
+.content :global(a[class*="hover:bg-[#255740]"]:hover),
+.content :global([class*="bg-[#123023]"]:hover) {
+  border-color: #285f86;
+  background-color: #285f86;
+  color: #ffffff;
+}
+
+.content :global([class*="text-[#123023]"]),
+.content :global(button[class*="text-[#123023]"]),
+.content :global(a[class*="text-[#123023]"]) {
+  color: var(--app-accent);
+}
+
+.content :global([class*="border-[#123023]"]) {
+  border-color: var(--app-accent);
+}
+
+.content :global([class*="hover:text-[#123023]"]:hover) {
+  color: var(--app-accent);
+}
+
+.content :global([class*="bg-[#f9faf9]"]),
+.content :global([class*="bg-[#fcfdfc]"]),
+.content :global([class*="bg-[#f4f7f5]"]) {
+  background-color: #f7f9fb;
+}
+
+.content :global([class*="border-[#e2e8e4]"]),
+.content :global([class*="border-[#edf0ee]"]),
+.content :global([class*="border-[#f1f4f2]"]) {
+  border-color: var(--app-line);
+}
