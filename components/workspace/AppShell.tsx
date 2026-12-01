@@ -47,6 +47,23 @@ const navigationGroups: NavigationGroup[] = [
     ],
   },
   {
+    label: "CRM",
+    items: [
+      {
+        href: "/leads",
+        label: "Leads",
+        description: "Lead records and pipeline",
+        icon: Activity,
+      },
+      {
+        href: "/customers",
+        label: "Customers",
+        description: "Customer profiles and 360 view",
+        icon: Building2,
+      },
+    ],
+  },
+  {
     label: "Workflows",
     items: [
       {
@@ -78,23 +95,6 @@ const navigationGroups: NavigationGroup[] = [
         label: "Quotes & proposals",
         description: "Commercial proposals",
         icon: FileText,
-      },
-    ],
-  },
-  {
-    label: "CRM",
-    items: [
-      {
-        href: "/leads",
-        label: "Leads",
-        description: "Lead records and pipeline",
-        icon: Activity,
-      },
-      {
-        href: "/customers",
-        label: "Customers",
-        description: "Customer profiles and 360 view",
-        icon: Building2,
       },
     ],
   },
