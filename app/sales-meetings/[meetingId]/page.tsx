@@ -60,6 +60,7 @@ export default function SalesMeetingDetailPage() {
 
       <main id="main-content" className={styles.screen}>
         <PageHeading
+          eyebrow="WORKFLOWS / MEETING RECORD"
           title="Meeting intelligence."
           description="Review the summary and decide which proposed actions become commitments."
         >
