@@ -68,6 +68,7 @@ export function SegmentDetail({
   return (
     <div className="space-y-6">
       <PageHeading
+        eyebrow="CRM / SEGMENT PROFILE"
         title={segment.name}
         description={segment.description || "No description provided."}
       >
