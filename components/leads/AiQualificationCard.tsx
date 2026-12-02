@@ -307,6 +307,27 @@ export function AiQualificationCard({
           </div>
         )}
 
+        {isWorkflowRunError && workflowRun && (
+          <div className={styles.workflowWarning} role="status" data-testid="wf01-workflow-refresh-error">
+            <AlertCircle aria-hidden="true" />
+            <div>
+              <strong>Could not refresh the latest status</strong>
+              <p>
+                Last known status: {workflowRun.status}. {getApiErrorMessage(workflowRunError)}
+              </p>
+              <button
+                type="button"
+                onClick={refreshWorkflowStatus}
+                className={styles.inlineAction}
+                disabled={isWorkflowRunFetching}
+              >
+                <RefreshCw className={isWorkflowRunFetching ? styles.spin : ""} aria-hidden="true" />
+                Check again
+              </button>
+            </div>
+          </div>
+        )}
+
         {workflowRun && isWorkflowRunFailed(workflowRun.status) && (
           <div className={styles.workflowFailure} role="alert" data-testid="wf01-workflow-failed">
             <AlertCircle aria-hidden="true" />
