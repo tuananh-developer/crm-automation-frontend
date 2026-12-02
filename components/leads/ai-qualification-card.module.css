@@ -605,3 +605,82 @@
     animation: none;
   }
 }
+
+
+.workflowInfo,
+.workflowWarning,
+.workflowFailure,
+.workflowSuccess {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border: 1px solid var(--wf01-rule);
+  border-radius: var(--wf01-control-radius);
+  padding: 0.875rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+
+.workflowInfo {
+  border-color: color-mix(in oklab, var(--wf01-blue) 35%, var(--wf01-rule));
+  background: var(--wf01-blue-soft);
+  color: var(--wf01-ink);
+}
+
+.workflowWarning {
+  border-color: color-mix(in oklab, var(--wf01-amber) 45%, var(--wf01-rule));
+  background: var(--wf01-amber-soft);
+  color: var(--wf01-ink-2);
+}
+
+.workflowFailure {
+  border-color: color-mix(in oklab, var(--wf01-red) 35%, var(--wf01-rule));
+  background: var(--wf01-red-soft);
+  color: var(--wf01-red);
+}
+
+.workflowSuccess {
+  border-color: color-mix(in oklab, var(--wf01-green) 35%, var(--wf01-rule));
+  background: var(--wf01-green-soft);
+  color: var(--wf01-green);
+}
+
+.workflowInfo > svg,
+.workflowWarning > svg,
+.workflowFailure > svg,
+.workflowSuccess > svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: 0 0 auto;
+  margin-top: 0.05rem;
+}
+
+.workflowInfo strong,
+.workflowWarning strong,
+.workflowFailure strong,
+.workflowSuccess strong {
+  display: block;
+  color: inherit;
+  font-weight: 600;
+}
+
+.workflowInfo p,
+.workflowWarning p,
+.workflowFailure p,
+.workflowSuccess p {
+  margin: 0.2rem 0 0;
+  color: inherit;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.workflowWarning .inlineAction {
+  margin-top: 0.35rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workflowInfo .spin,
+  .workflowWarning .spin {
+    animation: none;
+  }
+}
