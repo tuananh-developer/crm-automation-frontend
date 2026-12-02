@@ -395,10 +395,11 @@ export function LeadListTable({
                             variant="ghost"
                             size="sm"
                             onClick={() => setLeadToEdit(lead)}
-                            className="size-7 p-0 text-gray-400 hover:text-blue-600 hover:bg-blue-50"
-                            title="Edit Lead Details"
+                            className="h-7 gap-1 px-2 text-[11px] font-semibold text-gray-600 hover:bg-blue-50 hover:text-blue-700"
+                            aria-label="Edit lead"
                           >
                             <Edit3 className="size-3.5" />
+                            Edit
                           </Button>
 
                           {/* Enroll */}
