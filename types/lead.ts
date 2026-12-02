@@ -171,6 +171,25 @@ export interface TriggerQualificationDto {
   metadata?: Record<string, unknown>;
 }
 
+export type WorkflowRunStatus =
+  | "PENDING"
+  | "RUNNING"
+  | "SUCCESS"
+  | "PARTIAL"
+  | "FAILED"
+  | "CANCELLED";
+
+export interface WorkflowRunStatusResponse {
+  id: string;
+  workflowName: string;
+  status: WorkflowRunStatus;
+  leadId: string | null;
+  startedAt: string | null;
+  finishedAt: string | null;
+  createdAt: string;
+  errorMessage: string | null;
+}
+
 export interface ConvertLeadDto {
   userId: string;
 }
