@@ -16,6 +16,7 @@ import type {
   TriggerQualificationDto,
   TriggerScoringDto,
   UpdateLeadDto,
+  WorkflowRunStatusResponse,
 } from "@/types/lead";
 import type { LeadFollowUpEnrollment } from "@/types/follow-up";
 
@@ -240,10 +241,20 @@ export const leadService = {
   async triggerQualification(
     leadId: string,
     dto?: TriggerQualificationDto,
-  ): Promise<{ message: string; runId?: string }> {
+  ): Promise<{ message: string; workflowRunId: string; leadId: string }> {
     const { data } = await apiClient.post(
       `/lead-intelligence/qualify/${leadId}`,
       dto ?? {},
+    );
+    return data;
+  },
+
+  /**
+   * Read the authoritative state of an asynchronous workflow run.
+   */
+  async getWorkflowRun(runId: string): Promise<WorkflowRunStatusResponse> {
+    const { data } = await apiClient.get<WorkflowRunStatusResponse>(
+      `/workflow-runs/${runId}`,
     );
     return data;
   },

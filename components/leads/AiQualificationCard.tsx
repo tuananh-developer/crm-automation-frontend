@@ -19,6 +19,15 @@ import {
 import { Button } from "@/components/ui/button";
 import { leadService } from "@/services/lead.service";
 import { getApiErrorMessage } from "@/services/api-client";
+import {
+  evaluatePollingInterval,
+  getPersistedQualificationRunId,
+  isWorkflowRunActive,
+  isWorkflowRunFailed,
+  MAX_POLL_ATTEMPTS,
+  POLL_INTERVAL_MS,
+  setPersistedQualificationRunId,
+} from "@/lib/workflow-polling";
 import type { Lead, QualificationStatus } from "@/types/lead";
 import styles from "./ai-qualification-card.module.css";
 
@@ -66,6 +75,56 @@ export function AiQualificationCard({
 }: AiQualificationCardProps) {
   const queryClient = useQueryClient();
   const [showHistory, setShowHistory] = React.useState(false);
+  const [workflowRunId, setWorkflowRunId] = React.useState<string | null>(() =>
+    getPersistedQualificationRunId(lead.id),
+  );
+  const [isPollingTimedOut, setIsPollingTimedOut] = React.useState(false);
+  const pollAttemptsRef = React.useRef(0);
+
+  const updateWorkflowRunId = React.useCallback(
+    (nextRunId: string | null) => {
+      setPersistedQualificationRunId(lead.id, nextRunId);
+      setWorkflowRunId(nextRunId);
+      pollAttemptsRef.current = 0;
+      setIsPollingTimedOut(false);
+    },
+    [lead.id],
+  );
+
+  const {
+    data: workflowRun,
+    isLoading: isWorkflowRunLoading,
+    isError: isWorkflowRunError,
+    error: workflowRunError,
+    refetch: refetchWorkflowRun,
+    isFetching: isWorkflowRunFetching,
+  } = useQuery({
+    queryKey: ["workflow-run", workflowRunId],
+    queryFn: () => leadService.getWorkflowRun(workflowRunId!),
+    enabled: Boolean(workflowRunId),
+    refetchInterval: (query) => {
+      const result = evaluatePollingInterval({
+        queryStatus: query.state.status,
+        workflowStatus: query.state.data?.status,
+        isActive: isWorkflowRunActive,
+        pollAttempts: pollAttemptsRef.current,
+        maxAttempts: MAX_POLL_ATTEMPTS,
+        intervalMs: POLL_INTERVAL_MS,
+      });
+
+      pollAttemptsRef.current = result.nextAttempts;
+      if (result.timedOut) {
+        setTimeout(() => setIsPollingTimedOut(true), 0);
+      }
+      return result.nextInterval;
+    },
+  });
+
+  const refreshWorkflowStatus = () => {
+    pollAttemptsRef.current = 0;
+    setIsPollingTimedOut(false);
+    void refetchWorkflowRun();
+  };
 
   const {
     data: qualification,
@@ -91,19 +150,40 @@ export function AiQualificationCard({
 
   const triggerMutation = useMutation({
     mutationFn: () => leadService.triggerQualification(lead.id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
+    onSuccess: (data) => {
+      updateWorkflowRunId(data.workflowRunId);
+      void queryClient.invalidateQueries({
         queryKey: ["lead-qualification", lead.id],
       });
-      queryClient.invalidateQueries({
+      void queryClient.invalidateQueries({
         queryKey: ["lead-qualification-history", lead.id],
       });
-      queryClient.invalidateQueries({
+      void queryClient.invalidateQueries({
         queryKey: ["lead-detail", lead.id],
       });
-      if (onRefresh) onRefresh();
+      onRefresh?.();
     },
   });
+
+  React.useEffect(() => {
+    if (
+      !workflowRun ||
+      !["SUCCESS", "PARTIAL", "FAILED", "CANCELLED"].includes(workflowRun.status)
+    ) {
+      return;
+    }
+
+    void queryClient.invalidateQueries({
+      queryKey: ["lead-qualification", lead.id],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: ["lead-qualification-history", lead.id],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: ["lead-detail", lead.id],
+    });
+    onRefresh?.();
+  }, [workflowRun?.id, workflowRun?.status, lead.id, onRefresh, queryClient]);
 
   const rawConfidence = Number(qualification?.confidence);
   const confidencePercentage =
@@ -116,6 +196,16 @@ export function AiQualificationCard({
     confidencePercentage === null
       ? "0%"
       : `${Math.min(100, Math.max(0, confidencePercentage))}%`;
+
+  const isWorkflowActive = isWorkflowRunActive(workflowRun?.status);
+  const isAssessmentInProgress =
+    triggerMutation.isPending || isWorkflowRunLoading || isWorkflowActive;
+  const runStatusLabel =
+    workflowRun?.status === "PENDING"
+      ? "Queued"
+      : workflowRun?.status === "RUNNING"
+        ? "AI is working"
+        : "Checking status";
 
   const runAssessment = () => triggerMutation.mutate();
 
@@ -136,14 +226,14 @@ export function AiQualificationCard({
           type="button"
           variant="outline"
           onClick={runAssessment}
-          disabled={triggerMutation.isPending || isQualLoading}
-          aria-busy={triggerMutation.isPending}
+          disabled={isAssessmentInProgress || isQualLoading}
+          aria-busy={isAssessmentInProgress}
           className={styles.runButton}
         >
-          {triggerMutation.isPending ? (
+          {isAssessmentInProgress ? (
             <>
               <Loader2 className={styles.spin} aria-hidden="true" />
-              Assessing
+              {triggerMutation.isPending ? "Sending request" : runStatusLabel}
             </>
           ) : (
             <>
@@ -155,6 +245,109 @@ export function AiQualificationCard({
       </header>
 
       <div className={styles.body}>
+        {isWorkflowRunLoading && (
+          <div className={styles.workflowInfo} role="status" aria-live="polite">
+            <Loader2 className={styles.spin} aria-hidden="true" />
+            <div>
+              <strong>Restoring assessment status</strong>
+              <p>Checking the latest workflow run for this lead.</p>
+            </div>
+          </div>
+        )}
+
+        {workflowRun?.status === "PENDING" && (
+          <div className={styles.workflowInfo} role="status" aria-live="polite" data-testid="wf01-workflow-pending">
+            <Loader2 className={styles.spin} aria-hidden="true" />
+            <div>
+              <strong>Request accepted — waiting for a worker</strong>
+              <p>The assessment is queued and will start automatically.</p>
+            </div>
+          </div>
+        )}
+
+        {workflowRun?.status === "RUNNING" && (
+          <div className={styles.workflowInfo} role="status" aria-live="polite" data-testid="wf01-workflow-running">
+            <Loader2 className={styles.spin} aria-hidden="true" />
+            <div>
+              <strong>AI is evaluating this lead</strong>
+              <p>Workflow execution is in progress. This panel updates automatically.</p>
+            </div>
+          </div>
+        )}
+
+        {isPollingTimedOut && isWorkflowActive && (
+          <div className={styles.workflowWarning} role="status" data-testid="wf01-polling-timeout">
+            <AlertTriangle aria-hidden="true" />
+            <div>
+              <strong>Assessment is taking longer than expected</strong>
+              <p>Automatic checks paused after about one minute. The workflow may still be running.</p>
+              <button
+                type="button"
+                className={styles.inlineAction}
+                onClick={refreshWorkflowStatus}
+                disabled={isWorkflowRunFetching}
+              >
+                <RefreshCw className={isWorkflowRunFetching ? styles.spin : ""} aria-hidden="true" />
+                Check status now
+              </button>
+            </div>
+          </div>
+        )}
+
+        {isWorkflowRunError && !workflowRun && (
+          <div className={styles.errorState} role="alert" data-testid="wf01-workflow-status-error">
+            <AlertCircle aria-hidden="true" />
+            <div>
+              <strong>Could not retrieve assessment status</strong>
+              <p>{getApiErrorMessage(workflowRunError)}</p>
+              <button type="button" onClick={refreshWorkflowStatus} className={styles.inlineAction} disabled={isWorkflowRunFetching}>
+                Check again
+              </button>
+            </div>
+          </div>
+        )}
+
+        {isWorkflowRunError && workflowRun && (
+          <div className={styles.workflowWarning} role="status" data-testid="wf01-workflow-refresh-error">
+            <AlertCircle aria-hidden="true" />
+            <div>
+              <strong>Could not refresh the latest status</strong>
+              <p>
+                Last known status: {workflowRun.status}. {getApiErrorMessage(workflowRunError)}
+              </p>
+              <button
+                type="button"
+                onClick={refreshWorkflowStatus}
+                className={styles.inlineAction}
+                disabled={isWorkflowRunFetching}
+              >
+                <RefreshCw className={isWorkflowRunFetching ? styles.spin : ""} aria-hidden="true" />
+                Check again
+              </button>
+            </div>
+          </div>
+        )}
+
+        {workflowRun && isWorkflowRunFailed(workflowRun.status) && (
+          <div className={styles.workflowFailure} role="alert" data-testid="wf01-workflow-failed">
+            <AlertCircle aria-hidden="true" />
+            <div>
+              <strong>{workflowRun.status === "CANCELLED" ? "Assessment was cancelled" : "Assessment failed"}</strong>
+              <p>{workflowRun.errorMessage || "The workflow could not complete. Review the n8n execution details before trying again."}</p>
+            </div>
+          </div>
+        )}
+
+        {(workflowRun?.status === "SUCCESS" || workflowRun?.status === "PARTIAL") && (
+          <div className={styles.workflowSuccess} role="status" data-testid="wf01-workflow-completed">
+            <CheckCircle2 aria-hidden="true" />
+            <div>
+              <strong>{workflowRun.status === "PARTIAL" ? "Assessment completed with warnings" : "Assessment completed"}</strong>
+              <p>The latest qualification result has been refreshed below.</p>
+            </div>
+          </div>
+        )}
+
         {isQualLoading ? (
           <div className={styles.loadingState} role="status" aria-live="polite">
             <div className={styles.skeletonLine} />
@@ -185,14 +378,14 @@ export function AiQualificationCard({
             <Button
               type="button"
               onClick={runAssessment}
-              disabled={triggerMutation.isPending}
-              aria-busy={triggerMutation.isPending}
+              disabled={isAssessmentInProgress}
+              aria-busy={isAssessmentInProgress}
               className={styles.emptyButton}
             >
-              {triggerMutation.isPending ? (
+              {isAssessmentInProgress ? (
                 <>
                   <Loader2 className={styles.spin} aria-hidden="true" />
-                  Assessing
+                  {triggerMutation.isPending ? "Sending request" : runStatusLabel}
                 </>
               ) : (
                 <>
