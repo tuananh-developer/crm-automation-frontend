@@ -408,11 +408,11 @@ export function LeadListTable({
                             variant="outline"
                             size="sm"
                             onClick={() => setLeadToEnroll(lead)}
-                            className="h-7 gap-1 text-[11px] font-semibold text-emerald-800 border-emerald-200 hover:bg-emerald-50 px-2"
+                            className="h-7 gap-1 border-emerald-200 !bg-white px-2 text-[11px] font-semibold !text-emerald-800 shadow-none hover:!bg-emerald-50 dark:!bg-white dark:hover:!bg-emerald-50"
                             title="Enroll in follow-up sequence"
                           >
                             <Clock className="size-3 text-emerald-600" />
-                            <span style={{ color: "#166534" }}>Enroll</span>
+                            Enroll
                           </Button>
 
                           {/* View Detail Link */}
@@ -420,11 +420,11 @@ export function LeadListTable({
                             asChild
                             variant="ghost"
                             size="sm"
-                            className="h-7 gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 hover:bg-emerald-50 px-2"
+                            className="h-7 gap-1 rounded-md border border-emerald-200 !bg-white px-2 text-[11px] font-semibold !text-emerald-700 shadow-none hover:!bg-emerald-50 dark:!bg-white dark:hover:!bg-emerald-50"
                           >
                             <Link href={`/leads/${lead.id}`}>
-                              <span style={{ color: "#047857" }}>Intelligence</span>
-                              <ArrowRight className="size-3" />
+                              Intelligence
+                              <ArrowRight className="size-3 text-emerald-600" />
                             </Link>
                           </Button>
                         </div>
