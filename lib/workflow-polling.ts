@@ -8,6 +8,7 @@ export const MAX_POLL_ATTEMPTS = 20;
 export const STUCK_THRESHOLD_MS = 60_000;
 
 const TRANSCRIPT_STORAGE_PREFIX = 'crm:customer-conversations:last-transcript:';
+const QUALIFICATION_RUN_STORAGE_PREFIX = 'crm:lead-qualification:last-workflow-run:';
 
 const ACTIVE_WORKFLOW_RUN_STATUSES = new Set(['PENDING', 'RUNNING']);
 const FAILED_WORKFLOW_RUN_STATUSES = new Set(['FAILED', 'CANCELLED']);
@@ -221,6 +222,61 @@ export function setPersistedTranscriptId(
       }
     } catch {
       // Ignore quota or security errors when persisting client convenience state.
+    }
+  }
+}
+
+
+/** Returns the storage key used to restore a lead's latest qualification WorkflowRun. */
+export function getQualificationRunStorageKey(leadId: string): string {
+  return `${QUALIFICATION_RUN_STORAGE_PREFIX}${leadId}`;
+}
+
+/** Restores the latest qualification WorkflowRun ID for a lead after a reload or remount. */
+export function getPersistedQualificationRunId(
+  leadId: string,
+  storage?: TranscriptStorageLike | null,
+): string | null {
+  if (!leadId) return null;
+
+  const key = getQualificationRunStorageKey(leadId);
+  const storages =
+    storage !== undefined ? (storage ? [storage] : []) : getBrowserStorages();
+
+  for (const target of storages) {
+    try {
+      const value = target.getItem(key)?.trim();
+      if (value) return value;
+    } catch {
+      // Ignore browser storage restrictions and try the fallback storage.
+    }
+  }
+
+  return null;
+}
+
+/** Persists or clears the latest qualification WorkflowRun ID for a lead. */
+export function setPersistedQualificationRunId(
+  leadId: string,
+  runId: string | null,
+  storage?: TranscriptStorageLike | null,
+): void {
+  if (!leadId) return;
+
+  const key = getQualificationRunStorageKey(leadId);
+  const trimmed = runId?.trim() || null;
+  const storages =
+    storage !== undefined ? (storage ? [storage] : []) : getBrowserStorages();
+
+  for (const target of storages) {
+    try {
+      if (trimmed) {
+        target.setItem(key, trimmed);
+      } else {
+        target.removeItem(key);
+      }
+    } catch {
+      // Ignore quota or security errors; workflow status can still be read in this tab.
     }
   }
 }
