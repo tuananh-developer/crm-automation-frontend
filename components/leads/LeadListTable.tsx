@@ -412,7 +412,7 @@ export function LeadListTable({
                             title="Enroll in follow-up sequence"
                           >
                             <Clock className="size-3 text-emerald-600" />
-                            Enroll
+                            <span style={{ color: "#166534" }}>Enroll</span>
                           </Button>
 
                           {/* View Detail Link */}
@@ -423,7 +423,7 @@ export function LeadListTable({
                             className="h-7 gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 hover:bg-emerald-50 px-2"
                           >
                             <Link href={`/leads/${lead.id}`}>
-                              Intelligence
+                              <span style={{ color: "#047857" }}>Intelligence</span>
                               <ArrowRight className="size-3" />
                             </Link>
                           </Button>
