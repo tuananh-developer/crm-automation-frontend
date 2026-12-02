@@ -18,6 +18,8 @@ import {
   ChevronRight,
   Filter,
   RefreshCw,
+  Trash2,
+  Loader2,
   X,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -57,6 +59,38 @@ export function LeadListTable({
   const [isCreateOpen, setIsCreateOpen] = React.useState(false);
   const [leadToEdit, setLeadToEdit] = React.useState<Lead | null>(null);
   const [leadToEnroll, setLeadToEnroll] = React.useState<Lead | null>(null);
+  const [leadToDelete, setLeadToDelete] = React.useState<Lead | null>(null);
+  const [isDeletingLead, setIsDeletingLead] = React.useState(false);
+  const [deleteError, setDeleteError] = React.useState<string | null>(null);
+
+  const openDeleteDialog = (lead: Lead) => {
+    setDeleteError(null);
+    setLeadToDelete(lead);
+  };
+
+  const closeDeleteDialog = () => {
+    if (isDeletingLead) return;
+    setLeadToDelete(null);
+    setDeleteError(null);
+  };
+
+  const confirmDeleteLead = async () => {
+    if (!leadToDelete || isDeletingLead) return;
+
+    setIsDeletingLead(true);
+    setDeleteError(null);
+    try {
+      await leadService.deleteLead(leadToDelete.id);
+      setLeadToDelete(null);
+      setCurrentPage(1);
+      onRefresh?.();
+    } catch {
+      // Do not echo raw server payloads or internal identifiers in the UI.
+      setDeleteError("We couldn't delete this lead. Please try again.");
+    } finally {
+      setIsDeletingLead(false);
+    }
+  };
 
   // Fetch sources for filtering
   const { data: sources = [] } = useQuery({
@@ -427,6 +461,18 @@ export function LeadListTable({
                               <ArrowRight className="size-3 text-emerald-600" />
                             </Link>
                           </Button>
+
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => openDeleteDialog(lead)}
+                            className="h-7 gap-1 px-2 text-[11px] font-semibold text-red-600 hover:bg-red-50 hover:text-red-700"
+                            aria-label={`Delete ${lead.firstName} ${lead.lastName || ""}`.trim()}
+                          >
+                            <Trash2 className="size-3.5" />
+                            Delete
+                          </Button>
                         </div>
                       </td>
                     </tr>
@@ -513,6 +559,16 @@ export function LeadListTable({
                     <Button asChild size="sm">
                       <Link href={"/leads/" + lead.id}>Intelligence <ArrowRight /></Link>
                     </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => openDeleteDialog(lead)}
+                      className="border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800"
+                    >
+                      <Trash2 className="size-3.5" />
+                      Delete
+                    </Button>
                   </div>
                 </article>
               );
@@ -569,6 +625,100 @@ export function LeadListTable({
           </div>
         </div>
       </div>
+
+      {leadToDelete && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !isDeletingLead) {
+              closeDeleteDialog();
+            }
+          }}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-lead-title"
+            aria-describedby="delete-lead-description"
+            tabIndex={-1}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && !isDeletingLead) {
+                closeDeleteDialog();
+              }
+            }}
+            className="w-full max-w-md overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl outline-none"
+          >
+            <div className="flex items-start gap-3 border-b border-gray-100 px-5 py-4">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                <Trash2 className="size-5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h2 id="delete-lead-title" className="text-base font-bold text-gray-900">
+                  Delete this lead?
+                </h2>
+                <p id="delete-lead-description" className="mt-1 text-sm leading-5 text-gray-600">
+                  The lead will be removed from active lists. Its record and related history will be retained in the database.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={closeDeleteDialog}
+                disabled={isDeletingLead}
+                aria-label="Close delete confirmation"
+                className="size-8 shrink-0 text-gray-400 hover:text-gray-700"
+              >
+                <X className="size-4" />
+              </Button>
+            </div>
+
+            <div className="space-y-3 px-5 py-4">
+              <div className="rounded-xl border border-gray-100 bg-gray-50 px-3.5 py-3">
+                <p className="truncate text-sm font-semibold text-gray-900">
+                  {[leadToDelete.firstName, leadToDelete.lastName].filter(Boolean).join(" ")}
+                </p>
+                <p className="truncate text-xs text-gray-500">{leadToDelete.email}</p>
+              </div>
+
+              {deleteError && (
+                <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                  {deleteError}
+                </p>
+              )}
+
+              <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={closeDeleteDialog}
+                  disabled={isDeletingLead}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="button"
+                  onClick={confirmDeleteLead}
+                  disabled={isDeletingLead}
+                  className="bg-red-600 text-white hover:bg-red-700"
+                >
+                  {isDeletingLead ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin" />
+                      Deleting...
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 className="size-4" />
+                      Delete Lead
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Create Lead Modal */}
       <CreateLeadModal

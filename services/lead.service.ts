@@ -152,7 +152,7 @@ export const leadService = {
   },
 
   /**
-   * Soft delete a Lead (UC01)
+   * Archive a Lead with a soft delete (UC01)
    */
   async deleteLead(id: string): Promise<void> {
     await apiClient.delete(`/leads/${id}`);
