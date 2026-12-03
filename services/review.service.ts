@@ -102,3 +102,20 @@ export async function getLatestLeadQualification(
 
   return body && typeof body === "object" ? body : null;
 }
+
+/**
+ * Qualification result for the exact workflow run attached to a ReviewTask.
+ * Avoids showing a newer qualification from a different run in the review drawer.
+ */
+export async function getLeadQualificationByWorkflowRun(
+  leadId: string,
+  workflowRunId: string,
+): Promise<LeadQualification | null> {
+  const response = await apiClient.get<LeadQualification | "" | null>(
+    `/lead-intelligence/qualifications/${leadId}/workflow-runs/${workflowRunId}`,
+  );
+
+  const body = response.data;
+
+  return body && typeof body === "object" ? body : null;
+}
