@@ -278,7 +278,10 @@ export default function NextBestActionsPage() {
                     <button
                       type="button"
                       className={styles.secondaryButton}
-                      onClick={() => void workflowStatusQuery.refetch()}
+                      onClick={() => {
+                        setWorkflowPollingTimedOut(false);
+                        void workflowStatusQuery.refetch();
+                      }}
                       disabled={workflowStatusQuery.isFetching}
                     >
                       {workflowStatusQuery.isFetching ? "Refreshing…" : "Refresh status"}
@@ -289,9 +292,9 @@ export default function NextBestActionsPage() {
                       Could not refresh WF10 status: {getApiErrorMessage(workflowStatusQuery.error)}
                     </div>
                   )}
-                  {workflowStatus === "FAILED" && workflowRunStatus?.errorMessage && (
+                  {workflowStatus === "FAILED" && (
                     <div className={styles.errorPanel} role="alert">
-                      WF10 failed: {workflowRunStatus.errorMessage}
+                      WF10 failed: {workflowRunStatus?.errorMessage || "The workflow failed without a returned error message."}
                     </div>
                   )}
 
