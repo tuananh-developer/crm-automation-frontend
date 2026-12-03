@@ -3,6 +3,7 @@ export type IssueType =
   | 'INVALID_EMAIL'
   | 'INVALID_WEBSITE'
   | 'INCONSISTENT_PHONE'
+  | 'INVALID_PHONE'
   | 'DUPLICATE_CANDIDATE'
   | 'DOMAIN_MISMATCH'
   | 'WHITESPACE_TRIM'
@@ -25,6 +26,7 @@ export interface DataCleaningFinding {
   reason: string;
   safeToApply: boolean;
   requiresHumanApproval: boolean;
+  source?: 'DETERMINISTIC' | 'AI_SUGGESTION';
 }
 
 export interface DataCleaningSummary {
