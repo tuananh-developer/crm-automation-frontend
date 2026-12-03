@@ -16,28 +16,18 @@ export function isNextBestActionWorkflowTerminal(
 
 /**
  * Poll the authenticated WF10 request-status endpoint while the run is active.
- * PARTIAL is terminal for WF10 approval flows: the workflow has finished its
- * automated work and is waiting for a human decision.
+ * PARTIAL is terminal for WF10 approval flows: automated work is complete and
+ * the recommendation is waiting for a human decision.
  */
 export function getNextBestActionStatusPollingInterval(input: {
   queryStatus?: string;
   workflowStatus?: string | null;
-  requestedAt: number;
-  nowMs?: number;
+  timedOut?: boolean;
 }): number | false {
   if (
     input.queryStatus === "error" ||
+    input.timedOut ||
     isNextBestActionWorkflowTerminal(input.workflowStatus)
-  ) {
-    return false;
-  }
-
-  const nowMs = input.nowMs ?? Date.now();
-  const elapsedMs = nowMs - input.requestedAt;
-
-  if (
-    !Number.isFinite(input.requestedAt) ||
-    elapsedMs >= NEXT_BEST_ACTION_STATUS_POLL_TIMEOUT_MS
   ) {
     return false;
   }
