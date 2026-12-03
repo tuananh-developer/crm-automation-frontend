@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type FormEvent, useMemo, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, BrainCircuit, FileSearch, ShieldCheck } from "lucide-react";
 import { leadService } from "@/services/lead.service";
@@ -111,14 +111,37 @@ export default function NextBestActionsPage() {
   const recommendation = recommendationQuery.data as NextBestActionRecommendation | undefined;
   const workflowOutput = reviewTask?.workflowRun?.outputPayload ?? null;
   const workflowStatus = reviewTask?.workflowRun?.status ?? acceptedRun?.status;
-  const reviewTaskPollingTimedOut = Boolean(
-    acceptedRun &&
-      acceptedRun.entityType === "Lead" &&
-      !automaticRecommendationId &&
-      !reviewTaskQuery.isFetching &&
-      !reviewTaskQuery.isError &&
-      Date.now() - acceptedRun.requestedAt >= NEXT_BEST_ACTION_REVIEW_POLL_TIMEOUT_MS,
-  );
+  const [reviewTaskPollingTimedOut, setReviewTaskPollingTimedOut] = useState(false);
+
+  useEffect(() => {
+    if (
+      !acceptedRun ||
+      acceptedRun.entityType !== "Lead" ||
+      automaticRecommendationId ||
+      reviewTaskQuery.isError
+    ) {
+      setReviewTaskPollingTimedOut(false);
+      return;
+    }
+
+    setReviewTaskPollingTimedOut(false);
+    const remainingMs = Math.max(
+      0,
+      acceptedRun.requestedAt +
+        NEXT_BEST_ACTION_REVIEW_POLL_TIMEOUT_MS -
+        Date.now(),
+    );
+    const timeoutId = window.setTimeout(
+      () => setReviewTaskPollingTimedOut(true),
+      remainingMs,
+    );
+
+    return () => window.clearTimeout(timeoutId);
+  }, [
+    acceptedRun,
+    automaticRecommendationId,
+    reviewTaskQuery.isError,
+  ]);
 
   const submitRequest = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
