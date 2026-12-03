@@ -48,6 +48,13 @@ export interface StartNextBestActionRequest {
   entityId: string;
 }
 
+export type NextBestActionReviewDecision = "APPROVE" | "REJECT" | "MODIFY";
+
+export interface ResolveCustomerNextBestActionReviewRequest {
+  decision: NextBestActionReviewDecision;
+  reviewComment?: string;
+}
+
 export interface NextBestAction {
   actionCode: string;
   rank: number;
