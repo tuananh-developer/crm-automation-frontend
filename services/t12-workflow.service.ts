@@ -37,6 +37,17 @@ export const t12WorkflowService = {
     return data;
   },
 
+  async getNextBestActionRequestStatus(
+    workflowRunId: string,
+  ): Promise<import("@/types/t12-workflows").NextBestActionRequestStatus> {
+    const { data } = await apiClient.get<
+      import("@/types/t12-workflows").NextBestActionRequestStatus
+    >(
+      `/next-best-actions/requests/${encodeURIComponent(workflowRunId)}`,
+    );
+    return data;
+  },
+
   async getNextBestAction(
     recommendationId: string,
   ): Promise<NextBestActionRecommendation> {
