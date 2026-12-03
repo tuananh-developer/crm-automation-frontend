@@ -22,7 +22,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { getApiErrorMessage } from "@/services/api-client";
 import {
-  getLatestLeadQualification,
+  getLeadQualificationByWorkflowRun,
   getReviewTask,
   resolveReviewTask,
   startReviewTask,
@@ -55,6 +55,7 @@ type ReviewTaskDrawerProps = {
   claiming: boolean;
   onClaim: (task: ReviewTask, reviewerId: string) => void;
   onClose: () => void;
+  onResolved: () => void;
 };
 
 function stringify(value: unknown): string {
@@ -73,6 +74,7 @@ export function ReviewTaskDrawer({
   claiming,
   onClaim,
   onClose,
+  onResolved,
 }: ReviewTaskDrawerProps) {
   const queryClient = useQueryClient();
   const closeButtonRef = React.useRef<HTMLButtonElement>(null);
@@ -89,11 +91,13 @@ export function ReviewTaskDrawer({
   });
 
   const leadId = detailQuery.data?.leadId;
+  const workflowRunId = detailQuery.data?.workflowRunId;
 
   const qualificationQuery = useQuery({
-    queryKey: ["lead-qualification", leadId ?? ""],
-    queryFn: () => getLatestLeadQualification(leadId ?? ""),
-    enabled: Boolean(leadId),
+    queryKey: ["lead-qualification", leadId ?? "", workflowRunId ?? ""],
+    queryFn: () =>
+      getLeadQualificationByWorkflowRun(leadId ?? "", workflowRunId ?? ""),
+    enabled: Boolean(leadId && workflowRunId),
   });
 
   const task = detailQuery.data;
@@ -115,19 +119,13 @@ export function ReviewTaskDrawer({
         reviewComment: input.reviewComment,
       });
     },
-    onSuccess: async (updated, variables) => {
+    onSuccess: async (updated) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["review-tasks"] }),
         queryClient.invalidateQueries({ queryKey: ["review-task", updated.id] }),
       ]);
 
-      setDecision(null);
-      setComment("");
-      setFormError(null);
-      setNotice({
-        tone: "success",
-        message: `Đã ghi nhận quyết định ${REVIEW_DECISION_CONFIG[variables.decision].label}. Trạng thái lead: ${LEAD_STATUS_BY_DECISION[variables.decision]}.`,
-      });
+      onResolved();
     },
     onError: (error) => {
       setNotice({ tone: "danger", message: getApiErrorMessage(error) });
