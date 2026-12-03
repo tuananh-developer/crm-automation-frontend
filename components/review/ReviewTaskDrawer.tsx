@@ -345,8 +345,12 @@ export function ReviewTaskDrawer({
                   <h3 className="text-sm font-bold">Kết quả AI</h3>
                 </div>
 
-                {qualificationQuery.isLoading ? (
-                  <p className="text-sm text-gray-500">Đang tải dữ liệu AI…</p>
+                {!task.workflowRunId ? (
+                  <p className="text-sm text-gray-500">
+                    Review task này chưa được liên kết với workflow run nên không thể xác định chính xác kết quả AI tương ứng.
+                  </p>
+                ) : qualificationQuery.isLoading ? (
+                  <p className="text-sm text-gray-500">Đang tải dữ liệu AI theo workflow run…</p>
                 ) : qualificationQuery.isError ? (
                   <p className="text-sm text-red-600">
                     {getApiErrorMessage(qualificationQuery.error)}
