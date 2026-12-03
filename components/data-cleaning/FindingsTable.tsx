@@ -110,6 +110,8 @@ export function FindingsTable({
         return "Invalid Website Format";
       case "INCONSISTENT_PHONE":
         return "Inconsistent Phone Digits";
+      case "INVALID_PHONE":
+        return "Invalid or Incomplete Phone Number";
       case "MISSING_FIELD":
         return "Missing Required Field";
       case "WHITESPACE_TRIM":
@@ -252,7 +254,7 @@ export function FindingsTable({
               <th className="py-3 px-3 font-semibold text-gray-700">Lead Record</th>
               <th className="py-3 px-3 font-semibold text-gray-700">Field &amp; Issue</th>
               <th className="py-3 px-3 font-semibold text-gray-700">Current vs Proposed</th>
-              <th className="py-3 px-3 font-semibold text-gray-700">AI Confidence &amp; Rationale</th>
+              <th className="py-3 px-3 font-semibold text-gray-700">Detection &amp; Rationale</th>
               <th className="py-3 px-3 font-semibold text-gray-700 text-right">Action</th>
             </tr>
           </thead>
@@ -333,18 +335,25 @@ export function FindingsTable({
                   {/* Confidence & Rationale */}
                   <td className="py-3.5 px-3 align-top max-w-sm space-y-1">
                     <div className="flex items-center gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                          finding.confidence >= 0.9
-                            ? "bg-emerald-100 text-emerald-800"
-                            : finding.confidence >= 0.75
-                            ? "bg-blue-100 text-blue-800"
-                            : "bg-amber-100 text-amber-800"
-                        }`}
-                      >
-                        <Sparkles className="size-2.5" />
-                        {Math.round(finding.confidence * 100)}% Confidence
-                      </span>
+                      {finding.source === "AI_SUGGESTION" ? (
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                            finding.confidence >= 0.9
+                              ? "bg-emerald-100 text-emerald-800"
+                              : finding.confidence >= 0.75
+                              ? "bg-blue-100 text-blue-800"
+                              : "bg-amber-100 text-amber-800"
+                          }`}
+                        >
+                          <Sparkles className="size-2.5" />
+                          {Math.round(finding.confidence * 100)}% AI confidence
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">
+                          <CheckCircle2 className="size-2.5" />
+                          Deterministic rule
+                        </span>
+                      )}
 
                       {finding.safeToApply ? (
                         <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
