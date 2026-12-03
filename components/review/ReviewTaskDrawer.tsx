@@ -74,7 +74,7 @@ type ReviewTaskDrawerProps = {
   claiming: boolean;
   onClaim: (task: ReviewTask, reviewerId: string) => void;
   onClose: () => void;
-  onResolved: () => void;
+  onResolved: (task: ReviewTask) => void;
 };
 
 function stringify(value: unknown): string {
@@ -162,9 +162,15 @@ export function ReviewTaskDrawer({
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["review-tasks"] }),
         queryClient.invalidateQueries({ queryKey: ["review-task", updated.id] }),
+        queryClient.invalidateQueries({
+          queryKey: ["review-next-best-action-recommendation"],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["next-best-action-request-status"],
+        }),
       ]);
 
-      onResolved();
+      onResolved(updated);
     },
     onError: (error) => {
       setNotice({ tone: "danger", message: getApiErrorMessage(error) });
