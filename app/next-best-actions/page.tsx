@@ -99,6 +99,7 @@ export default function NextBestActionsPage() {
         createIdempotencyKey(),
       ),
     onSuccess: (result) => {
+      setReviewTaskPollingTimedOut(false);
       setAcceptedRun({
         workflowRunId: result.workflowRunId,
         status: result.status,
@@ -120,11 +121,9 @@ export default function NextBestActionsPage() {
       automaticRecommendationId ||
       reviewTaskQuery.isError
     ) {
-      setReviewTaskPollingTimedOut(false);
       return;
     }
 
-    setReviewTaskPollingTimedOut(false);
     const remainingMs = Math.max(
       0,
       acceptedRun.requestedAt +
@@ -147,6 +146,7 @@ export default function NextBestActionsPage() {
     event.preventDefault();
     if (!entityId) return;
     setAcceptedRun(null);
+    setReviewTaskPollingTimedOut(false);
     setLookupId("");
     setRecommendationInput("");
     requestMutation.mutate();
@@ -190,6 +190,7 @@ export default function NextBestActionsPage() {
                       setEntityType(event.target.value as "Lead" | "Customer");
                       setEntityId("");
                       setAcceptedRun(null);
+                      setReviewTaskPollingTimedOut(false);
                       setLookupId("");
                       setRecommendationInput("");
                     }}
@@ -207,6 +208,7 @@ export default function NextBestActionsPage() {
                     onChange={(event) => {
                       setEntityId(event.target.value);
                       setAcceptedRun(null);
+                      setReviewTaskPollingTimedOut(false);
                       setLookupId("");
                       setRecommendationInput("");
                     }}
