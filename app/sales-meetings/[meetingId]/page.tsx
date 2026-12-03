@@ -18,6 +18,17 @@ function statusClass(status: string) {
   return styles.statusAmber;
 }
 
+function summaryFindingText(item: Record<string, unknown>): string {
+  const fields = ["description", "decision", "risk", "text", "title", "summary"];
+  for (const field of fields) {
+    const value = item[field];
+    if (typeof value === "string" && value.trim() && value.trim() !== "[]" && value.trim() !== "{}") {
+      return value.trim();
+    }
+  }
+  return "";
+}
+
 export default function SalesMeetingDetailPage() {
   const params = useParams<{ meetingId: string }>();
   const meetingId = params.meetingId;
@@ -45,6 +56,18 @@ export default function SalesMeetingDetailPage() {
   const detail = meetingQuery.data;
   const meeting = detail?.meeting;
   const actionItems = useMemo(() => detail?.actionItems ?? [], [detail?.actionItems]);
+  const decisions = useMemo(
+    () => (Array.isArray(detail?.summary?.decisions) ? detail.summary.decisions : [])
+      .map(summaryFindingText)
+      .filter((value) => value.length > 0),
+    [detail?.summary?.decisions],
+  );
+  const risks = useMemo(
+    () => (Array.isArray(detail?.summary?.risks) ? detail.summary.risks : [])
+      .map(summaryFindingText)
+      .filter((value) => value.length > 0),
+    [detail?.summary?.risks],
+  );
   const pendingCount = actionItems.filter((item) => item.status === "PENDING_CONFIRMATION").length;
 
   const updateComment = (item: MeetingActionItem, value: string) => {
@@ -135,19 +158,19 @@ export default function SalesMeetingDetailPage() {
                       <div className={styles.summaryLists}>
                         <div>
                           <h3 className={styles.subsectionTitle}>Decisions</h3>
-                          {detail.summary.decisions.length ? (
+                          {decisions.length ? (
                             <ul className={styles.bulletList}>
-                              {detail.summary.decisions.map((decision, index) => <li key={index}>{String(decision.description ?? decision.decision ?? decision.text ?? JSON.stringify(decision))}</li>)}
+                              {decisions.map((decision, index) => <li key={`${index}-${decision}`}>{decision}</li>)}
                             </ul>
-                          ) : <p className={styles.fieldHelp}>No decisions were returned.</p>}
+                          ) : <p className={styles.fieldHelp}>No explicit decisions were extracted from this transcript.</p>}
                         </div>
                         <div>
                           <h3 className={styles.subsectionTitle}>Risks</h3>
-                          {detail.summary.risks.length ? (
+                          {risks.length ? (
                             <ul className={styles.bulletList}>
-                              {detail.summary.risks.map((risk, index) => <li key={index}>{String(risk.description ?? risk.risk ?? risk.text ?? JSON.stringify(risk))}</li>)}
+                              {risks.map((risk, index) => <li key={`${index}-${risk}`}>{risk}</li>)}
                             </ul>
-                          ) : <p className={styles.fieldHelp}>No risks were returned.</p>}
+                          ) : <p className={styles.fieldHelp}>No explicit risks were extracted from this transcript.</p>}
                         </div>
                       </div>
                     </>
