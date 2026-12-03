@@ -93,18 +93,22 @@ export default function NextBestActionsPage() {
   }, [entityType, leadsQuery.data?.data, customersQuery.data?.data]);
 
   const requestMutation = useMutation({
-    mutationFn: () =>
+    mutationFn: (input: {
+      entityType: "Lead" | "Customer";
+      entityId: string;
+      requestedAt: number;
+    }) =>
       t12WorkflowService.requestNextBestAction(
-        { entityType, entityId },
+        { entityType: input.entityType, entityId: input.entityId },
         createIdempotencyKey(),
       ),
-    onSuccess: (result) => {
+    onSuccess: (result, input) => {
       setReviewTaskPollingTimedOut(false);
       setAcceptedRun({
         workflowRunId: result.workflowRunId,
         status: result.status,
-        entityType,
-        requestedAt: Date.now(),
+        entityType: input.entityType,
+        requestedAt: input.requestedAt,
       });
     },
   });
@@ -149,7 +153,11 @@ export default function NextBestActionsPage() {
     setReviewTaskPollingTimedOut(false);
     setLookupId("");
     setRecommendationInput("");
-    requestMutation.mutate();
+    requestMutation.mutate({
+      entityType,
+      entityId,
+      requestedAt: Date.now(),
+    });
   };
 
   const submitLookup = (event: FormEvent<HTMLFormElement>) => {
