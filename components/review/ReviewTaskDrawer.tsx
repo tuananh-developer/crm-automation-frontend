@@ -166,6 +166,9 @@ export function ReviewTaskDrawer({
           queryKey: ["review-next-best-action-recommendation"],
         }),
         queryClient.invalidateQueries({
+          queryKey: ["next-best-action-recommendation"],
+        }),
+        queryClient.invalidateQueries({
           queryKey: ["next-best-action-request-status"],
         }),
       ]);
