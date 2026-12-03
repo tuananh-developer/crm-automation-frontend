@@ -243,6 +243,9 @@ export default function NextBestActionsPage() {
     setWorkflowPollingTimedOut(false);
     setLookupId("");
     setRecommendationInput("");
+    setCustomerReviewDecision(null);
+    setCustomerReviewComment("");
+    setCustomerReviewError(null);
     requestMutation.mutate({
       entityType,
       entityId,
