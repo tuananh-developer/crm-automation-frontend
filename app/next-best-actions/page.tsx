@@ -9,7 +9,10 @@ import { getCustomers } from "@/services/customer.service";
 import { getApiErrorMessage } from "@/services/api-client";
 import { getReviewTask } from "@/services/review.service";
 import { createIdempotencyKey, t12WorkflowService } from "@/services/t12-workflow.service";
-import type { NextBestActionRecommendation } from "@/types/t12-workflows";
+import type {
+  NextBestActionRecommendation,
+  NextBestActionReviewDecision,
+} from "@/types/t12-workflows";
 import {
   getNextBestActionStatusPollingInterval,
   isNextBestActionWorkflowTerminal,
@@ -66,6 +69,10 @@ export default function NextBestActionsPage() {
   const [recommendationInput, setRecommendationInput] = useState("");
   const [lookupId, setLookupId] = useState("");
   const [workflowPollingTimedOut, setWorkflowPollingTimedOut] = useState(false);
+  const [customerReviewDecision, setCustomerReviewDecision] =
+    useState<NextBestActionReviewDecision | null>(null);
+  const [customerReviewComment, setCustomerReviewComment] = useState("");
+  const [customerReviewError, setCustomerReviewError] = useState<string | null>(null);
   const leadsQuery = useQuery({
     queryKey: ["leads", "next-best-action"],
     queryFn: () => leadService.getLeads({ limit: 100, page: 1 }),
@@ -159,6 +166,52 @@ export default function NextBestActionsPage() {
 
   const recommendation = recommendationQuery.data as NextBestActionRecommendation | undefined;
   const workflowStatus = workflowRunStatus?.status ?? acceptedRun?.status;
+  const customerReviewMutation = useMutation({
+    mutationFn: (input: {
+      decision: NextBestActionReviewDecision;
+      reviewComment?: string;
+    }) => {
+      if (!acceptedRun) {
+        throw new Error("A workflow run is required to resolve Customer review.");
+      }
+      return t12WorkflowService.resolveCustomerNextBestActionReview(
+        acceptedRun.workflowRunId,
+        input,
+      );
+    },
+    onSuccess: async () => {
+      setCustomerReviewDecision(null);
+      setCustomerReviewComment("");
+      setCustomerReviewError(null);
+      await Promise.all([
+        workflowStatusQuery.refetch(),
+        recommendationQuery.refetch(),
+      ]);
+    },
+  });
+  const isCustomerReviewReady =
+    acceptedRun?.entityType === "Customer" &&
+    workflowStatus === "PARTIAL" &&
+    !workflowRunStatus?.reviewTaskId &&
+    recommendation?.status === "PENDING_APPROVAL";
+
+  const submitCustomerReview = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!customerReviewDecision) {
+      setCustomerReviewError("Select a review decision before submitting.");
+      return;
+    }
+    const reviewComment = customerReviewComment.trim();
+    if (customerReviewDecision !== "APPROVE" && !reviewComment) {
+      setCustomerReviewError("A reviewer note is required for REJECT and MODIFY.");
+      return;
+    }
+    setCustomerReviewError(null);
+    customerReviewMutation.mutate({
+      decision: customerReviewDecision,
+      reviewComment: reviewComment || undefined,
+    });
+  };
 
   useEffect(() => {
     if (
@@ -420,6 +473,71 @@ export default function NextBestActionsPage() {
                         <div className={styles.infoPanel}>
                           The workflow completed its approval gate, but no Customer notification was confirmed.
                         </div>
+                      )}
+                      {isCustomerReviewReady && (
+                        <form className={styles.fieldStack} onSubmit={submitCustomerReview}>
+                          <div className={styles.infoPanel}>
+                            This Customer recommendation set needs an explicit owner/Admin decision. One decision applies to the whole set; approval authorizes manual follow-up only and does not send messages or schedule meetings.
+                          </div>
+                          <div className={styles.fieldStack}>
+                            <span className={styles.fieldLabel}>Human review decision</span>
+                            <div className={styles.lookupForm}>
+                              {(["APPROVE", "REJECT", "MODIFY"] as const).map((decision) => (
+                                <button
+                                  key={decision}
+                                  type="button"
+                                  aria-pressed={customerReviewDecision === decision}
+                                  className={
+                                    customerReviewDecision === decision
+                                      ? styles.primaryButton
+                                      : styles.secondaryButton
+                                  }
+                                  onClick={() => {
+                                    setCustomerReviewDecision(decision);
+                                    setCustomerReviewError(null);
+                                  }}
+                                >
+                                  {decision === "APPROVE"
+                                    ? "Approve"
+                                    : decision === "REJECT"
+                                      ? "Reject"
+                                      : "Request changes"}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                          <label className={styles.field}>
+                            <span className={styles.fieldLabel}>
+                              Reviewer note {customerReviewDecision === "APPROVE" ? "(optional)" : "(required)"}
+                            </span>
+                            <textarea
+                              className={styles.textInput}
+                              rows={3}
+                              value={customerReviewComment}
+                              onChange={(event) => setCustomerReviewComment(event.target.value)}
+                              placeholder="Explain the decision or requested changes."
+                            />
+                          </label>
+                          {customerReviewError && (
+                            <div className={styles.errorPanel} role="alert">
+                              {customerReviewError}
+                            </div>
+                          )}
+                          {customerReviewMutation.isError && (
+                            <div className={styles.errorPanel} role="alert">
+                              {getApiErrorMessage(customerReviewMutation.error)}
+                            </div>
+                          )}
+                          <button
+                            type="submit"
+                            className={styles.primaryButton}
+                            disabled={!customerReviewDecision || customerReviewMutation.isPending}
+                          >
+                            {customerReviewMutation.isPending
+                              ? "Saving decision…"
+                              : "Submit human decision"}
+                          </button>
+                        </form>
                       )}
                     </div>
                   )}
