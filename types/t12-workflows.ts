@@ -22,7 +22,7 @@ export interface NextBestActionRequestStatus {
   errorMessage: string | null;
   finishedAt: string | null;
   humanReview: {
-    reviewTaskId: string;
+    reviewTaskId: string | null;
     recommendationId: string;
     status: "RESOLVED" | string;
     decision: "APPROVE" | "REJECT" | "MODIFY";
