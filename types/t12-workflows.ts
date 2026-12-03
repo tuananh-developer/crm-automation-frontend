@@ -21,6 +21,20 @@ export interface NextBestActionRequestStatus {
   notificationFound: boolean | null;
   errorMessage: string | null;
   finishedAt: string | null;
+  humanReview: {
+    reviewTaskId: string | null;
+    recommendationId: string;
+    status: "RESOLVED" | string;
+    decision: "APPROVE" | "REJECT" | "MODIFY";
+    recommendationStatus:
+      | "APPROVED"
+      | "REJECTED"
+      | "MODIFICATION_REQUESTED"
+      | string;
+    reviewComment: string | null;
+    reviewerId: string;
+    resolvedAt: string | null;
+  } | null;
 }
 
 export interface AssigneeOption {
@@ -32,6 +46,13 @@ export interface AssigneeOption {
 export interface StartNextBestActionRequest {
   entityType: "Lead" | "Customer";
   entityId: string;
+}
+
+export type NextBestActionReviewDecision = "APPROVE" | "REJECT" | "MODIFY";
+
+export interface ResolveCustomerNextBestActionReviewRequest {
+  decision: NextBestActionReviewDecision;
+  reviewComment?: string;
 }
 
 export interface NextBestAction {
@@ -50,7 +71,14 @@ export interface NextBestActionRecommendation {
   entityId: string;
   recommendations: NextBestAction[];
   requiresHumanApproval: boolean;
-  status: "RECOMMENDED" | "PENDING_APPROVAL" | "REVIEWED" | string;
+  status:
+    | "RECOMMENDED"
+    | "PENDING_APPROVAL"
+    | "APPROVED"
+    | "REJECTED"
+    | "MODIFICATION_REQUESTED"
+    | "REVIEWED"
+    | string;
   reviewTaskId: string | null;
   createdAt: string;
   updatedAt: string;

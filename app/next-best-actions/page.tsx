@@ -9,7 +9,10 @@ import { getCustomers } from "@/services/customer.service";
 import { getApiErrorMessage } from "@/services/api-client";
 import { getReviewTask } from "@/services/review.service";
 import { createIdempotencyKey, t12WorkflowService } from "@/services/t12-workflow.service";
-import type { NextBestActionRecommendation } from "@/types/t12-workflows";
+import type {
+  NextBestActionRecommendation,
+  NextBestActionReviewDecision,
+} from "@/types/t12-workflows";
 import {
   getNextBestActionStatusPollingInterval,
   isNextBestActionWorkflowTerminal,
@@ -26,6 +29,34 @@ const actionNames: Record<string, string> = {
   REVIEW_ACCOUNT_CONTEXT: "Review account context",
 };
 
+const recommendationStatusLabels: Record<string, string> = {
+  RECOMMENDED: "recommended",
+  PENDING_APPROVAL: "pending approval",
+  APPROVED: "approved for manual follow-up",
+  REJECTED: "rejected by reviewer",
+  MODIFICATION_REQUESTED: "changes requested",
+  REVIEWED: "reviewed",
+};
+
+const reviewDecisionLabels: Record<string, string> = {
+  APPROVE: "Approved",
+  REJECT: "Rejected",
+  MODIFY: "Changes requested",
+};
+
+function getHumanReviewOutcome(decision: string): string {
+  switch (decision) {
+    case "APPROVE":
+      return "The recommendation set is approved for manual follow-up. No CRM action was executed automatically.";
+    case "REJECT":
+      return "The recommendation set was rejected. No CRM action was executed.";
+    case "MODIFY":
+      return "The reviewer requested changes. The saved AI recommendation was not rewritten or re-run automatically.";
+    default:
+      return "The human review decision has been recorded.";
+  }
+}
+
 export default function NextBestActionsPage() {
   const [entityType, setEntityType] = useState<"Lead" | "Customer">("Lead");
   const [entityId, setEntityId] = useState("");
@@ -38,6 +69,10 @@ export default function NextBestActionsPage() {
   const [recommendationInput, setRecommendationInput] = useState("");
   const [lookupId, setLookupId] = useState("");
   const [workflowPollingTimedOut, setWorkflowPollingTimedOut] = useState(false);
+  const [customerReviewDecision, setCustomerReviewDecision] =
+    useState<NextBestActionReviewDecision | null>(null);
+  const [customerReviewComment, setCustomerReviewComment] = useState("");
+  const [customerReviewError, setCustomerReviewError] = useState<string | null>(null);
   const leadsQuery = useQuery({
     queryKey: ["leads", "next-best-action"],
     queryFn: () => leadService.getLeads({ limit: 100, page: 1 }),
@@ -131,6 +166,52 @@ export default function NextBestActionsPage() {
 
   const recommendation = recommendationQuery.data as NextBestActionRecommendation | undefined;
   const workflowStatus = workflowRunStatus?.status ?? acceptedRun?.status;
+  const customerReviewMutation = useMutation({
+    mutationFn: (input: {
+      decision: NextBestActionReviewDecision;
+      reviewComment?: string;
+    }) => {
+      if (!acceptedRun) {
+        throw new Error("A workflow run is required to resolve Customer review.");
+      }
+      return t12WorkflowService.resolveCustomerNextBestActionReview(
+        acceptedRun.workflowRunId,
+        input,
+      );
+    },
+    onSuccess: async () => {
+      setCustomerReviewDecision(null);
+      setCustomerReviewComment("");
+      setCustomerReviewError(null);
+      await Promise.all([
+        workflowStatusQuery.refetch(),
+        recommendationQuery.refetch(),
+      ]);
+    },
+  });
+  const isCustomerReviewReady =
+    acceptedRun?.entityType === "Customer" &&
+    workflowStatus === "PARTIAL" &&
+    !workflowRunStatus?.reviewTaskId &&
+    recommendation?.status === "PENDING_APPROVAL";
+
+  const submitCustomerReview = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!customerReviewDecision) {
+      setCustomerReviewError("Select a review decision before submitting.");
+      return;
+    }
+    const reviewComment = customerReviewComment.trim();
+    if (customerReviewDecision !== "APPROVE" && !reviewComment) {
+      setCustomerReviewError("A reviewer note is required for REJECT and MODIFY.");
+      return;
+    }
+    setCustomerReviewError(null);
+    customerReviewMutation.mutate({
+      decision: customerReviewDecision,
+      reviewComment: reviewComment || undefined,
+    });
+  };
 
   useEffect(() => {
     if (
@@ -162,6 +243,9 @@ export default function NextBestActionsPage() {
     setWorkflowPollingTimedOut(false);
     setLookupId("");
     setRecommendationInput("");
+    setCustomerReviewDecision(null);
+    setCustomerReviewComment("");
+    setCustomerReviewError(null);
     requestMutation.mutate({
       entityType,
       entityId,
@@ -318,6 +402,25 @@ export default function NextBestActionsPage() {
                       WF10 is still active after 3 minutes. Automatic polling has paused; use Refresh status to check it again.
                     </div>
                   )}
+                  {workflowRunStatus?.humanReview && (
+                    <div className={styles.infoPanel}>
+                      <ShieldCheck size={17} />
+                      <span>
+                        Review completed:{" "}
+                        <strong>
+                          {reviewDecisionLabels[workflowRunStatus.humanReview.decision] ??
+                            workflowRunStatus.humanReview.decision}
+                        </strong>
+                        .{" "}
+                        {getHumanReviewOutcome(
+                          workflowRunStatus.humanReview.decision,
+                        )}
+                        {workflowRunStatus.humanReview.reviewComment
+                          ? ` Reviewer note: ${workflowRunStatus.humanReview.reviewComment}`
+                          : ""}
+                      </span>
+                    </div>
+                  )}
                   {acceptedRun.entityType === "Lead" ? (
                     <div className={styles.fieldStack}>
                       {reviewTaskQuery.isFetching && (
@@ -374,6 +477,71 @@ export default function NextBestActionsPage() {
                           The workflow completed its approval gate, but no Customer notification was confirmed.
                         </div>
                       )}
+                      {isCustomerReviewReady && (
+                        <form className={styles.fieldStack} onSubmit={submitCustomerReview}>
+                          <div className={styles.infoPanel}>
+                            This Customer recommendation set needs an explicit owner/Admin decision. One decision applies to the whole set; approval authorizes manual follow-up only and does not send messages or schedule meetings.
+                          </div>
+                          <div className={styles.fieldStack}>
+                            <span className={styles.fieldLabel}>Human review decision</span>
+                            <div className={styles.lookupForm}>
+                              {(["APPROVE", "REJECT", "MODIFY"] as const).map((decision) => (
+                                <button
+                                  key={decision}
+                                  type="button"
+                                  aria-pressed={customerReviewDecision === decision}
+                                  className={
+                                    customerReviewDecision === decision
+                                      ? styles.primaryButton
+                                      : styles.secondaryButton
+                                  }
+                                  onClick={() => {
+                                    setCustomerReviewDecision(decision);
+                                    setCustomerReviewError(null);
+                                  }}
+                                >
+                                  {decision === "APPROVE"
+                                    ? "Approve"
+                                    : decision === "REJECT"
+                                      ? "Reject"
+                                      : "Request changes"}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                          <label className={styles.field}>
+                            <span className={styles.fieldLabel}>
+                              Reviewer note {customerReviewDecision === "APPROVE" ? "(optional)" : "(required)"}
+                            </span>
+                            <textarea
+                              className={styles.textInput}
+                              rows={3}
+                              value={customerReviewComment}
+                              onChange={(event) => setCustomerReviewComment(event.target.value)}
+                              placeholder="Explain the decision or requested changes."
+                            />
+                          </label>
+                          {customerReviewError && (
+                            <div className={styles.errorPanel} role="alert">
+                              {customerReviewError}
+                            </div>
+                          )}
+                          {customerReviewMutation.isError && (
+                            <div className={styles.errorPanel} role="alert">
+                              {getApiErrorMessage(customerReviewMutation.error)}
+                            </div>
+                          )}
+                          <button
+                            type="submit"
+                            className={styles.primaryButton}
+                            disabled={!customerReviewDecision || customerReviewMutation.isPending}
+                          >
+                            {customerReviewMutation.isPending
+                              ? "Saving decision…"
+                              : "Submit human decision"}
+                          </button>
+                        </form>
+                      )}
                     </div>
                   )}
                 </div>
@@ -425,12 +593,47 @@ export default function NextBestActionsPage() {
                 <div className={styles.resultTopline}>
                   <div>
                     <span className={styles.meta}>Recommendation / {recommendation.entityType}</span>
-                    <h3 className={styles.sectionTitle}>{recommendation.status.toLowerCase().replaceAll("_", " ")}</h3>
+                    <h3 className={styles.sectionTitle}>
+                      {recommendationStatusLabels[recommendation.status] ??
+                        recommendation.status.toLowerCase().replaceAll("_", " ")}
+                    </h3>
                   </div>
-                  <span className={recommendation.requiresHumanApproval ? styles.statusAmber : styles.statusGreen}>
-                    {recommendation.requiresHumanApproval ? "Human approval required" : "No approval gate"}
+                  <span className={
+                    recommendation.status === "APPROVED"
+                      ? styles.statusGreen
+                      : recommendation.status === "REJECTED"
+                        ? styles.statusAmber
+                        : recommendation.status === "MODIFICATION_REQUESTED" ||
+                            recommendation.status === "PENDING_APPROVAL"
+                          ? styles.statusAmber
+                          : styles.statusBlue
+                  }>
+                    {recommendation.status === "APPROVED"
+                      ? "Approved · manual follow-up"
+                      : recommendation.status === "REJECTED"
+                        ? "Rejected"
+                        : recommendation.status === "MODIFICATION_REQUESTED"
+                          ? "Changes requested"
+                          : recommendation.requiresHumanApproval
+                            ? "Human approval required"
+                            : "No approval gate"}
                   </span>
                 </div>
+                {recommendation.status === "APPROVED" && (
+                  <div className={styles.infoPanel}>
+                    Approved recommendations remain decision support. The owner still performs any follow-up manually; WF10 does not send messages or schedule meetings.
+                  </div>
+                )}
+                {recommendation.status === "REJECTED" && (
+                  <div className={styles.infoPanel}>
+                    The reviewer rejected this recommendation set. No action was executed.
+                  </div>
+                )}
+                {recommendation.status === "MODIFICATION_REQUESTED" && (
+                  <div className={styles.infoPanel}>
+                    A change was requested. The original AI output is preserved; create a new WF10 request after the CRM evidence or instructions have been updated.
+                  </div>
+                )}
                 {recommendation.recommendations.map((item) => (
                   <article className={styles.recommendationCard} key={item.actionCode}>
                     <div className={styles.recommendationHeader}>
@@ -457,7 +660,7 @@ export default function NextBestActionsPage() {
         <div className={styles.infoPanel} style={{ marginTop: "1.2rem" }}>
           <ArrowUpRight size={17} />
           <span>
-            The page reads the current WF10 state from an authenticated, owner-scoped backend endpoint. It loads recommendations for both Leads and Customers as soon as their IDs are persisted, then opens the linked ReviewTask when human approval is required. The browser never calls machine-authenticated n8n endpoints.
+            The page reads WF10 status from an authenticated, owner-scoped backend endpoint. A human decision closes the review lifecycle and updates the recommendation. Approval records permission for manual follow-up only; the browser never calls machine-authenticated n8n endpoints and WF10 never executes external actions automatically.
           </span>
         </div>
       </main>
