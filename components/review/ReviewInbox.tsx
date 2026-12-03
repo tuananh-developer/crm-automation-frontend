@@ -93,17 +93,31 @@ export function ReviewInbox({ taskId, onTaskIdChange }: ReviewInboxProps) {
     onSettled: () => setClaimingId(null),
   });
 
-  const handleTaskResolved = React.useCallback(() => {
-    setStatusFilter("PENDING");
-    setReviewerFilter("");
-    setSearchQuery("");
-    setNotice({
-      tone: "success",
-      message:
-        "Đã xử lý review task. Danh sách đã chuyển về hàng chờ (PENDING).",
-    });
-    onTaskIdChange(null);
-  }, [onTaskIdChange]);
+  const handleTaskResolved = React.useCallback(
+    (task: ReviewTask) => {
+      setStatusFilter("PENDING");
+      setReviewerFilter("");
+      setSearchQuery("");
+
+      const isNextBestActionReview =
+        task.workflowRun?.workflowName === "T12-WF10_NEXT_BEST_ACTION";
+      const wf10DecisionMessage =
+        task.decision === "APPROVE"
+          ? "Bộ đề xuất WF10 đã được duyệt để owner tự thực hiện thủ công. Không có hành động tự động nào được chạy."
+          : task.decision === "REJECT"
+            ? "Bộ đề xuất WF10 đã bị từ chối. Không có hành động nào được thực thi."
+            : "Yêu cầu chỉnh sửa WF10 đã được ghi nhận trong review comment. Nội dung AI không tự thay đổi hoặc chạy lại.";
+
+      setNotice({
+        tone: "success",
+        message: isNextBestActionReview
+          ? wf10DecisionMessage
+          : "Đã xử lý review task. Danh sách đã chuyển về hàng chờ (PENDING).",
+      });
+      onTaskIdChange(null);
+    },
+    [onTaskIdChange],
+  );
 
   const tasks = React.useMemo(() => query.data ?? [], [query.data]);
   const reviewers = React.useMemo(() => collectReviewers(tasks), [tasks]);
