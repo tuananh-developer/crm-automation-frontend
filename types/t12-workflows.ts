@@ -13,6 +13,16 @@ export interface WorkflowAcceptedResponse {
   meetingId?: string | null;
 }
 
+export interface NextBestActionRequestStatus {
+  workflowRunId: string;
+  status: WorkflowStatus | string;
+  recommendationId: string | null;
+  reviewTaskId: string | null;
+  notificationFound: boolean | null;
+  errorMessage: string | null;
+  finishedAt: string | null;
+}
+
 export interface AssigneeOption {
   id: string;
   name: string;

@@ -7,13 +7,13 @@ import { ArrowUpRight, BrainCircuit, FileSearch, ShieldCheck } from "lucide-reac
 import { leadService } from "@/services/lead.service";
 import { getCustomers } from "@/services/customer.service";
 import { getApiErrorMessage } from "@/services/api-client";
-import { getReviewTasks } from "@/services/review.service";
+import { getReviewTask } from "@/services/review.service";
 import { createIdempotencyKey, t12WorkflowService } from "@/services/t12-workflow.service";
 import type { NextBestActionRecommendation } from "@/types/t12-workflows";
 import {
-  getNextBestActionRecommendationId,
-  getNextBestActionReviewPollingInterval,
-  NEXT_BEST_ACTION_REVIEW_POLL_TIMEOUT_MS,
+  getNextBestActionStatusPollingInterval,
+  isNextBestActionWorkflowTerminal,
+  NEXT_BEST_ACTION_STATUS_POLL_TIMEOUT_MS,
 } from "@/lib/next-best-action-run";
 import { PageHeading, PageHeadingMetric } from "@/components/workspace/PageHeading";
 import styles from "@/components/workspace/workspace.module.css";
@@ -37,6 +37,7 @@ export default function NextBestActionsPage() {
   } | null>(null);
   const [recommendationInput, setRecommendationInput] = useState("");
   const [lookupId, setLookupId] = useState("");
+  const [workflowPollingTimedOut, setWorkflowPollingTimedOut] = useState(false);
   const leadsQuery = useQuery({
     queryKey: ["leads", "next-best-action"],
     queryFn: () => leadService.getLeads({ limit: 100, page: 1 }),
@@ -47,25 +48,40 @@ export default function NextBestActionsPage() {
     queryFn: () => getCustomers({ limit: 100, page: 1 }),
     enabled: entityType === "Customer",
   });
-  const reviewTaskQuery = useQuery({
-    queryKey: ["next-best-action-review-task", acceptedRun?.workflowRunId],
-    queryFn: async () => {
-      if (!acceptedRun) return null;
-      const tasks = await getReviewTasks();
-      return tasks.find((task) => task.workflowRunId === acceptedRun.workflowRunId) ?? null;
+  const workflowStatusQuery = useQuery({
+    queryKey: ["next-best-action-request-status", acceptedRun?.workflowRunId],
+    queryFn: () => {
+      if (!acceptedRun) {
+        throw new Error("A workflow run ID is required.");
+      }
+      return t12WorkflowService.getNextBestActionRequestStatus(
+        acceptedRun.workflowRunId,
+      );
     },
-    enabled: Boolean(acceptedRun && acceptedRun.entityType === "Lead"),
-    retry: false,
+    enabled: Boolean(acceptedRun),
+    retry: 2,
     refetchInterval: (query) =>
-      getNextBestActionReviewPollingInterval({
+      getNextBestActionStatusPollingInterval({
         queryStatus: query.state.status,
-        recommendationId: getNextBestActionRecommendationId(query.state.data),
-        requestedAt: acceptedRun?.requestedAt ?? 0,
+        workflowStatus: query.state.data?.status ?? acceptedRun?.status,
+        timedOut: workflowPollingTimedOut,
       }),
   });
 
+  const workflowRunStatus = workflowStatusQuery.data;
+  const automaticRecommendationId = workflowRunStatus?.recommendationId ?? null;
+  const reviewTaskQuery = useQuery({
+    queryKey: ["next-best-action-review-task", workflowRunStatus?.reviewTaskId],
+    queryFn: () => {
+      if (!workflowRunStatus?.reviewTaskId) {
+        throw new Error("A review task ID is required.");
+      }
+      return getReviewTask(workflowRunStatus.reviewTaskId);
+    },
+    enabled: Boolean(workflowRunStatus?.reviewTaskId),
+    retry: false,
+  });
   const reviewTask = reviewTaskQuery.data ?? null;
-  const automaticRecommendationId = getNextBestActionRecommendationId(reviewTask);
   const activeRecommendationId = lookupId || automaticRecommendationId;
   const recommendationQuery = useQuery({
     queryKey: ["next-best-action-recommendation", activeRecommendationId],
@@ -103,7 +119,7 @@ export default function NextBestActionsPage() {
         createIdempotencyKey(),
       ),
     onSuccess: (result, input) => {
-      setReviewTaskPollingTimedOut(false);
+      setWorkflowPollingTimedOut(false);
       setAcceptedRun({
         workflowRunId: result.workflowRunId,
         status: result.status,
@@ -114,16 +130,13 @@ export default function NextBestActionsPage() {
   });
 
   const recommendation = recommendationQuery.data as NextBestActionRecommendation | undefined;
-  const workflowOutput = reviewTask?.workflowRun?.outputPayload ?? null;
-  const workflowStatus = reviewTask?.workflowRun?.status ?? acceptedRun?.status;
-  const [reviewTaskPollingTimedOut, setReviewTaskPollingTimedOut] = useState(false);
+  const workflowStatus = workflowRunStatus?.status ?? acceptedRun?.status;
 
   useEffect(() => {
     if (
       !acceptedRun ||
-      acceptedRun.entityType !== "Lead" ||
-      automaticRecommendationId ||
-      reviewTaskQuery.isError
+      isNextBestActionWorkflowTerminal(workflowStatus) ||
+      workflowStatusQuery.isError
     ) {
       return;
     }
@@ -131,26 +144,22 @@ export default function NextBestActionsPage() {
     const remainingMs = Math.max(
       0,
       acceptedRun.requestedAt +
-        NEXT_BEST_ACTION_REVIEW_POLL_TIMEOUT_MS -
+        NEXT_BEST_ACTION_STATUS_POLL_TIMEOUT_MS -
         Date.now(),
     );
     const timeoutId = window.setTimeout(
-      () => setReviewTaskPollingTimedOut(true),
+      () => setWorkflowPollingTimedOut(true),
       remainingMs,
     );
 
     return () => window.clearTimeout(timeoutId);
-  }, [
-    acceptedRun,
-    automaticRecommendationId,
-    reviewTaskQuery.isError,
-  ]);
+  }, [acceptedRun, workflowStatus, workflowStatusQuery.isError]);
 
   const submitRequest = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!entityId) return;
     setAcceptedRun(null);
-    setReviewTaskPollingTimedOut(false);
+    setWorkflowPollingTimedOut(false);
     setLookupId("");
     setRecommendationInput("");
     requestMutation.mutate({
@@ -198,7 +207,7 @@ export default function NextBestActionsPage() {
                       setEntityType(event.target.value as "Lead" | "Customer");
                       setEntityId("");
                       setAcceptedRun(null);
-                      setReviewTaskPollingTimedOut(false);
+                      setWorkflowPollingTimedOut(false);
                       setLookupId("");
                       setRecommendationInput("");
                     }}
@@ -216,7 +225,7 @@ export default function NextBestActionsPage() {
                     onChange={(event) => {
                       setEntityId(event.target.value);
                       setAcceptedRun(null);
-                      setReviewTaskPollingTimedOut(false);
+                      setWorkflowPollingTimedOut(false);
                       setLookupId("");
                       setRecommendationInput("");
                     }}
@@ -254,9 +263,7 @@ export default function NextBestActionsPage() {
                   <div className={styles.successPanel}>
                     <ShieldCheck size={17} />
                     <span>
-                      {acceptedRun.entityType === "Lead"
-                        ? "WF10 request accepted. This page is checking the review queue and will load the recommendation automatically when it is persisted."
-                        : "WF10 request accepted. Customer approvals are delivered to the Customer creator's notification inbox."}
+                      WF10 request accepted. This page is tracking the workflow and will load the recommendation automatically when it is persisted.
                     </span>
                   </div>
                   <div>
@@ -268,22 +275,61 @@ export default function NextBestActionsPage() {
                     <p className={styles.rowTitle}>
                       {workflowStatus?.toLowerCase().replaceAll("_", " ") ?? "pending"}
                     </p>
+                    <button
+                      type="button"
+                      className={styles.secondaryButton}
+                      onClick={() => {
+                        setWorkflowPollingTimedOut(false);
+                        void workflowStatusQuery.refetch();
+                      }}
+                      disabled={workflowStatusQuery.isFetching}
+                    >
+                      {workflowStatusQuery.isFetching ? "Refreshing…" : "Refresh status"}
+                    </button>
                   </div>
+                  {workflowStatusQuery.isError && (
+                    <div className={styles.errorPanel} role="alert">
+                      Could not refresh WF10 status: {getApiErrorMessage(workflowStatusQuery.error)}
+                    </div>
+                  )}
+                  {workflowStatus === "FAILED" && (
+                    <div className={styles.errorPanel} role="alert">
+                      WF10 failed: {workflowRunStatus?.errorMessage || "The workflow failed without a returned error message."}
+                    </div>
+                  )}
 
+                  {!automaticRecommendationId && !isNextBestActionWorkflowTerminal(workflowStatus) && (
+                    <p className={styles.loadingState}>
+                      WF10 is processing this request. The page will load the recommendation as soon as the backend persists it.
+                    </p>
+                  )}
+                  {workflowStatus === "PARTIAL" && !automaticRecommendationId && (
+                    <div className={styles.infoPanel}>
+                      WF10 completed its approval workflow, but the backend did not return a recommendation ID. Check the workflow execution logs.
+                    </div>
+                  )}
+                  {workflowStatus === "SUCCESS" && !automaticRecommendationId && (
+                    <div className={styles.infoPanel}>
+                      WF10 completed without returning a recommendation ID.
+                    </div>
+                  )}
+                  {workflowPollingTimedOut && !isNextBestActionWorkflowTerminal(workflowStatus) && (
+                    <div className={styles.infoPanel}>
+                      WF10 is still active after 3 minutes. Automatic polling has paused; use Refresh status to check it again.
+                    </div>
+                  )}
                   {acceptedRun.entityType === "Lead" ? (
-                    <>
-                      {reviewTaskQuery.isFetching && !automaticRecommendationId && (
-                        <p className={styles.loadingState}>
-                          Waiting for WF10 to create its ReviewTask and publish the recommendation ID…
-                        </p>
+                    <div className={styles.fieldStack}>
+                      {reviewTaskQuery.isFetching && (
+                        <p className={styles.loadingState}>Loading the human review task…</p>
                       )}
                       {reviewTaskQuery.isError && (
                         <div className={styles.errorPanel} role="alert">
-                          Could not refresh the Review Queue: {getApiErrorMessage(reviewTaskQuery.error)}
+                          Could not load the ReviewTask: {getApiErrorMessage(reviewTaskQuery.error)}
                         </div>
                       )}
                       {reviewTask && (
-                        <div className={styles.fieldStack}>
+                        <>
                           <div className={styles.successPanel}>
                             <ShieldCheck size={17} />
                             <span>
@@ -301,28 +347,33 @@ export default function NextBestActionsPage() {
                           >
                             Open review task
                           </Link>
-                          {workflowOutput?.notificationFound === true && (
-                            <div className={styles.successPanel}>
-                              <ShieldCheck size={17} />
-                              <span>The backend also confirmed that the Lead owner notification was created.</span>
-                            </div>
-                          )}
-                          {workflowOutput?.notificationFound === false && (
-                            <div className={styles.infoPanel}>
-                              The ReviewTask exists, but the backend did not create an owner notification.
-                            </div>
-                          )}
+                        </>
+                      )}
+                      {workflowRunStatus?.notificationFound === true && (
+                        <div className={styles.successPanel}>
+                          <ShieldCheck size={17} />
+                          <span>The backend confirmed that the Lead owner notification was created.</span>
                         </div>
                       )}
-                      {reviewTaskPollingTimedOut && (
+                      {workflowRunStatus?.notificationFound === false && workflowStatus === "PARTIAL" && (
                         <div className={styles.infoPanel}>
-                          The request was accepted, but no matching ReviewTask with a recommendation ID appeared within 90 seconds. Refresh the Review Queue or use the manual recommendation lookup below when you have its ID.
+                          The workflow completed its approval gate, but no owner notification was confirmed.
                         </div>
                       )}
-                    </>
+                    </div>
                   ) : (
-                    <div className={styles.infoPanel}>
-                      Customer WF10 runs notify the Customer creator without creating a ReviewTask. The recommendation cannot be resolved automatically from this browser flow yet; use the manual lookup below when its recommendation ID is available.
+                    <div className={styles.fieldStack}>
+                      {workflowRunStatus?.notificationFound === true && (
+                        <div className={styles.successPanel}>
+                          <ShieldCheck size={17} />
+                          <span>The backend confirmed that the Customer creator notification was created.</span>
+                        </div>
+                      )}
+                      {workflowRunStatus?.notificationFound === false && workflowStatus === "PARTIAL" && (
+                        <div className={styles.infoPanel}>
+                          The workflow completed its approval gate, but no Customer notification was confirmed.
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -342,7 +393,7 @@ export default function NextBestActionsPage() {
             <div>
               <h2 className={styles.panelTitle}>Recommendation details</h2>
               <p className={styles.panelHint}>
-                Lead approval runs are matched automatically through their ReviewTask. Use the ID lookup for older runs or Customer flows.
+                Recommendations are loaded automatically from the authorized WF10 request status. The ID lookup remains available for older runs.
               </p>
             </div>
           </div>
@@ -406,7 +457,7 @@ export default function NextBestActionsPage() {
         <div className={styles.infoPanel} style={{ marginTop: "1.2rem" }}>
           <ArrowUpRight size={17} />
           <span>
-            For Lead runs that require human approval, the page now matches the accepted workflowRunId to its ReviewTask, reads the recommendationId from the scoped WorkflowRun response, and loads the recommendation automatically. Customer runs do not create ReviewTasks, so the manual lookup remains as a fallback for that branch. The browser never calls machine-authenticated n8n endpoints.
+            The page reads the current WF10 state from an authenticated, owner-scoped backend endpoint. It loads recommendations for both Leads and Customers as soon as their IDs are persisted, then opens the linked ReviewTask when human approval is required. The browser never calls machine-authenticated n8n endpoints.
           </span>
         </div>
       </main>

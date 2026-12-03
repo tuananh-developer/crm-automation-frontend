@@ -1,46 +1,36 @@
-export const NEXT_BEST_ACTION_REVIEW_POLL_INTERVAL_MS = 3_000;
-export const NEXT_BEST_ACTION_REVIEW_POLL_TIMEOUT_MS = 90_000;
+export const NEXT_BEST_ACTION_STATUS_POLL_INTERVAL_MS = 3_000;
+export const NEXT_BEST_ACTION_STATUS_POLL_TIMEOUT_MS = 180_000;
 
-type ReviewTaskWithWorkflowOutput =
-  | {
-      workflowRun?: {
-        outputPayload?: Record<string, unknown> | null;
-      } | null;
-    }
-  | null
-  | undefined;
+const TERMINAL_WORKFLOW_STATUSES = new Set([
+  "PARTIAL",
+  "SUCCESS",
+  "FAILED",
+  "CANCELLED",
+]);
 
-/**
- * Resolves the recommendation ID that WF10 stores in the WorkflowRun output
- * returned as part of an authorized Lead ReviewTask.
- */
-export function getNextBestActionRecommendationId(
-  reviewTask: ReviewTaskWithWorkflowOutput,
-): string | null {
-  const value = reviewTask?.workflowRun?.outputPayload?.recommendationId;
-
-  return typeof value === "string" && value.trim().length > 0
-    ? value.trim()
-    : null;
+export function isNextBestActionWorkflowTerminal(
+  status?: string | null,
+): boolean {
+  return Boolean(status && TERMINAL_WORKFLOW_STATUSES.has(status));
 }
 
-/** Polls the review-task read model until WF10 publishes an ID or the wait expires. */
-export function getNextBestActionReviewPollingInterval(input: {
+/**
+ * Poll the authenticated WF10 request-status endpoint while the run is active.
+ * PARTIAL is terminal for WF10 approval flows: automated work is complete and
+ * the recommendation is waiting for a human decision.
+ */
+export function getNextBestActionStatusPollingInterval(input: {
   queryStatus?: string;
-  recommendationId?: string | null;
-  requestedAt: number;
-  nowMs?: number;
+  workflowStatus?: string | null;
+  timedOut?: boolean;
 }): number | false {
-  if (input.queryStatus === "error" || input.recommendationId) {
+  if (
+    input.queryStatus === "error" ||
+    input.timedOut ||
+    isNextBestActionWorkflowTerminal(input.workflowStatus)
+  ) {
     return false;
   }
 
-  const nowMs = input.nowMs ?? Date.now();
-  const elapsedMs = nowMs - input.requestedAt;
-
-  if (!Number.isFinite(input.requestedAt) || elapsedMs >= NEXT_BEST_ACTION_REVIEW_POLL_TIMEOUT_MS) {
-    return false;
-  }
-
-  return NEXT_BEST_ACTION_REVIEW_POLL_INTERVAL_MS;
+  return NEXT_BEST_ACTION_STATUS_POLL_INTERVAL_MS;
 }
