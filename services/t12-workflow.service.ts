@@ -8,6 +8,7 @@ import type {
   StartQuoteDraftRequest,
   StartSalesMeetingRequest,
   WorkflowAcceptedResponse,
+  NextBestActionRequestStatus,
   CatalogItem,
   QuoteRecord,
   DecideQuoteRequest,
@@ -39,10 +40,8 @@ export const t12WorkflowService = {
 
   async getNextBestActionRequestStatus(
     workflowRunId: string,
-  ): Promise<import("@/types/t12-workflows").NextBestActionRequestStatus> {
-    const { data } = await apiClient.get<
-      import("@/types/t12-workflows").NextBestActionRequestStatus
-    >(
+  ): Promise<NextBestActionRequestStatus> {
+    const { data } = await apiClient.get<NextBestActionRequestStatus>(
       `/next-best-actions/requests/${encodeURIComponent(workflowRunId)}`,
     );
     return data;
