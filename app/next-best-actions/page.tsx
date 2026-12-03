@@ -263,7 +263,7 @@ export default function NextBestActionsPage() {
                   <div className={styles.successPanel}>
                     <ShieldCheck size={17} />
                     <span>
-                      "WF10 request accepted. This page is tracking the workflow and will load the recommendation automatically when it is persisted."
+                      WF10 request accepted. This page is tracking the workflow and will load the recommendation automatically when it is persisted.
                     </span>
                   </div>
                   <div>
