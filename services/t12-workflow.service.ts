@@ -9,6 +9,7 @@ import type {
   StartSalesMeetingRequest,
   WorkflowAcceptedResponse,
   NextBestActionRequestStatus,
+  ResolveCustomerNextBestActionReviewRequest,
   CatalogItem,
   QuoteRecord,
   DecideQuoteRequest,
@@ -54,6 +55,16 @@ export const t12WorkflowService = {
       `/next-best-actions/${encodeURIComponent(recommendationId)}`,
     );
     return data;
+  },
+
+  async resolveCustomerNextBestActionReview(
+    workflowRunId: string,
+    payload: ResolveCustomerNextBestActionReviewRequest,
+  ): Promise<void> {
+    await apiClient.patch(
+      `/next-best-actions/requests/${encodeURIComponent(workflowRunId)}/review`,
+      payload,
+    );
   },
 
   async getAssignees(): Promise<AssigneeOption[]> {
