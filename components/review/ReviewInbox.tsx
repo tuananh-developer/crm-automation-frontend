@@ -93,6 +93,18 @@ export function ReviewInbox({ taskId, onTaskIdChange }: ReviewInboxProps) {
     onSettled: () => setClaimingId(null),
   });
 
+  const handleTaskResolved = React.useCallback(() => {
+    setStatusFilter("PENDING");
+    setReviewerFilter("");
+    setSearchQuery("");
+    setNotice({
+      tone: "success",
+      message:
+        "Đã xử lý review task. Danh sách đã chuyển về hàng chờ (PENDING).",
+    });
+    onTaskIdChange(null);
+  }, [onTaskIdChange]);
+
   const tasks = React.useMemo(() => query.data ?? [], [query.data]);
   const reviewers = React.useMemo(() => collectReviewers(tasks), [tasks]);
 
@@ -310,6 +322,7 @@ export function ReviewInbox({ taskId, onTaskIdChange }: ReviewInboxProps) {
             claimMutation.mutate({ task: target, reviewerId })
           }
           onClose={() => onTaskIdChange(null)}
+          onResolved={handleTaskResolved}
         />
       ) : null}
     </div>
