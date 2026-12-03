@@ -37,6 +37,7 @@ export default function NextBestActionsPage() {
   } | null>(null);
   const [recommendationInput, setRecommendationInput] = useState("");
   const [lookupId, setLookupId] = useState("");
+  const [workflowPollingTimedOut, setWorkflowPollingTimedOut] = useState(false);
   const leadsQuery = useQuery({
     queryKey: ["leads", "next-best-action"],
     queryFn: () => leadService.getLeads({ limit: 100, page: 1 }),
@@ -63,7 +64,7 @@ export default function NextBestActionsPage() {
       getNextBestActionStatusPollingInterval({
         queryStatus: query.state.status,
         workflowStatus: query.state.data?.status ?? acceptedRun?.status,
-        requestedAt: acceptedRun?.requestedAt ?? 0,
+        timedOut: workflowPollingTimedOut,
       }),
   });
 
@@ -130,7 +131,6 @@ export default function NextBestActionsPage() {
 
   const recommendation = recommendationQuery.data as NextBestActionRecommendation | undefined;
   const workflowStatus = workflowRunStatus?.status ?? acceptedRun?.status;
-  const [workflowPollingTimedOut, setWorkflowPollingTimedOut] = useState(false);
 
   useEffect(() => {
     if (
