@@ -469,6 +469,7 @@ export function ReviewTaskDrawer({
                     ) : null}
                   </>
                 ) : (
+                  <>
                 {!task.workflowRunId ? (
                   <p className="text-sm text-gray-500">
                     Review task này chưa được liên kết với workflow run nên không thể xác định chính xác kết quả AI tương ứng.
@@ -546,6 +547,7 @@ export function ReviewTaskDrawer({
                     ) : null}
                   </div>
                 ) : null}
+                  </>
                 )}
               </section>
 
