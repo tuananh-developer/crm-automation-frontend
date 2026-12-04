@@ -171,6 +171,23 @@ export interface CatalogItem {
   isActive: boolean;
 }
 
+export interface CreateCatalogItemRequest {
+  sku: string;
+  name: string;
+  description?: string;
+  unitPrice: number;
+  currency: string;
+  taxRatePercent: number;
+}
+
+export interface UpdateCatalogItemRequest {
+  name?: string;
+  description?: string | null;
+  unitPrice?: number;
+  taxRatePercent?: number;
+  isActive?: boolean;
+}
+
 export interface StartQuoteDraftRequest {
   customerId?: string;
   leadId?: string;

@@ -11,6 +11,8 @@ import type {
   NextBestActionRequestStatus,
   ResolveCustomerNextBestActionReviewRequest,
   CatalogItem,
+  CreateCatalogItemRequest,
+  UpdateCatalogItemRequest,
   QuoteRecord,
   DecideQuoteRequest,
 } from "@/types/t12-workflows";
@@ -105,6 +107,29 @@ export const t12WorkflowService = {
   async getCatalog(): Promise<CatalogItem[]> {
     const { data } = await apiClient.get<CatalogItem[]>("/catalog/items");
     return Array.isArray(data) ? data : [];
+  },
+
+  async getCatalogForManagement(): Promise<CatalogItem[]> {
+    const { data } = await apiClient.get<CatalogItem[]>("/catalog/items/manage");
+    return Array.isArray(data) ? data : [];
+  },
+
+  async createCatalogItem(
+    payload: CreateCatalogItemRequest,
+  ): Promise<CatalogItem> {
+    const { data } = await apiClient.post<CatalogItem>("/catalog/items", payload);
+    return data;
+  },
+
+  async updateCatalogItem(
+    itemId: string,
+    payload: UpdateCatalogItemRequest,
+  ): Promise<CatalogItem> {
+    const { data } = await apiClient.patch<CatalogItem>(
+      `/catalog/items/${encodeURIComponent(itemId)}`,
+      payload,
+    );
+    return data;
   },
 
   async getQuotes(): Promise<QuoteRecord[]> {
