@@ -73,7 +73,8 @@ export default function QuotesPage() {
     ? visibleQuotes.find((quote) => quote.workflowRunId === activeRunId) ?? null
     : null;
 
-  const displayedQuoteId = activeQuote?.id ?? selectedQuoteId;
+  // A manual register selection must take precedence over the auto-focused workflow quote.
+  const displayedQuoteId = selectedQuoteId ?? activeQuote?.id;
   const detailQuery = useQuery({
     queryKey: ["quote", displayedQuoteId],
     queryFn: () => t12WorkflowService.getQuote(displayedQuoteId!),
@@ -108,6 +109,7 @@ export default function QuotesPage() {
         createIdempotencyKey(),
       ),
     onSuccess: (response) => {
+      setSelectedQuoteId(null);
       setActiveRunId(response.workflowRunId);
       queryClient.invalidateQueries({ queryKey: ["quotes"] });
     },
