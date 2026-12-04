@@ -148,6 +148,10 @@ export default function CatalogPage() {
     const taxRatePercent = Number(form.taxRatePercent);
     const currency = form.currency.trim().toUpperCase();
 
+    if (!form.name.trim() || (!editingId && !form.sku.trim())) {
+      setFormError("Product name and SKU are required.");
+      return;
+    }
     if (!Number.isFinite(unitPrice) || unitPrice < 0) {
       setFormError("Unit price must be a valid number greater than or equal to 0.");
       return;
