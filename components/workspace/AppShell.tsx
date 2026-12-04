@@ -15,11 +15,13 @@ import {
   Home,
   Layers,
   Menu,
+  Package,
   ScanSearch,
   X,
 } from "lucide-react";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { UserNav } from "@/components/auth/UserNav";
+import { useAuth } from "@/components/providers/AuthProvider";
 import styles from "./app-shell.module.css";
 
 type NavigationItem = {
@@ -136,16 +138,38 @@ function isRouteActive(pathname: string, href: string) {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { user } = useAuth();
+  const isAdmin = user?.role === "ADMIN";
+  const visibleNavigationGroups = useMemo<NavigationGroup[]>(
+    () =>
+      isAdmin
+        ? [
+            ...navigationGroups,
+            {
+              label: "Administration",
+              items: [
+                {
+                  href: "/catalog",
+                  label: "Product catalog",
+                  description: "Manage quote products and pricing",
+                  icon: Package,
+                },
+              ],
+            },
+          ]
+        : navigationGroups,
+    [isAdmin],
+  );
   const [mobileOpenPath, setMobileOpenPath] = useState<string | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const mobileOpen = mobileOpenPath === pathname;
 
   const activeItem = useMemo(
     () =>
-      navigationGroups
+      visibleNavigationGroups
         .flatMap((group) => group.items)
         .find((item) => isRouteActive(pathname, item.href)),
-    [pathname],
+    [pathname, visibleNavigationGroups],
   );
 
   const isAuthRoute =
@@ -234,7 +258,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <nav className={styles.navigation}>
-          {navigationGroups.map((group) => (
+          {visibleNavigationGroups.map((group) => (
             <section className={styles.navGroup} key={group.label} aria-label={group.label}>
               <h2 className={styles.navGroupLabel}>{group.label}</h2>
               <div className={styles.navItems}>
