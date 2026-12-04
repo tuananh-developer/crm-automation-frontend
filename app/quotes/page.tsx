@@ -114,12 +114,12 @@ export default function QuotesPage() {
   });
 
   const decisionMutation = useMutation({
-    mutationFn: ({ decision }: { decision: "approve" | "reject" }) =>
-      t12WorkflowService.decideQuote(selectedQuoteId!, decision, { comment: decisionComment.trim() || undefined }),
-    onSuccess: () => {
+    mutationFn: ({ quoteId, decision }: { quoteId: string; decision: "approve" | "reject" }) =>
+      t12WorkflowService.decideQuote(quoteId, decision, { comment: decisionComment.trim() || undefined }),
+    onSuccess: (_response, variables) => {
       setDecisionComment("");
       queryClient.invalidateQueries({ queryKey: ["quotes"] });
-      queryClient.invalidateQueries({ queryKey: ["quote", selectedQuoteId] });
+      queryClient.invalidateQueries({ queryKey: ["quote", variables.quoteId] });
     },
   });
 
@@ -311,8 +311,8 @@ export default function QuotesPage() {
                     <textarea className={styles.textArea} value={decisionComment} onChange={(event) => setDecisionComment(event.target.value)} maxLength={2000} placeholder="Add context for the approval decision." />
                   </label>
                   <div className={styles.decisionButtons}>
-                    <button className={styles.primaryButton} type="button" disabled={decisionMutation.isPending} onClick={() => decisionMutation.mutate({ decision: "approve" })}>Approve quote</button>
-                    <button className={styles.dangerButton} type="button" disabled={decisionMutation.isPending} onClick={() => decisionMutation.mutate({ decision: "reject" })}>Reject quote</button>
+                    <button className={styles.primaryButton} type="button" disabled={decisionMutation.isPending} onClick={() => decisionMutation.mutate({ quoteId: detail.id, decision: "approve" })}>Approve quote</button>
+                    <button className={styles.dangerButton} type="button" disabled={decisionMutation.isPending} onClick={() => decisionMutation.mutate({ quoteId: detail.id, decision: "reject" })}>Reject quote</button>
                   </div>
                   {decisionMutation.isError && <div className={styles.errorPanel} role="alert">{getApiErrorMessage(decisionMutation.error)}</div>}
                   {decisionMutation.isSuccess && <div className={styles.successPanel}>Decision saved and quote register refreshed.</div>}
