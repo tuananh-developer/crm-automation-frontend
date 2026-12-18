@@ -861,25 +861,65 @@
 
 
 /* One action palette across legacy workflow links and controls; semantic status badges keep their tones. */
-.content :global(button[class*="bg-emerald-"]),
-.content :global(a[class*="bg-emerald-"]) {
+.content :global(button[class~="bg-emerald-600"]),
+.content :global(button[class~="bg-emerald-700"]),
+.content :global(button[class~="bg-emerald-800"]),
+.content :global(button[class~="bg-emerald-900"]),
+.content :global(a[class~="bg-emerald-600"]),
+.content :global(a[class~="bg-emerald-700"]),
+.content :global(a[class~="bg-emerald-800"]),
+.content :global(a[class~="bg-emerald-900"]) {
   border-color: var(--app-accent);
   background-color: var(--app-accent);
   color: #ffffff;
 }
 
-.content :global(button[class*="bg-emerald-"]:hover),
-.content :global(a[class*="bg-emerald-"]:hover) {
+.content :global(button[class~="bg-emerald-600"]:hover),
+.content :global(button[class~="bg-emerald-700"]:hover),
+.content :global(button[class~="bg-emerald-800"]:hover),
+.content :global(button[class~="bg-emerald-900"]:hover),
+.content :global(a[class~="bg-emerald-600"]:hover),
+.content :global(a[class~="bg-emerald-700"]:hover),
+.content :global(a[class~="bg-emerald-800"]:hover),
+.content :global(a[class~="bg-emerald-900"]:hover) {
   border-color: #285f86;
   background-color: #285f86;
   color: #ffffff;
 }
 
-.content :global(button[class*="text-emerald-"]),
-.content :global(a[class*="text-emerald-"]),
+.content :global(button[class~="bg-emerald-50"]),
+.content :global(button[class*="bg-emerald-50/"]),
+.content :global(button[class~="bg-emerald-100"]),
+.content :global(a[class~="bg-emerald-50"]),
+.content :global(a[class*="bg-emerald-50/"]),
+.content :global(a[class~="bg-emerald-100"]) {
+  border-color: #c5d8e6;
+  background-color: #eaf3f9;
+  color: #285f86;
+}
+
+.content :global(button[class~="bg-emerald-50"]:hover),
+.content :global(button[class*="bg-emerald-50/"]:hover),
+.content :global(button[class~="bg-emerald-100"]:hover),
+.content :global(a[class~="bg-emerald-50"]:hover),
+.content :global(a[class*="bg-emerald-50/"]:hover),
+.content :global(a[class~="bg-emerald-100"]:hover) {
+  border-color: #a9c6dc;
+  background-color: #dbeaf4;
+  color: #1f4d6e;
+}
+
+.content :global(button[class*="text-emerald-"]:not([class~="bg-emerald-600"]):not([class~="bg-emerald-700"]):not([class~="bg-emerald-800"]):not([class~="bg-emerald-900"])),
+.content :global(a[class*="text-emerald-"]:not([class~="bg-emerald-600"]):not([class~="bg-emerald-700"]):not([class~="bg-emerald-800"]):not([class~="bg-emerald-900"])),
 .content :global(button[class*="text-[#173b2b]"]),
 .content :global(a[class*="text-[#173b2b]"]) {
   color: var(--app-accent);
+}
+
+.content :global(button[class*="hover:bg-emerald-50"]:not([class~="bg-emerald-50"]):not([class*="bg-emerald-50/"]):not([class~="bg-emerald-100"]):hover),
+.content :global(a[class*="hover:bg-emerald-50"]:not([class~="bg-emerald-50"]):not([class*="bg-emerald-50/"]):not([class~="bg-emerald-100"]):hover) {
+  background-color: #eaf3f9;
+  color: #285f86;
 }
 
 .content :global(button[class*="border-emerald-"]),
