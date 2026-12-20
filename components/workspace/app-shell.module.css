@@ -909,8 +909,8 @@
   color: #1f4d6e;
 }
 
-.content :global(button[class*="text-emerald-"]:not([class~="bg-emerald-600"]):not([class~="bg-emerald-700"]):not([class~="bg-emerald-800"]):not([class~="bg-emerald-900"])),
-.content :global(a[class*="text-emerald-"]:not([class~="bg-emerald-600"]):not([class~="bg-emerald-700"]):not([class~="bg-emerald-800"]):not([class~="bg-emerald-900"])),
+.content :global(button[class*="text-emerald-"]:not([class~="bg-emerald-600"]):not([class~="bg-emerald-700"]):not([class~="bg-emerald-800"]):not([class~="bg-emerald-900"]):not([class~="bg-emerald-50"]):not([class*="bg-emerald-50/"]):not([class~="bg-emerald-100"])),
+.content :global(a[class*="text-emerald-"]:not([class~="bg-emerald-600"]):not([class~="bg-emerald-700"]):not([class~="bg-emerald-800"]):not([class~="bg-emerald-900"]):not([class~="bg-emerald-50"]):not([class*="bg-emerald-50/"]):not([class~="bg-emerald-100"])),
 .content :global(button[class*="text-[#173b2b]"]),
 .content :global(a[class*="text-[#173b2b]"]) {
   color: var(--app-accent);
