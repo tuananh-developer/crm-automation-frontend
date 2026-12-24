@@ -226,9 +226,7 @@ export function LeadListTable({
               <option value="NEW">New</option>
               <option value="QUALIFYING">Qualifying</option>
               <option value="QUALIFIED">Qualified</option>
-              <option value="CONTACTED">Contacted</option>
-              <option value="PROPOSAL_SENT">Proposal Sent</option>
-              <option value="NEGOTIATING">Negotiating</option>
+              <option value="NURTURING">Nurturing</option>
               <option value="CONVERTED">Converted</option>
               <option value="LOST">Lost</option>
             </select>

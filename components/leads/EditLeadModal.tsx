@@ -29,9 +29,7 @@ const LEAD_STATUS_OPTIONS: { value: LeadStatus; label: string }[] = [
   { value: "NEW", label: "New Lead (Intake)" },
   { value: "QUALIFYING", label: "Qualifying (In Progress)" },
   { value: "QUALIFIED", label: "Qualified (Sales Ready)" },
-  { value: "CONTACTED", label: "Contacted (Outreach Started)" },
-  { value: "PROPOSAL_SENT", label: "Proposal Sent" },
-  { value: "NEGOTIATING", label: "Negotiating" },
+  { value: "NURTURING", label: "Nurturing" },
   { value: "CONVERTED", label: "Converted to Customer" },
   { value: "LOST", label: "Lost / Closed" },
 ];
