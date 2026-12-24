@@ -338,12 +338,12 @@ export function AiQualificationCard({
           </div>
         )}
 
-        {(workflowRun?.status === "SUCCESS" || workflowRun?.status === "PARTIAL") && (
+        {(workflowRun?.status === "SUCCESS" || workflowRun?.status === "PARTIAL") && !qualification && (
           <div className={styles.workflowSuccess} role="status" data-testid="wf01-workflow-completed">
             <CheckCircle2 aria-hidden="true" />
             <div>
               <strong>{workflowRun.status === "PARTIAL" ? "Assessment completed with warnings" : "Assessment completed"}</strong>
-              <p>The latest qualification result has been refreshed below.</p>
+              <p>The latest qualification result is being loaded.</p>
             </div>
           </div>
         )}
