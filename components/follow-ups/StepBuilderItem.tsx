@@ -44,12 +44,12 @@ interface StepBuilderItemProps {
 }
 
 const TEMPLATE_VARIABLES = [
-  { label: "{{firstName}}", desc: "Lead's first name (e.g. John)" },
-  { label: "{{lastName}}", desc: "Lead's last name (e.g. Doe)" },
-  { label: "{{companyName}}", desc: "Company name (e.g. Acme Corp)" },
-  { label: "{{jobTitle}}", desc: "Title / Role (e.g. CTO)" },
-  { label: "{{email}}", desc: "Email address" },
-  { label: "{{phone}}", desc: "Phone number" },
+  { token: "{{firstName}}", label: "First name", desc: "Inserts the Lead's first name" },
+  { token: "{{lastName}}", label: "Last name", desc: "Inserts the Lead's last name" },
+  { token: "{{companyName}}", label: "Company", desc: "Inserts the company name" },
+  { token: "{{jobTitle}}", label: "Job title", desc: "Inserts the contact's job title" },
+  { token: "{{email}}", label: "Email", desc: "Inserts the contact's email address" },
+  { token: "{{phone}}", label: "Phone", desc: "Inserts the contact's phone number" },
 ];
 
 const SAMPLE_LEAD_DATA: Record<string, string> = {
@@ -261,7 +261,7 @@ export function StepBuilderItem({
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
           {/* Active status toggle */}
           <button
             type="button"
@@ -272,7 +272,7 @@ export function StepBuilderItem({
                 ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100/60"
                 : "bg-gray-100 text-gray-500 border-gray-200 hover:bg-gray-200",
             )}
-            title={step.isActive !== false ? "Step is active" : "Step is paused"}
+            aria-label={step.isActive !== false ? "Disable step" : "Activate step"}
           >
             <CheckCircle2 className="size-3.5" />
             {step.isActive !== false ? "Active" : "Disabled"}
@@ -285,10 +285,11 @@ export function StepBuilderItem({
             size="sm"
             onClick={onMoveUp}
             disabled={index === 0}
-            className="size-8 p-0 text-gray-500 hover:text-gray-900 disabled:opacity-30"
-            title="Move step up"
+            className="h-8 gap-1 px-2 text-xs text-gray-600 hover:text-gray-900 disabled:opacity-30"
+            aria-label="Move step up"
           >
-            <ArrowUp className="size-4" />
+            <ArrowUp className="size-3.5" />
+            <span>Up</span>
           </Button>
 
           {/* Move Down */}
@@ -298,10 +299,11 @@ export function StepBuilderItem({
             size="sm"
             onClick={onMoveDown}
             disabled={index === totalSteps - 1}
-            className="size-8 p-0 text-gray-500 hover:text-gray-900 disabled:opacity-30"
-            title="Move step down"
+            className="h-8 gap-1 px-2 text-xs text-gray-600 hover:text-gray-900 disabled:opacity-30"
+            aria-label="Move step down"
           >
-            <ArrowDown className="size-4" />
+            <ArrowDown className="size-3.5" />
+            <span>Down</span>
           </Button>
 
           {/* Duplicate step */}
@@ -311,10 +313,11 @@ export function StepBuilderItem({
               variant="ghost"
               size="sm"
               onClick={onDuplicate}
-              className="size-8 p-0 text-gray-500 hover:text-emerald-700 hover:bg-emerald-50"
-              title="Duplicate this step"
+              className="h-8 gap-1 px-2 text-xs text-gray-600 hover:text-emerald-700 hover:bg-emerald-50"
+              aria-label="Duplicate this step"
             >
-              <Copy className="size-4" />
+              <Copy className="size-3.5" />
+              <span>Duplicate</span>
             </Button>
           )}
 
@@ -324,10 +327,11 @@ export function StepBuilderItem({
             variant="ghost"
             size="sm"
             onClick={onDelete}
-            className="size-8 p-0 text-rose-500 hover:text-rose-700 hover:bg-rose-50"
-            title="Delete this step"
+            className="h-8 gap-1 px-2 text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50"
+            aria-label="Delete this step"
           >
-            <Trash2 className="size-4" />
+            <Trash2 className="size-3.5" />
+            <span>Delete</span>
           </Button>
         </div>
       </div>
@@ -449,9 +453,9 @@ export function StepBuilderItem({
         {/* Template Variables Helper */}
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-gray-700">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-gray-700">
               <Tag className="size-3.5 text-emerald-700" />
-              <span>Insert Lead Variables:</span>
+              <span>Personalize message:</span>
             </div>
 
             <Button
@@ -469,17 +473,20 @@ export function StepBuilderItem({
           <div className="flex flex-wrap items-center gap-1.5">
             {TEMPLATE_VARIABLES.map((v) => (
               <button
-                key={v.label}
+                key={v.token}
                 type="button"
-                onClick={() => insertVariable(v.label)}
+                onClick={() => insertVariable(v.token)}
                 title={v.desc}
-                className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 px-2 py-1 text-[11px] font-mono font-medium text-emerald-800 transition-colors shadow-2xs"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 transition-colors shadow-2xs"
               >
-                <span>+</span>
+                <span aria-hidden="true">+</span>
                 <span>{v.label}</span>
               </button>
             ))}
           </div>
+          <p className="text-[11px] text-gray-500">
+            Choose a field to insert its personalized value at the current cursor position.
+          </p>
         </div>
 
         {/* Content Template Editor */}
