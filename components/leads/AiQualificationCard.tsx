@@ -426,7 +426,7 @@ export function AiQualificationCard({
                       aria-valuemax={100}
                       aria-valuenow={Math.min(100, Math.max(0, confidencePercentage))}
                     >
-                      <span style={{ width: confidenceWidth }} />
+                      <span style={{ width: confidenceWidth, backgroundColor: "var(--wf01-meter-fill)" }} />
                     </div>
                     <p className={styles.threshold}>Auto-qualification threshold: 80%</p>
                   </>

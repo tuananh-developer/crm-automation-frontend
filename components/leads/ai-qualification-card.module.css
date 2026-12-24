@@ -5,6 +5,8 @@
   --wf01-paper: #ffffff;
   --wf01-panel: #ffffff;
   --wf01-well: #edf3f8;
+  --wf01-meter-track: #e5edf5;
+  --wf01-meter-fill: #1d4ed8;
   --wf01-amber-ink: var(--desk-amber-ink);
   --wf01-header-ink: var(--desk-rail-ink);
   --wf01-header-muted: var(--desk-rail-muted);
@@ -295,21 +297,24 @@
 }
 
 .meter {
-  height: 0.8rem;
+  display: block;
+  width: 100%;
+  height: 0.9rem;
   overflow: hidden;
-  border: 1px solid color-mix(in oklab, var(--wf01-blue) 24%, white);
+  border: 1px solid #cbd8e8;
   border-radius: 999px;
-  background: #ffffff;
-  box-shadow: inset 0 1px 2px rgb(18 35 55 / 8%);
+  background-color: var(--wf01-meter-track);
+  box-shadow: inset 0 1px 2px rgb(18 35 55 / 10%);
 }
 
-.meter span {
+.meter > span {
   display: block;
   height: 100%;
   min-width: 0.25rem;
   border-radius: inherit;
-  background: var(--desk-blue-strong);
-  box-shadow: 0 0 10px color-mix(in oklab, var(--wf01-blue) 30%, transparent);
+  background-color: var(--wf01-meter-fill) !important;
+  box-shadow: 0 0 8px rgb(29 78 216 / 24%);
+  transition: width 240ms ease-out;
 }
 
 .threshold {
