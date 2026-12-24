@@ -29,7 +29,7 @@ function renderStepSubject(subject: string | null | undefined): string {
   for (const [token, value] of Object.entries(TEMPLATE_PREVIEW_VALUES)) {
     preview = preview.replaceAll(token, value);
   }
-  return preview.replace(/\\s+/g, " ").trim();
+  return preview.replace(/\s+/g, " ").trim();
 }
 
 export function VisualFlowTimeline({
