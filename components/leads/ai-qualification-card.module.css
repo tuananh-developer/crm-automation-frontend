@@ -2,9 +2,9 @@
 /* Hallmark · pre-emit critique: P4 H4 E3 S4 R4 V4 · weakest: E, live capture review remains required; KPI figures use tabular sans and identifiers stay mono.*/
 
 :global(:root) {
-  --wf01-paper: var(--desk-paper);
-  --wf01-panel: var(--desk-panel);
-  --wf01-well: var(--desk-well);
+  --wf01-paper: #ffffff;
+  --wf01-panel: #ffffff;
+  --wf01-well: #f3f6f9;
   --wf01-ink: var(--desk-ink);
   --wf01-ink-2: var(--desk-ink-2);
   --wf01-muted: var(--desk-muted);
@@ -171,7 +171,16 @@
 .decision,
 .confidence {
   min-width: 0;
-  padding: 0.25rem 0;
+  border: 1px solid var(--wf01-rule);
+  border-radius: var(--wf01-control-radius);
+  padding: 1rem;
+  background: #ffffff;
+}
+
+.confidence {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .sectionLabel {
@@ -286,8 +295,10 @@
 }
 
 .reason {
-  border-top: 1px solid var(--wf01-rule);
-  padding-top: 1rem;
+  border: 1px solid var(--wf01-rule);
+  border-radius: var(--wf01-control-radius);
+  padding: 1rem;
+  background: #ffffff;
 }
 
 .reasonHeading {
