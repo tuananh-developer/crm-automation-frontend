@@ -42,8 +42,6 @@ export default function CreateSegmentPage() {
         description="Define the rules and context used to group customers."
       />
 
-
-
       <SegmentForm
         mode="create"
         serverError={serverError}
