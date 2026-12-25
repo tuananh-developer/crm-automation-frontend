@@ -5,6 +5,7 @@ import type {
 
 export const POLL_INTERVAL_MS = 3000;
 export const MAX_POLL_ATTEMPTS = 20;
+export const MAX_POLL_DURATION_MS = 90_000;
 export const STUCK_THRESHOLD_MS = 60_000;
 
 const TRANSCRIPT_STORAGE_PREFIX = 'crm:customer-conversations:last-transcript:';
@@ -35,6 +36,22 @@ export interface EvaluatePollingInput {
 export interface EvaluatePollingResult {
   nextInterval: number | false;
   nextAttempts: number;
+  timedOut: boolean;
+}
+
+export interface EvaluateTimedPollingInput {
+  queryStatus?: string;
+  workflowStatus?: string | null;
+  isActive: (status?: string | null) => boolean;
+  startedAtMs: number | null;
+  nowMs?: number;
+  maxDurationMs?: number;
+  intervalMs?: number;
+}
+
+export interface EvaluateTimedPollingResult {
+  nextInterval: number | false;
+  nextStartedAtMs: number | null;
   timedOut: boolean;
 }
 
@@ -106,6 +123,39 @@ export function evaluatePollingInterval({
   return {
     nextInterval: intervalMs,
     nextAttempts: pollAttempts + 1,
+    timedOut: false,
+  };
+}
+
+/**
+ * Wall-clock bounded polling evaluator safe against React Query v5 invoking
+ * `refetchInterval` multiple times per render cycle (StrictMode, focus, state updates).
+ */
+export function evaluateTimedPollingInterval({
+  queryStatus,
+  workflowStatus,
+  isActive,
+  startedAtMs,
+  nowMs = Date.now(),
+  maxDurationMs = MAX_POLL_DURATION_MS,
+  intervalMs = POLL_INTERVAL_MS,
+}: EvaluateTimedPollingInput): EvaluateTimedPollingResult {
+  if (queryStatus === 'error' || !isActive(workflowStatus)) {
+    return { nextInterval: false, nextStartedAtMs: null, timedOut: false };
+  }
+
+  const effectiveStart = startedAtMs ?? nowMs;
+  if (nowMs - effectiveStart >= maxDurationMs) {
+    return {
+      nextInterval: false,
+      nextStartedAtMs: effectiveStart,
+      timedOut: true,
+    };
+  }
+
+  return {
+    nextInterval: intervalMs,
+    nextStartedAtMs: effectiveStart,
     timedOut: false,
   };
 }

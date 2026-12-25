@@ -14,6 +14,24 @@ interface VisualFlowTimelineProps {
   className?: string;
 }
 
+const TEMPLATE_PREVIEW_VALUES: Record<string, string> = {
+  "{{firstName}}": "Alex",
+  "{{lastName}}": "Morgan",
+  "{{companyName}}": "Apex Technologies",
+  "{{jobTitle}}": "VP of Revenue",
+  "{{email}}": "alex.morgan@example.com",
+  "{{phone}}": "+1 (555) 234-5678",
+};
+
+function renderStepSubject(subject: string | null | undefined): string {
+  if (!subject?.trim()) return "";
+  let preview = subject;
+  for (const [token, value] of Object.entries(TEMPLATE_PREVIEW_VALUES)) {
+    preview = preview.replaceAll(token, value);
+  }
+  return preview.replace(/\s+/g, " ").trim();
+}
+
 export function VisualFlowTimeline({
   steps,
   selectedStepId,
@@ -101,7 +119,7 @@ export function VisualFlowTimeline({
                 </div>
 
                 <p className="text-xs font-bold text-gray-900 truncate w-full">
-                  {step.subjectTemplate || step.actionType || `Step ${step.stepOrder}`}
+                  {renderStepSubject(step.subjectTemplate) || step.actionType || `Step ${step.stepOrder}`}
                 </p>
 
                 <p className="text-[10px] text-gray-400 mt-0.5 truncate w-full">
