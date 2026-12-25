@@ -127,6 +127,12 @@ const navigationGroups: NavigationGroup[] = [
         description: "Human approval queue",
         icon: ClipboardCheck,
       },
+      {
+        href: "/workflow-runs",
+        label: "Workflow runs",
+        description: "Execution history and failure details",
+        icon: Activity,
+      },
     ],
   },
 ];
