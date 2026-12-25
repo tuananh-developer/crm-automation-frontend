@@ -133,6 +133,12 @@ const navigationGroups: NavigationGroup[] = [
         description: "Execution history and failure details",
         icon: Activity,
       },
+      {
+        href: "/customer-tasks",
+        label: "Customer tasks",
+        description: "Customer success task lifecycle",
+        icon: ClipboardCheck,
+      },
     ],
   },
 ];
