@@ -635,7 +635,10 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
 
       {activeTab === "feedback" && (
         <section aria-label="Customer Feedback Panel">
-          <CustomerFeedbackTab customerId={customer.id} />
+          <CustomerFeedbackTab
+            customerId={customer.id}
+            customerEmail={customer.email}
+          />
         </section>
       )}
 
