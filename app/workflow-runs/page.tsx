@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { getApiErrorMessage } from "@/services/api-client";
-import { getWorkflowRun, listWorkflowRuns, type WorkflowRun } from "@/services/workflow-run.service";
+import { getWorkflowRun, listWorkflowRuns } from "@/services/workflow-run.service";
 
 function tone(status:string):"success"|"danger"|"warning"|"info"|"neutral" {
   if(["SUCCESS","COMPLETED","SUCCEEDED"].includes(status)) return "success";
