@@ -606,26 +606,54 @@ function RenewalsWorkbenchContent() {
             </div>
 
             <div className={styles.panelBody}>
-              <div className={styles.statStrip}>
-                <div className={styles.statCell}>
-                  <span className={styles.statLabel}>Contract value</span>
-                  <strong className={styles.statValue}>
+              <div className={styles.renewalMetrics}>
+                <div className={styles.renewalMetricCard}>
+                  <span className={styles.renewalMetricLabel}>Contract value</span>
+                  <strong className={styles.renewalMetricValue}>
                     {formatMoney(activeContract.amount)}
                   </strong>
+                  <span className={styles.renewalMetricCaption}>
+                    Current contract amount
+                  </span>
                 </div>
-                <div className={styles.statCell}>
-                  <span className={styles.statLabel}>Start — End</span>
-                  <strong className={styles.statValue}>
-                    {formatDate(activeContract.startDate)} →{" "}
-                    {formatDate(activeContract.endDate)}
-                  </strong>
+
+                <div className={styles.renewalMetricCard}>
+                  <span className={styles.renewalMetricLabel}>Contract period</span>
+                  <div className={styles.renewalPeriod}>
+                    <div>
+                      <span className={styles.renewalPeriodLabel}>Start</span>
+                      <strong className={styles.renewalPeriodDate}>
+                        {formatDate(activeContract.startDate)}
+                      </strong>
+                    </div>
+                    <span className={styles.renewalPeriodDivider} aria-hidden="true">
+                      →
+                    </span>
+                    <div>
+                      <span className={styles.renewalPeriodLabel}>End</span>
+                      <strong className={styles.renewalPeriodDate}>
+                        {formatDate(activeContract.endDate)}
+                      </strong>
+                    </div>
+                  </div>
                 </div>
-                <div className={styles.statCell}>
-                  <span className={styles.statLabel}>Renewal date</span>
-                  <strong className={styles.statValue}>
-                    {formatDate(activeContract.renewalDate)} (
-                    {computeUrgencyLabel(activeContract.renewalDate).level})
-                  </strong>
+
+                <div className={styles.renewalMetricCard}>
+                  <span className={styles.renewalMetricLabel}>Renewal date</span>
+                  <div className={styles.renewalDateRow}>
+                    <strong className={styles.renewalMetricValue}>
+                      {formatDate(activeContract.renewalDate)}
+                    </strong>
+                    <span
+                      className={styles.renewalUrgency}
+                      data-urgency={computeUrgencyLabel(activeContract.renewalDate).level}
+                    >
+                      {computeUrgencyLabel(activeContract.renewalDate).level}
+                    </span>
+                  </div>
+                  <span className={styles.renewalMetricCaption}>
+                    Scheduled contract renewal
+                  </span>
                 </div>
               </div>
 
