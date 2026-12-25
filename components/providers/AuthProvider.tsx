@@ -123,6 +123,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+export function useOptionalAuth(): AuthContextType | undefined {
+  return React.useContext(AuthContext);
+}
+
 export function useAuth(): AuthContextType {
   const context = React.useContext(AuthContext);
   if (!context) {

@@ -9,7 +9,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-import { useAuth } from "@/hooks/useAuth";
+import { useOptionalAuth } from "@/components/providers/AuthProvider";
 import { getApiErrorMessage } from "@/services/api-client";
 import {
   activateSegment,
@@ -75,7 +75,8 @@ export default function SegmentDetailPage() {
     null,
   );
 
-  const { user } = useAuth();
+  const auth = useOptionalAuth();
+  const user = auth?.user;
   const segmentQuery = useQuery({
     queryKey: ["segments", segmentId],
     queryFn: () => getSegment(segmentId),
