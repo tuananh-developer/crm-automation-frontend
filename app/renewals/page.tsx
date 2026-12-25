@@ -1335,12 +1335,34 @@ function RenewalsWorkbenchContent() {
                             />
                           </div>
 
+                          {activeAttempt.validationResult?.grounded === false ? (
+                            <div
+                              className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+                              role="alert"
+                            >
+                              <p className="font-semibold">
+                                Contract grounding validation failed
+                              </p>
+                              <p className="mt-1 text-xs leading-relaxed">
+                                This draft failed contract grounding checks and
+                                cannot be approved yet. Please edit the email
+                                content to reference contract{" "}
+                                <strong>{activeContract.contractNumber}</strong>{" "}
+                                and remove any unresolved{" "}
+                                <code>{"{{...}}"}</code> placeholders, then save
+                                before approving.
+                              </p>
+                            </div>
+                          ) : null}
+
                           <Button
                             type="button"
                             className="w-full sm:w-auto"
                             disabled={
                               approveAttemptMutation.isPending ||
                               isEditingEmail ||
+                              activeAttempt.validationResult?.grounded ===
+                                false ||
                               !consentGranted ||
                               !consentEvidenceReference.trim() ||
                               !templateApproved ||
