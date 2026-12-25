@@ -18,6 +18,7 @@ import {
   Package,
   ScanSearch,
   X,
+  Users,
 } from "lucide-react";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { UserNav } from "@/components/auth/UserNav";
