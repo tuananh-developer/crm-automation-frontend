@@ -7,6 +7,7 @@ import type {
   RenewalAttempt,
   SaveRenewalAttemptInput,
   UpdateContractInput,
+  UpdateRenewalAttemptInput,
 } from "@/types/renewal";
 
 function unwrapArray<T>(body: unknown): T[] {
@@ -85,6 +86,17 @@ export async function createRenewalAttempt(
 ): Promise<RenewalAttempt> {
   const response = await apiClient.post<RenewalAttempt>(
     `/customer-contracts/${encodeURIComponent(contractId)}/renewal-attempts`,
+    payload,
+  );
+  return response.data;
+}
+
+export async function updateRenewalAttempt(
+  attemptId: string,
+  payload: UpdateRenewalAttemptInput,
+): Promise<RenewalAttempt> {
+  const response = await apiClient.patch<RenewalAttempt>(
+    `/renewal-attempts/${encodeURIComponent(attemptId)}`,
     payload,
   );
   return response.data;

@@ -3433,3 +3433,117 @@
   max-width: 100%;
   white-space: nowrap;
 }
+
+
+/* WF13 proposal filters and in-place email editing. */
+.renewalFilterBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.2rem 0 0.8rem;
+}
+
+.renewalFilterButton,
+.renewalFilterButtonActive {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid var(--desk-rule);
+  border-radius: 999px;
+  padding: 0.35rem 0.7rem;
+  background: var(--desk-panel);
+  color: var(--desk-ink-2);
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.renewalFilterButton span,
+.renewalFilterButtonActive span {
+  min-width: 1.25rem;
+  border-radius: 999px;
+  padding: 0.05rem 0.3rem;
+  background: var(--desk-well);
+  color: var(--desk-muted);
+  font-size: 0.68rem;
+  text-align: center;
+}
+
+.renewalFilterButtonActive {
+  border-color: var(--desk-ink-2);
+  background: var(--desk-well);
+  color: var(--desk-ink);
+}
+
+.renewalEmailEditor {
+  display: grid;
+  gap: 0.9rem;
+  border: 1px solid var(--desk-rule);
+  border-radius: 0.9rem;
+  padding: 1rem;
+  background: var(--desk-panel);
+}
+
+.renewalEmailEditorHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.renewalEmailEditorHeader > div {
+  min-width: 0;
+}
+
+.renewalEmailEditorHeader strong {
+  color: var(--desk-ink);
+  font-size: 0.88rem;
+}
+
+.renewalEmailEditorHeader p {
+  margin: 0.2rem 0 0;
+  color: var(--desk-muted);
+  font-size: 0.74rem;
+}
+
+.renewalEmailPreview {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.renewalEmailPreview > div {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.renewalEmailPreview strong {
+  color: var(--desk-ink);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.renewalEmailPreview .proposalBody {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.renewalEditNotice {
+  margin: 0;
+  color: var(--desk-muted);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.renewalEditActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+@media (max-width: 48rem) {
+  .renewalEmailEditorHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
