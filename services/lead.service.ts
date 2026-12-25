@@ -1,5 +1,6 @@
 import axios from "axios";
 import { apiClient } from "@/services/api-client";
+import { getEnrollmentsByLead } from "@/services/follow-up.service";
 import type {
   ConvertLeadDto,
   ConvertLeadResult,
@@ -195,21 +196,20 @@ export const leadService = {
    * Get all follow-up enrollments for a lead (UC06)
    */
   async getEnrollmentsByLeadId(leadId: string): Promise<LeadFollowUpEnrollment[]> {
-    const { data } = await apiClient.get<LeadFollowUpEnrollment[]>(
-      `/follow-ups/enrollments/by-lead/${leadId}`,
-    );
-    return data ?? [];
+    return getEnrollmentsByLead(leadId);
   },
 
   /**
-   * Get active follow-up enrollment for a lead (UC06)
+   * Get active (or paused) follow-up enrollment for a lead (UC06)
    */
   async getActiveEnrollmentByLeadId(leadId: string): Promise<LeadFollowUpEnrollment | null> {
     try {
-      const { data } = await apiClient.get<LeadFollowUpEnrollment | null>(
-        `/follow-ups/enrollments/by-lead/${leadId}/active`,
+      const enrollments = await this.getEnrollmentsByLeadId(leadId);
+      return (
+        enrollments.find((enrollment) => enrollment.status === "ACTIVE") ??
+        enrollments.find((enrollment) => enrollment.status === "PAUSED") ??
+        null
       );
-      return data ?? null;
     } catch (err: unknown) {
       if (axios.isAxiosError(err) && err.response?.status === 404) {
         return null;
