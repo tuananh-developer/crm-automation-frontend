@@ -84,6 +84,10 @@ export interface SaveRenewalAttemptInput {
   aiModel?: string;
 }
 
+export interface UpdateRenewalAttemptInput {
+  draftContent: string;
+}
+
 export interface ApproveRenewalAttemptInput {
   consentGranted: boolean;
   consentEvidenceReference: string;
