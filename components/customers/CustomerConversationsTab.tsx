@@ -29,13 +29,13 @@ import {
 import { getApiErrorMessage } from "@/services/api-client";
 import {
   checkTranscriptStuck,
-  evaluatePollingInterval,
+  evaluateTimedPollingInterval,
   getPersistedTranscriptId,
   getTranscriptStatusBadgeTone,
   isTranscriptProcessingActive,
   isTranscriptProcessingDone,
   isTranscriptProcessingFailed,
-  MAX_POLL_ATTEMPTS,
+  MAX_POLL_DURATION_MS,
   POLL_INTERVAL_MS,
   setPersistedTranscriptId,
 } from "@/lib/workflow-polling";
@@ -74,7 +74,7 @@ function CustomerConversationsTabContent({
   );
   const [submitError, setSubmitError] = React.useState<string | null>(null);
   const [isPollingTimedOut, setIsPollingTimedOut] = React.useState(false);
-  const pollAttemptsRef = React.useRef(0);
+  const pollStartedAtRef = React.useRef<number | null>(null);
   const pendingIdempotencyKeyRef = React.useRef<string | null>(null);
 
   const updateLastTranscriptId = React.useCallback(
@@ -99,16 +99,16 @@ function CustomerConversationsTabContent({
       lastTranscriptId ? getTranscriptSummary(lastTranscriptId) : null,
     enabled: Boolean(lastTranscriptId),
     refetchInterval: (query) => {
-      const result = evaluatePollingInterval({
+      const result = evaluateTimedPollingInterval({
         queryStatus: query.state.status,
         workflowStatus: query.state.data?.processingStatus,
         isActive: isTranscriptProcessingActive,
-        pollAttempts: pollAttemptsRef.current,
-        maxAttempts: MAX_POLL_ATTEMPTS,
+        startedAtMs: pollStartedAtRef.current,
+        maxDurationMs: MAX_POLL_DURATION_MS,
         intervalMs: POLL_INTERVAL_MS,
       });
 
-      pollAttemptsRef.current = result.nextAttempts;
+      pollStartedAtRef.current = result.nextStartedAtMs;
       if (result.timedOut) {
         setTimeout(() => setIsPollingTimedOut(true), 0);
       }
@@ -117,7 +117,7 @@ function CustomerConversationsTabContent({
   });
 
   const handleManualRefresh = () => {
-    pollAttemptsRef.current = 0;
+    pollStartedAtRef.current = null;
     setIsPollingTimedOut(false);
     void refetch();
   };
@@ -141,7 +141,7 @@ function CustomerConversationsTabContent({
       setContent("");
       setIsFormOpen(false);
       setSubmitError(null);
-      pollAttemptsRef.current = 0;
+      pollStartedAtRef.current = Date.now();
       setIsPollingTimedOut(false);
       updateLastTranscriptId(data.transcriptId);
     },
