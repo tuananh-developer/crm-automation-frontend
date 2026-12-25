@@ -3276,19 +3276,152 @@
 }
 
 
-/* Renewal / workbench metric cards: keep labels and values on separate lines. */
-.statCell > .statLabel {
-  display: block;
-  margin-bottom: 0.45rem;
-  line-height: 1.35;
+
+
+/* WF13 renewal overview metrics — isolated from the shared workbench cards. */
+.renewalMetrics {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr) minmax(0, 0.95fr);
+  gap: 0.9rem;
 }
 
-.statCell > .statValue {
+.renewalMetricCard {
+  display: flex;
+  min-width: 0;
+  min-height: 8.2rem;
+  flex-direction: column;
+  justify-content: center;
+  border: 1px solid var(--desk-rule);
+  border-radius: 1rem;
+  padding: 1.1rem 1.2rem;
+  background: var(--desk-panel);
+  box-shadow: 0 2px 8px color-mix(in oklab, var(--desk-ink) 4%, transparent);
+}
+
+.renewalMetricLabel {
+  color: var(--desk-muted);
+  font-size: 0.68rem;
+  font-weight: 720;
+  letter-spacing: 0.075em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.renewalMetricValue {
   display: block;
-  margin-top: 0;
-  max-width: 100%;
-  font-size: clamp(1.35rem, 2vw, 1.9rem);
-  line-height: 1.15;
-  letter-spacing: -0.035em;
+  min-width: 0;
+  margin-top: 0.65rem;
+  color: var(--desk-ink);
+  font-size: clamp(1.35rem, 1.8vw, 1.75rem);
+  font-weight: 720;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
   overflow-wrap: anywhere;
+}
+
+.renewalMetricCaption {
+  display: block;
+  margin-top: 0.45rem;
+  color: var(--desk-muted);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.renewalPeriod {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.8rem;
+}
+
+.renewalPeriod > div {
+  display: grid;
+  min-width: 0;
+  gap: 0.3rem;
+}
+
+.renewalPeriodLabel {
+  color: var(--desk-muted);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.renewalPeriodDate {
+  color: var(--desk-ink);
+  font-size: clamp(0.9rem, 1.15vw, 1.05rem);
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.renewalPeriodDivider {
+  color: var(--desk-muted);
+  font-size: 1rem;
+}
+
+.renewalDateRow {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 0.45rem;
+}
+
+.renewalDateRow .renewalMetricValue {
+  margin-top: 0.2rem;
+}
+
+.renewalUrgency {
+  display: inline-flex;
+  min-height: 1.65rem;
+  align-items: center;
+  border: 1px solid var(--desk-rule);
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  background: var(--desk-well);
+  color: var(--desk-ink-2);
+  font-size: 0.65rem;
+  font-weight: 750;
+  letter-spacing: 0.055em;
+}
+
+.renewalUrgency[data-urgency="HIGH"],
+.renewalUrgency[data-urgency="CRITICAL"] {
+  border-color: #efd8a9;
+  background: #fff7e8;
+  color: #8a5b13;
+}
+
+.renewalUrgency[data-urgency="EXPIRED"] {
+  border-color: #f0c9cc;
+  background: #fff1f2;
+  color: #a8323d;
+}
+
+@media (max-width: 76rem) {
+  .renewalMetrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .renewalMetricCard:nth-child(2) {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 48rem) {
+  .renewalMetrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .renewalMetricCard {
+    min-height: 7.2rem;
+  }
 }
