@@ -3425,3 +3425,11 @@
     min-height: 7.2rem;
   }
 }
+
+/* Keep WF13 contract and attempt statuses as compact, readable pills. */
+.renewalStatusBadge {
+  flex: 0 0 auto;
+  width: max-content;
+  max-width: 100%;
+  white-space: nowrap;
+}
