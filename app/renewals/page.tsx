@@ -68,27 +68,50 @@ function computeUrgencyLabel(renewalDate: string | null): {
   return { level: "LOW", days: diffDays };
 }
 
+function renewalStatusClass(colorClass: string): string {
+  return `${styles.status} ${colorClass} ${styles.renewalStatusBadge}`;
+}
+
+function formatStatusLabel(status: string): string {
+  const label = status.toLowerCase().replaceAll("_", " ");
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
 function contractStatusClass(status: string): string {
   const upper = status.toUpperCase();
-  if (upper === "ACTIVE" || upper === "RENEWED") return styles.statusGreen;
-  if (upper === "PENDING_RENEWAL") return styles.statusAmber;
-  if (upper === "EXPIRED" || upper === "CANCELLED") return styles.statusRed;
-  return styles.statusBlue;
+  if (upper === "ACTIVE" || upper === "RENEWED") {
+    return renewalStatusClass(styles.statusGreen);
+  }
+  if (upper === "PENDING_RENEWAL") {
+    return renewalStatusClass(styles.statusAmber);
+  }
+  if (upper === "EXPIRED" || upper === "CANCELLED") {
+    return renewalStatusClass(styles.statusRed);
+  }
+  return renewalStatusClass(styles.statusBlue);
 }
 
 function attemptStatusClass(status: string): string {
   const upper = status.toUpperCase();
-  if (upper === "APPROVED" || upper === "SENT") return styles.statusGreen;
-  if (upper === "DRAFT" || upper === "PROCESSING") return styles.statusAmber;
+  if (upper === "APPROVED" || upper === "SENT") {
+    return renewalStatusClass(styles.statusGreen);
+  }
+  if (
+    upper === "DRAFT" ||
+    upper === "PROCESSING" ||
+    upper === "PENDING_APPROVAL"
+  ) {
+    return renewalStatusClass(styles.statusAmber);
+  }
   if (
     upper === "FAILED" ||
     upper === "PERMANENT_FAILURE" ||
     upper === "RETRYABLE_FAILURE" ||
     upper === "UNKNOWN"
   ) {
-    return styles.statusRed;
+    return renewalStatusClass(styles.statusRed);
   }
-  return styles.statusBlue;
+  return renewalStatusClass(styles.statusBlue);
 }
 
 function createIdempotencyKey(prefix: string): string {
@@ -707,7 +730,7 @@ function RenewalsWorkbenchContent() {
                               </small>
                             </span>
                             <span className={attemptStatusClass(attempt.status)}>
-                              {attempt.status.toLowerCase().replaceAll("_", " ")}
+                              {formatStatusLabel(attempt.status)}
                             </span>
                           </button>
                         );
@@ -794,9 +817,7 @@ function RenewalsWorkbenchContent() {
                         <span
                           className={attemptStatusClass(activeAttempt.status)}
                         >
-                          {activeAttempt.status
-                            .toLowerCase()
-                            .replaceAll("_", " ")}
+                          {formatStatusLabel(activeAttempt.status)}
                         </span>
                       </div>
 
