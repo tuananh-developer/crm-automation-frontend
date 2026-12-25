@@ -61,7 +61,7 @@ type RenewalAttemptFilter =
 
 function splitRenewalEmail(content: string | null, contractNumber: string) {
   const raw = content?.trim() ?? "";
-  const match = /^Subject:\\s*(.+)\\r?\\n(?:\\r?\\n)?/i.exec(raw);
+  const match = /^Subject:\s*(.+)\r?\n(?:\r?\n)?/i.exec(raw);
   return {
     subject: match?.[1]?.trim() || `Contract Renewal Proposal — ${contractNumber}`,
     body: match ? raw.slice(match[0].length).trim() : raw,
@@ -426,7 +426,7 @@ function RenewalsWorkbenchContent() {
     if (!activeAttempt || !emailSubject.trim() || !emailBody.trim()) return;
     updateAttemptMutation.mutate({
       attemptId: activeAttempt.id,
-      draftContent: `Subject: ${emailSubject.trim()}\\n\\n${emailBody.trim()}`,
+      draftContent: `Subject: ${emailSubject.trim()}\n\n${emailBody.trim()}`,
     });
   };
 
