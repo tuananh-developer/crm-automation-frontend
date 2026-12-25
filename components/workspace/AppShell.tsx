@@ -18,6 +18,7 @@ import {
   Package,
   ScanSearch,
   X,
+  Users,
 } from "lucide-react";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { UserNav } from "@/components/auth/UserNav";
@@ -127,6 +128,18 @@ const navigationGroups: NavigationGroup[] = [
         description: "Human approval queue",
         icon: ClipboardCheck,
       },
+      {
+        href: "/workflow-runs",
+        label: "Workflow runs",
+        description: "Execution history and failure details",
+        icon: Activity,
+      },
+      {
+        href: "/customer-tasks",
+        label: "Customer tasks",
+        description: "Customer success task lifecycle",
+        icon: ClipboardCheck,
+      },
     ],
   },
 ];
@@ -153,6 +166,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   label: "Product catalog",
                   description: "Manage quote products and pricing",
                   icon: Package,
+                },
+                {
+                  href: "/admin/users",
+                  label: "User management",
+                  description: "Manage workspace accounts and roles",
+                  icon: Users,
                 },
               ],
             },
