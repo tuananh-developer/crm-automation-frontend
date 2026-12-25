@@ -9,6 +9,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+import { useAuth } from "@/hooks/useAuth";
 import { getApiErrorMessage } from "@/services/api-client";
 import {
   activateSegment,
@@ -74,16 +75,21 @@ export default function SegmentDetailPage() {
     null,
   );
 
+  const { user } = useAuth();
   const segmentQuery = useQuery({
     queryKey: ["segments", segmentId],
     queryFn: () => getSegment(segmentId),
     enabled: Boolean(segmentId),
   });
 
+  const canAccessWf07 =
+    Boolean(segmentQuery.data) &&
+    (user?.role !== "SALES" || segmentQuery.data?.createdBy === user?.id);
+
   const wf07SummaryQuery = useQuery({
     queryKey: ["segments", segmentId, "wf07-summary"],
     queryFn: () => getSegmentWorkflowSummary(segmentId),
-    enabled: Boolean(segmentId),
+    enabled: Boolean(segmentId) && canAccessWf07,
     refetchInterval: (query) => {
       const result = evaluatePollingInterval({
         queryStatus: query.state.status,
@@ -303,16 +309,17 @@ export default function SegmentDetailPage() {
         }
         onDelete={() => setConfirmAction("delete")}
         onEvaluate={() => setEvaluateOpen(true)}
-        onRunWorkflow={() => wf07TriggerMutation.mutate()}
+        onRunWorkflow={canAccessWf07 ? () => wf07TriggerMutation.mutate() : undefined}
       />
 
-      <SegmentWorkflowSummaryCard
-        isActiveSegment={segment.isActive}
-        workflowData={wf07SummaryQuery.data}
-        isLoading={wf07SummaryQuery.isLoading}
-        isFetching={wf07SummaryQuery.isFetching}
-        isError={wf07SummaryQuery.isError}
-        errorMessage={
+      {canAccessWf07 ? (
+        <SegmentWorkflowSummaryCard
+          isActiveSegment={segment.isActive}
+          workflowData={wf07SummaryQuery.data}
+          isLoading={wf07SummaryQuery.isLoading}
+          isFetching={wf07SummaryQuery.isFetching}
+          isError={wf07SummaryQuery.isError}
+          errorMessage={
           wf07SummaryQuery.isError
             ? getApiErrorMessage(wf07SummaryQuery.error)
             : null
@@ -322,7 +329,8 @@ export default function SegmentDetailPage() {
         isPollingTimedOut={wf07PollingTimedOut}
         onRun={() => wf07TriggerMutation.mutate()}
         onRefresh={handleRefreshWf07}
-      />
+        />
+      ) : null}
 
       {evaluationResults.length > 0 ? (
         <div className="space-y-3">
