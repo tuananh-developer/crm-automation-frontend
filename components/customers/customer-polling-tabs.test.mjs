@@ -264,6 +264,90 @@ test('Customer360Tab keeps polling across PENDING -> RUNNING -> SUCCESS/FAILED a
   assert.match(failedRender.html, /n8n timeout/);
 });
 
+test('WF07 segment page polls its persisted run and renders the running state', () => {
+  setupMockWindow();
+  const queryClient = new ReactQuery.QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  queryClient.setQueryData(['segments', 'segment-1'], {
+    id: 'segment-1',
+    name: 'Enterprise Tech',
+    description: 'Enterprise technology customers',
+    criteria: { logic: 'AND', conditions: [], assignmentType: 'RULE' },
+    isActive: true,
+    createdBy: 'user-1',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    customerCount: 1,
+  });
+  queryClient.setQueryData(['segments', 'segment-1', 'wf07-summary'], {
+    workflowRunId: 'wf07-run-1',
+    segmentId: 'segment-1',
+    status: 'RUNNING',
+    startedAt: new Date().toISOString(),
+    finishedAt: null,
+    createdAt: new Date().toISOString(),
+    errorMessage: null,
+    summary: null,
+  });
+
+  const originalLoad = Module._load;
+  Module._load = function (request, parent, isMain) {
+    if (request.endsWith('.css')) {
+      return {};
+    }
+    if (request === 'next/navigation') {
+      return {
+        useParams: () => ({ id: 'segment-1' }),
+        useRouter: () => ({ push() {}, refresh() {} }),
+      };
+    }
+    return originalLoad.call(this, request, parent, isMain);
+  };
+
+  try {
+    const { default: SegmentDetailPage } = loadFrontendModule(
+      'app/segments/[id]/page.tsx',
+    );
+    const render = renderWithQuerySpy(() =>
+      ReactDOMServer.renderToStaticMarkup(
+        React.createElement(
+          ReactQuery.QueryClientProvider,
+          { client: queryClient },
+          React.createElement(SegmentDetailPage),
+        ),
+      ),
+    );
+    const summaryQuery = render.capturedQueries.find(
+      (query) =>
+        Array.isArray(query.queryKey) &&
+        query.queryKey[0] === 'segments' &&
+        query.queryKey[2] === 'wf07-summary',
+    );
+
+    assert.ok(summaryQuery?.refetchInterval);
+    for (const status of ['PENDING', 'RUNNING']) {
+      assert.equal(
+        summaryQuery.refetchInterval({
+          state: { status: 'success', data: { status } },
+        }),
+        3000,
+      );
+    }
+    for (const status of ['SUCCESS', 'FAILED', 'CANCELLED']) {
+      assert.equal(
+        summaryQuery.refetchInterval({
+          state: { status: 'success', data: { status } },
+        }),
+        false,
+      );
+    }
+    assert.match(render.html, /WF07 Running/);
+  } finally {
+    Module._load = originalLoad;
+  }
+});
+
 test('CustomerConversationsTab polls RUNNING, renders SUCCESS badge properly, and rejects action items without status=CANCELLED', async () => {
   setupMockWindow();
   const apiClientMod = loadFrontendModule('services/api-client.ts');

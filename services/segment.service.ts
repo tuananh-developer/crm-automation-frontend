@@ -1,4 +1,4 @@
-import { apiClient } from "./api-client";
+import { apiClient, createIdempotencyKey } from "./api-client";
 import type {
   CustomerSegmentAssignment,
   EvaluateBulkPayload,
@@ -11,6 +11,7 @@ import type {
   SegmentEvaluationResult,
   SegmentListResponse,
   SegmentPayload,
+  SegmentWorkflowSummaryResponse,
 } from "@/types/segment";
 
 /**
@@ -120,8 +121,9 @@ export async function evaluateCustomer(
 }
 
 /**
- * Bulk evaluation. RULE runs synchronously in the backend, while AI dispatches
- * the WF07 n8n segmentation workflow asynchronously (status: "PROCESSING").
+ * Direct backend RULE evaluation (`POST /segments/:id/evaluate-all`).
+ * Note: This does NOT trigger the complete n8n WF07 workflow. Use `triggerSegmentWorkflow`
+ * to run WF07 with persisted execution statistics and AI insights.
  */
 export async function evaluateSegmentCustomers(
   segmentId: string,
@@ -132,6 +134,53 @@ export async function evaluateSegmentCustomers(
     payload,
   );
   return response.data;
+}
+
+/**
+ * Build a bounded Idempotency-Key (<= 120 chars) for POST /segments/:id/workflow-trigger.
+ */
+export function createSegmentWorkflowIdempotencyKey(): string {
+  return createIdempotencyKey("wf07");
+}
+
+/**
+ * WF07 - Initiate complete n8n Customer Segmentation workflow for an active segment.
+ */
+export async function triggerSegmentWorkflow(
+  segmentId: string,
+  idempotencyKey?: string,
+): Promise<{ message: string; workflowRunId: string; status: string }> {
+  const normalizedKey =
+    idempotencyKey?.trim().slice(0, 120) ||
+    createSegmentWorkflowIdempotencyKey();
+  const response = await apiClient.post<{
+    message: string;
+    workflowRunId: string;
+    status: string;
+  }>(
+    `/segments/${encodeURIComponent(segmentId)}/workflow-trigger`,
+    {},
+    {
+      headers: {
+        "Idempotency-Key": normalizedKey,
+      },
+    },
+  );
+  return response.data;
+}
+
+/**
+ * WF07 - Fetch sanitized latest workflow run status and persisted summary.
+ */
+export async function getSegmentWorkflowSummary(
+  segmentId: string,
+  runId?: string,
+): Promise<SegmentWorkflowSummaryResponse | null> {
+  const response = await apiClient.get<SegmentWorkflowSummaryResponse | null>(
+    `/segments/${encodeURIComponent(segmentId)}/workflow-summary`,
+    { params: runId ? { runId } : undefined },
+  );
+  return response.data ?? null;
 }
 
 export type { Segment, SegmentAssignmentType, SegmentCriteria };

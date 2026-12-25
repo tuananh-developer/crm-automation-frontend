@@ -1,6 +1,7 @@
 import { apiClient, createIdempotencyKey } from "./api-client";
 import type {
   AccountHealthSnapshot,
+  ChurnWorkflowStatusResponse,
   Customer,
   CustomerChurnAssessment,
   CustomerDetail,
@@ -99,6 +100,53 @@ export async function getCustomerChurnAssessments(
     return body;
   }
   return Array.isArray(body?.data) ? body.data : [];
+}
+
+/**
+ * Build a bounded Idempotency-Key (<= 120 chars) for POST /customers/:customerId/churn-assessments/trigger.
+ */
+export function createChurnMonitoringIdempotencyKey(): string {
+  return createIdempotencyKey("wf06");
+}
+
+/**
+ * WF06 - Initiate churn monitoring workflow for an authorized customer (returns 202 Accepted).
+ */
+export async function triggerChurnMonitoring(
+  customerId: string,
+  idempotencyKey?: string,
+): Promise<{ message: string; workflowRunId: string; status: string }> {
+  const normalizedKey =
+    idempotencyKey?.trim().slice(0, 120) ||
+    createChurnMonitoringIdempotencyKey();
+  const response = await apiClient.post<{
+    message: string;
+    workflowRunId: string;
+    status: string;
+  }>(
+    `/customers/${encodeURIComponent(customerId)}/churn-assessments/trigger`,
+    {},
+    {
+      headers: {
+        "Idempotency-Key": normalizedKey,
+      },
+    },
+  );
+  return response.data;
+}
+
+/**
+ * WF06 - Fetch sanitized latest workflow run status for a customer.
+ */
+export async function getChurnWorkflowStatus(
+  customerId: string,
+  runId?: string,
+): Promise<ChurnWorkflowStatusResponse | null> {
+  const response = await apiClient.get<ChurnWorkflowStatusResponse | null>(
+    `/customers/${encodeURIComponent(customerId)}/churn-assessments/workflow-status`,
+    { params: runId ? { runId } : undefined },
+  );
+  return response.data ?? null;
 }
 
 /**
