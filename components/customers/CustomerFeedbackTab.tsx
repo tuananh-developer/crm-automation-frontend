@@ -8,7 +8,6 @@ import {
   Clock,
   Copy,
   ExternalLink,
-  Link2,
   Loader2,
   Mail,
   MessageSquare,
@@ -77,16 +76,11 @@ function CustomerFeedbackTabContent({
   customerEmail,
 }: CustomerFeedbackTabProps) {
   const queryClient = useQueryClient();
-  const [activePanel, setActivePanel] = React.useState<
-    "none" | "survey" | "offline"
-  >("none");
+  const [isOfflineFormOpen, setIsOfflineFormOpen] = React.useState(false);
   const [content, setContent] = React.useState("");
   const [source, setSource] = React.useState("PHONE_CALL");
   const [rating, setRating] = React.useState<number | null>(null);
   const [submitError, setSubmitError] = React.useState<string | null>(null);
-  const [surveyEmail, setSurveyEmail] = React.useState(customerEmail ?? "");
-  const [sendEmailInvite, setSendEmailInvite] = React.useState(false);
-  const [expiresInDays, setExpiresInDays] = React.useState(7);
   const [surveyError, setSurveyError] = React.useState<string | null>(null);
   const [latestSurvey, setLatestSurvey] =
     React.useState<CreateFeedbackSurveyResponse | null>(null);
@@ -152,9 +146,8 @@ function CustomerFeedbackTabContent({
   const createSurveyMutation = useMutation({
     mutationFn: () =>
       createFeedbackSurvey(customerId, {
-        sendEmail: sendEmailInvite,
-        expiresInDays,
-        ...(surveyEmail.trim() ? { recipientEmail: surveyEmail.trim() } : {}),
+        sendEmail: true,
+        expiresInDays: 7,
       }),
     onSuccess: (data) => {
       setLatestSurvey(data);
@@ -180,7 +173,7 @@ function CustomerFeedbackTabContent({
     onSuccess: () => {
       setContent("");
       setRating(null);
-      setActivePanel("none");
+      setIsOfflineFormOpen(false);
       setSubmitError(null);
       pollAttemptsRef.current = 0;
       setIsPollingTimedOut(false);
@@ -213,8 +206,7 @@ function CustomerFeedbackTabContent({
     submitMutation.mutate();
   };
 
-  const handleCreateSurvey = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSendSurveyEmail = () => {
     setSurveyError(null);
     createSurveyMutation.mutate();
   };
@@ -225,7 +217,7 @@ function CustomerFeedbackTabContent({
 
   return (
     <div data-testid="customer-feedback-container" className="space-y-6">
-      {/* Header with Survey Invite & Offline Log Triggers */}
+      {/* Header with One-Click Email Survey Invite & Offline Log Triggers */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#e2e8e4] bg-[#f9faf9] p-4">
         <div>
           <div className="flex items-center gap-2">
@@ -238,35 +230,44 @@ function CustomerFeedbackTabContent({
             </Badge>
           </div>
           <p className="mt-0.5 text-xs text-gray-500">
-            Gửi liên kết khảo sát dùng 1 lần để khách hàng tự đánh giá. Hệ thống tự động khử PII, phân loại cảm xúc bằng AI và escalation khi cần.
+            Gửi liên kết khảo sát dùng 1 lần tới email khách hàng để khách tự đánh giá. Hệ thống tự động khử PII, phân loại cảm xúc bằng AI và escalation khi cần.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
-            data-testid="btn-open-survey-panel"
-            onClick={() =>
-              setActivePanel((prev) => (prev === "survey" ? "none" : "survey"))
+            data-testid="btn-send-survey-email"
+            onClick={handleSendSurveyEmail}
+            disabled={createSurveyMutation.isPending}
+            title={
+              customerEmail
+                ? `Gửi mẫu đánh giá tới ${customerEmail}`
+                : "Khách hàng chưa có địa chỉ email"
             }
             className="bg-[var(--app-accent)] text-white hover:bg-[#123023]"
           >
-            <Link2 className="size-4" />
-            {activePanel === "survey" ? "Đóng lời mời" : "Mời khách đánh giá"}
+            {createSurveyMutation.isPending ? (
+              <>
+                <Loader2 className="size-4 animate-spin" />
+                Đang gửi...
+              </>
+            ) : (
+              <>
+                <Mail className="size-4" />
+                Gửi đánh giá qua email
+              </>
+            )}
           </Button>
 
           <Button
             type="button"
             variant="outline"
             data-testid="btn-open-feedback-form"
-            onClick={() =>
-              setActivePanel((prev) => (prev === "offline" ? "none" : "offline"))
-            }
+            onClick={() => setIsOfflineFormOpen((prev) => !prev)}
           >
             <PhoneCall className="size-3.5" />
-            {activePanel === "offline"
-              ? "Đóng form"
-              : "Ghi nhận offline"}
+            {isOfflineFormOpen ? "Đóng form" : "Ghi nhận offline"}
           </Button>
 
           <Button
@@ -284,120 +285,23 @@ function CustomerFeedbackTabContent({
         </div>
       </div>
 
-      {/* Primary Flow: Create Single-Use Customer Survey Link */}
-      {activePanel === "survey" && (
+      {/* Survey Send Error */}
+      {surveyError && (
+        <div
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700"
+        >
+          {surveyError}
+        </div>
+      )}
+
+      {/* Latest Sent Survey Link & Status */}
+      {(latestSurvey || surveyHistory.length > 0) && (
         <Card
           data-testid="feedback-survey-card"
           className="border-emerald-200 bg-emerald-50/20"
         >
-          <CardContent className="space-y-4 p-5">
-            <div>
-              <h4 className="text-sm font-bold text-[#17221c]">
-                Tạo liên kết khảo sát dùng 1 lần cho khách hàng
-              </h4>
-              <p className="mt-0.5 text-xs text-gray-600">
-                Khách hàng mở link trực tiếp (không cần đăng nhập CRM) để tự chọn sao và gửi phản hồi.
-              </p>
-            </div>
-
-            {surveyError && (
-              <div
-                role="alert"
-                className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700"
-              >
-                {surveyError}
-              </div>
-            )}
-
-            <form onSubmit={handleCreateSurvey} className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label
-                    htmlFor="survey-recipient-email"
-                    className="text-xs font-semibold text-gray-600"
-                  >
-                    Email khách hàng nhận khảo sát
-                  </Label>
-                  <Input
-                    id="survey-recipient-email"
-                    type="email"
-                    value={surveyEmail}
-                    onChange={(e) => setSurveyEmail(e.target.value)}
-                    placeholder="customer@company.com"
-                    className="h-8 bg-white text-xs"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label
-                    htmlFor="survey-expires-days"
-                    className="text-xs font-semibold text-gray-600"
-                  >
-                    Thời hạn hiệu lực (ngày)
-                  </Label>
-                  <Input
-                    id="survey-expires-days"
-                    type="number"
-                    min={1}
-                    max={30}
-                    value={expiresInDays}
-                    onChange={(e) =>
-                      setExpiresInDays(
-                        Math.min(30, Math.max(1, Number(e.target.value) || 7)),
-                      )
-                    }
-                    className="h-8 bg-white text-xs"
-                  />
-                </div>
-              </div>
-
-              <label className="flex cursor-pointer items-center gap-2 text-xs text-gray-700">
-                <input
-                  type="checkbox"
-                  checked={sendEmailInvite}
-                  onChange={(e) => setSendEmailInvite(e.target.checked)}
-                  className="size-4 rounded border-gray-300"
-                />
-                <Mail className="size-3.5 text-gray-500" />
-                Gửi email mời đánh giá tự động qua SMTP backend
-              </label>
-
-              <div className="flex items-center justify-end gap-2">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setActivePanel("none")}
-                >
-                  Đóng
-                </Button>
-                <Button
-                  type="submit"
-                  size="sm"
-                  data-testid="btn-create-survey-link"
-                  disabled={createSurveyMutation.isPending}
-                  className="bg-[var(--app-accent)] text-white hover:bg-[#123023]"
-                >
-                  {createSurveyMutation.isPending ? (
-                    <>
-                      <Loader2 className="size-4 animate-spin" />
-                      Đang tạo...
-                    </>
-                  ) : sendEmailInvite ? (
-                    <>
-                      <Mail className="size-3.5" />
-                      Tạo & Gửi email mời
-                    </>
-                  ) : (
-                    <>
-                      <Link2 className="size-3.5" />
-                      Tạo link khảo sát
-                    </>
-                  )}
-                </Button>
-              </div>
-            </form>
-
+          <CardContent className="space-y-3 p-4">
             {latestSurvey && (
               <div
                 data-testid="generated-survey-box"
@@ -405,7 +309,9 @@ function CustomerFeedbackTabContent({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-emerald-800">
-                    Liên kết khảo sát đã sẵn sàng (dùng 1 lần):
+                    {latestSurvey.emailSent
+                      ? `Đã gửi mẫu đánh giá tới ${latestSurvey.recipientEmail}`
+                      : "Đã tạo liên kết khảo sát (dùng 1 lần):"}
                   </span>
                   {latestSurvey.emailSent ? (
                     <Badge tone="success" className="text-[10px]">
@@ -459,7 +365,7 @@ function CustomerFeedbackTabContent({
             )}
 
             {surveyHistory.length > 0 && (
-              <div className="space-y-1.5 border-t border-emerald-100 pt-3">
+              <div className="space-y-1.5">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">
                   Lịch sử lời mời khảo sát gần đây ({surveyHistory.length})
                 </p>
@@ -506,7 +412,7 @@ function CustomerFeedbackTabContent({
       )}
 
       {/* Secondary Flow: Log Offline/Phone Feedback */}
-      {activePanel === "offline" && (
+      {isOfflineFormOpen && (
         <Card
           data-testid="feedback-form-card"
           className="border-slate-200 bg-slate-50/60"
@@ -615,7 +521,7 @@ function CustomerFeedbackTabContent({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  onClick={() => setActivePanel("none")}
+                  onClick={() => setIsOfflineFormOpen(false)}
                 >
                   Hủy
                 </Button>
