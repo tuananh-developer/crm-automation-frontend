@@ -10,10 +10,8 @@ import {
   Loader2,
   Lock,
   Mail,
-  Shield,
   Sparkles,
   User,
-  UserCheck,
   UserPlus,
 } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -28,7 +26,6 @@ export default function RegisterPage() {
   const [name, setName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
-  const [role, setRole] = React.useState<"ADMIN" | "SALES">("SALES");
   const [showPassword, setShowPassword] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
@@ -64,7 +61,6 @@ export default function RegisterPage() {
         name: name.trim(),
         email: email.trim(),
         password,
-        role,
       });
       router.replace("/");
     } catch (err) {
@@ -199,64 +195,27 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                Vai trò (Role)
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setRole("SALES")}
-                  className={`flex items-center gap-2 rounded-xl border p-2.5 text-left transition-all ${
-                    role === "SALES"
-                      ? "border-emerald-600 bg-emerald-50 text-emerald-950 font-bold shadow-2xs"
-                      : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
-                  }`}
-                >
-                  <UserCheck className="size-4 text-emerald-700" />
-                  <div className="text-xs">
-                    <div>Sales Rep</div>
-                    <div className="text-[10px] text-gray-400 font-normal">
-                      Nhân viên bán hàng
-                    </div>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setRole("ADMIN")}
-                  className={`flex items-center gap-2 rounded-xl border p-2.5 text-left transition-all ${
-                    role === "ADMIN"
-                      ? "border-emerald-600 bg-emerald-50 text-emerald-950 font-bold shadow-2xs"
-                      : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
-                  }`}
-                >
-                  <Shield className="size-4 text-emerald-700" />
-                  <div className="text-xs">
-                    <div>Admin</div>
-                    <div className="text-[10px] text-gray-400 font-normal">
-                      Quản trị toàn diện
-                    </div>
-                  </div>
-                </button>
-              </div>
-            </div>
+            <p className="rounded-xl border border-emerald-100 bg-emerald-50/50 px-3 py-2 text-[11px] text-emerald-900">
+              Tài khoản đăng ký công khai sẽ được gán mặc định vai trò{" "}
+              <strong>Sales Rep</strong>. Liên hệ quản trị viên nếu cần nâng quyền.
+            </p>
 
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="w-full h-10 mt-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-sm transition-all"
+              translate="no"
+              className="notranslate w-full h-10 mt-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-sm transition-all"
             >
               {isSubmitting ? (
-                <>
+                <span key="pending" className="inline-flex items-center">
                   <Loader2 className="size-4 animate-spin mr-1.5" />
                   Đang khởi tạo tài khoản...
-                </>
+                </span>
               ) : (
-                <>
+                <span key="idle" className="inline-flex items-center">
                   <UserPlus className="size-3.5 mr-1.5" />
                   Tạo tài khoản
-                </>
+                </span>
               )}
             </Button>
           </form>

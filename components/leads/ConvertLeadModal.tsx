@@ -247,20 +247,21 @@ function ConvertLeadDialog({
               <Button
                 type="button"
                 size="sm"
+                translate="no"
                 onClick={() => convertMutation.mutate()}
                 disabled={convertMutation.isPending || (!selectedUserId && users.length === 0)}
-                className="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shadow-sm gap-1.5"
+                className="notranslate bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shadow-sm gap-1.5"
               >
                 {convertMutation.isPending ? (
-                  <>
+                  <span key="pending" className="inline-flex items-center gap-1.5">
                     <Loader2 className="size-3.5 animate-spin" />
                     Converting Lead...
-                  </>
+                  </span>
                 ) : (
-                  <>
+                  <span key="idle" className="inline-flex items-center gap-1.5">
                     <UserCheck className="size-3.5" />
                     Confirm &amp; Convert
-                  </>
+                  </span>
                 )}
               </Button>
             </div>

@@ -533,19 +533,20 @@ function CreateLeadForm({
               <Button
                 type="submit"
                 size="sm"
+                translate="no"
                 disabled={createMutation.isPending}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm gap-1.5"
+                className="notranslate bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm gap-1.5"
               >
                 {createMutation.isPending ? (
-                  <>
+                  <span key="pending" className="inline-flex items-center gap-1.5">
                     <Loader2 className="size-3.5 animate-spin" />
                     Creating Lead...
-                  </>
+                  </span>
                 ) : (
-                  <>
+                  <span key="idle" className="inline-flex items-center gap-1.5">
                     <UserPlus className="size-3.5" />
                     Save &amp; Ingest Lead
-                  </>
+                  </span>
                 )}
               </Button>
             </div>
