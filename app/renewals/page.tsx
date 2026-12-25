@@ -365,6 +365,7 @@ function RenewalsWorkbenchContent() {
       }),
     onSuccess: () => {
       setIsEditingEmail(false);
+      setAttemptFilter("PENDING_APPROVAL");
       setConsentGranted(false);
       setConsentEvidenceReference("");
       setTemplateApproved(false);
@@ -390,6 +391,7 @@ function RenewalsWorkbenchContent() {
       }),
     onSuccess: () => {
       setApprovalComment("");
+      setAttemptFilter("APPROVED");
       setConsentGranted(false);
       setConsentEvidenceReference("");
       setTemplateApproved(false);
