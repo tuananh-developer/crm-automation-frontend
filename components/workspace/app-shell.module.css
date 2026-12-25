@@ -875,10 +875,10 @@
   color: #ffffff;
 }
 
-.content :global(button[class*="text-emerald-"]),
-.content :global(a[class*="text-emerald-"]),
-.content :global(button[class*="text-[#173b2b]"]),
-.content :global(a[class*="text-[#173b2b]"]) {
+.content :global(button[class*="text-emerald-"]:not([class*="bg-emerald-"]):not([class*="bg-[var(--app-accent)]"])),
+.content :global(a[class*="text-emerald-"]:not([class*="bg-emerald-"]):not([class*="bg-[var(--app-accent)]"])),
+.content :global(button[class*="text-[#173b2b]"]:not([class*="bg-emerald-"]):not([class*="bg-[var(--app-accent)]"])),
+.content :global(a[class*="text-[#173b2b]"]:not([class*="bg-emerald-"]):not([class*="bg-[var(--app-accent)]"])) {
   color: var(--app-accent);
 }
 

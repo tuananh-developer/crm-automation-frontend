@@ -26,10 +26,10 @@ import {
 } from "@/services/customer.service";
 import { getApiErrorMessage } from "@/services/api-client";
 import {
-  evaluatePollingInterval,
+  evaluateTimedPollingInterval,
   isWorkflowRunActive,
   isWorkflowRunFailed,
-  MAX_POLL_ATTEMPTS,
+  MAX_POLL_DURATION_MS,
   POLL_INTERVAL_MS,
 } from "@/lib/workflow-polling";
 import { Badge } from "@/components/ui/badge";
@@ -92,7 +92,7 @@ export function Customer360Tab({ customerId }: Customer360TabProps) {
 function Customer360TabContent({ customerId }: Customer360TabProps) {
   const queryClient = useQueryClient();
   const [isPollingTimedOut, setIsPollingTimedOut] = React.useState(false);
-  const pollAttemptsRef = React.useRef(0);
+  const pollStartedAtRef = React.useRef<number | null>(null);
   const pendingIdempotencyKeyRef = React.useRef<string | null>(null);
 
   const {
@@ -106,16 +106,16 @@ function Customer360TabContent({ customerId }: Customer360TabProps) {
     queryKey: ["customer-360", customerId],
     queryFn: () => getCustomer360(customerId),
     refetchInterval: (query) => {
-      const result = evaluatePollingInterval({
+      const result = evaluateTimedPollingInterval({
         queryStatus: query.state.status,
         workflowStatus: query.state.data?.latestWorkflowRun?.status,
         isActive: isWorkflowRunActive,
-        pollAttempts: pollAttemptsRef.current,
-        maxAttempts: MAX_POLL_ATTEMPTS,
+        startedAtMs: pollStartedAtRef.current,
+        maxDurationMs: MAX_POLL_DURATION_MS,
         intervalMs: POLL_INTERVAL_MS,
       });
 
-      pollAttemptsRef.current = result.nextAttempts;
+      pollStartedAtRef.current = result.nextStartedAtMs;
       if (result.timedOut) {
         setTimeout(() => setIsPollingTimedOut(true), 0);
       }
@@ -124,7 +124,7 @@ function Customer360TabContent({ customerId }: Customer360TabProps) {
   });
 
   const handleManualRefresh = () => {
-    pollAttemptsRef.current = 0;
+    pollStartedAtRef.current = null;
     setIsPollingTimedOut(false);
     void refetch();
   };
@@ -144,7 +144,7 @@ function Customer360TabContent({ customerId }: Customer360TabProps) {
     onSuccess: () => {
       pendingIdempotencyKeyRef.current = null;
       setTriggerError(null);
-      pollAttemptsRef.current = 0;
+      pollStartedAtRef.current = Date.now();
       setIsPollingTimedOut(false);
       queryClient.invalidateQueries({ queryKey: ["customer-360", customerId] });
     },
