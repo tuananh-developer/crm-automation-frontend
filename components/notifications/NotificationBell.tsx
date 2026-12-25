@@ -330,7 +330,7 @@ export function NotificationBell() {
               >
                 {users.map((user) => (
                   <option key={user.id} value={user.id}>
-                    {user.name} · {user.email}
+                    {user.name}{user.email ? ` · ${user.email}` : ` · ${user.role}`}
                   </option>
                 ))}
               </Select>

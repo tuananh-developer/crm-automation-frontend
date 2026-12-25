@@ -4,10 +4,14 @@ import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
+  Check,
   Clock,
+  Copy,
+  ExternalLink,
   Loader2,
+  Mail,
   MessageSquare,
-  Plus,
+  PhoneCall,
   RefreshCw,
   Send,
   ShieldAlert,
@@ -17,7 +21,9 @@ import {
 
 import {
   createFeedback,
+  createFeedbackSurvey,
   getCustomerFeedback,
+  getCustomerFeedbackSurveys,
 } from "@/services/feedback.service";
 import { getApiErrorMessage } from "@/services/api-client";
 import { Badge } from "@/components/ui/badge";
@@ -27,7 +33,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { formatDateTime } from "@/components/segments/segment-utils";
-import type { CustomerFeedbackItem } from "@/types/feedback";
+import type {
+  CreateFeedbackSurveyResponse,
+  CustomerFeedbackItem,
+} from "@/types/feedback";
 
 const POLL_INTERVAL_MS = 3000;
 const MAX_POLL_ATTEMPTS = 20; // 60s max automatic polling budget
@@ -46,19 +55,36 @@ function isFeedbackStuck(
 
 interface CustomerFeedbackTabProps {
   customerId: string;
+  customerEmail?: string | null;
 }
 
-export function CustomerFeedbackTab({ customerId }: CustomerFeedbackTabProps) {
-  return <CustomerFeedbackTabContent key={customerId} customerId={customerId} />;
+export function CustomerFeedbackTab({
+  customerId,
+  customerEmail,
+}: CustomerFeedbackTabProps) {
+  return (
+    <CustomerFeedbackTabContent
+      key={customerId}
+      customerId={customerId}
+      customerEmail={customerEmail}
+    />
+  );
 }
 
-function CustomerFeedbackTabContent({ customerId }: CustomerFeedbackTabProps) {
+function CustomerFeedbackTabContent({
+  customerId,
+  customerEmail,
+}: CustomerFeedbackTabProps) {
   const queryClient = useQueryClient();
-  const [isFormOpen, setIsFormOpen] = React.useState(false);
+  const [isOfflineFormOpen, setIsOfflineFormOpen] = React.useState(false);
   const [content, setContent] = React.useState("");
-  const [source, setSource] = React.useState("WEB_PORTAL");
+  const [source, setSource] = React.useState("PHONE_CALL");
   const [rating, setRating] = React.useState<number | null>(null);
   const [submitError, setSubmitError] = React.useState<string | null>(null);
+  const [surveyError, setSurveyError] = React.useState<string | null>(null);
+  const [latestSurvey, setLatestSurvey] =
+    React.useState<CreateFeedbackSurveyResponse | null>(null);
+  const [copiedUrl, setCopiedUrl] = React.useState(false);
   const [isPollingTimedOut, setIsPollingTimedOut] = React.useState(false);
   const pollAttemptsRef = React.useRef(0);
 
@@ -105,11 +131,36 @@ function CustomerFeedbackTabContent({ customerId }: CustomerFeedbackTabProps) {
     },
   });
 
+  const { data: surveyHistory = [], refetch: refetchSurveys } = useQuery({
+    queryKey: ["customer-feedback-surveys", customerId],
+    queryFn: () => getCustomerFeedbackSurveys(customerId),
+  });
+
   const handleManualRefresh = () => {
     pollAttemptsRef.current = 0;
     setIsPollingTimedOut(false);
     void refetch();
+    void refetchSurveys();
   };
+
+  const createSurveyMutation = useMutation({
+    mutationFn: () =>
+      createFeedbackSurvey(customerId, {
+        sendEmail: true,
+        expiresInDays: 7,
+      }),
+    onSuccess: (data) => {
+      setLatestSurvey(data);
+      setSurveyError(null);
+      setCopiedUrl(false);
+      queryClient.invalidateQueries({
+        queryKey: ["customer-feedback-surveys", customerId],
+      });
+    },
+    onError: (err) => {
+      setSurveyError(getApiErrorMessage(err));
+    },
+  });
 
   const submitMutation = useMutation({
     mutationFn: () =>
@@ -122,7 +173,7 @@ function CustomerFeedbackTabContent({ customerId }: CustomerFeedbackTabProps) {
     onSuccess: () => {
       setContent("");
       setRating(null);
-      setIsFormOpen(false);
+      setIsOfflineFormOpen(false);
       setSubmitError(null);
       pollAttemptsRef.current = 0;
       setIsPollingTimedOut(false);
@@ -138,11 +189,26 @@ function CustomerFeedbackTabContent({ customerId }: CustomerFeedbackTabProps) {
     },
   });
 
+  const handleCopySurveyUrl = async (url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedUrl(true);
+      setTimeout(() => setCopiedUrl(false), 2000);
+    } catch {
+      setCopiedUrl(false);
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!content.trim()) return;
     setSubmitError(null);
     submitMutation.mutate();
+  };
+
+  const handleSendSurveyEmail = () => {
+    setSurveyError(null);
+    createSurveyMutation.mutate();
   };
 
   const hasStuckNewItems = feedbackList.some((item) =>
@@ -151,32 +217,57 @@ function CustomerFeedbackTabContent({ customerId }: CustomerFeedbackTabProps) {
 
   return (
     <div data-testid="customer-feedback-container" className="space-y-6">
-      {/* Header with Submit Trigger */}
+      {/* Header with One-Click Email Survey Invite & Offline Log Triggers */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#e2e8e4] bg-[#f9faf9] p-4">
         <div>
           <div className="flex items-center gap-2">
             <MessageSquare className="size-5 text-[var(--app-accent)]" />
             <h3 className="text-base font-bold text-[#17221c]">
-              Customer feedback & SLA monitoring (T12-WF14)
+              Customer feedback & CSAT monitoring (WF14)
             </h3>
             <Badge tone="info" className="text-[11px]">
               AI classification
             </Badge>
           </div>
           <p className="mt-0.5 text-xs text-gray-500">
-            The workflow redacts sensitive information (PII), classifies sentiment and urgency, and escalates complaints when required.
+            Gửi liên kết khảo sát dùng 1 lần tới email khách hàng để khách tự đánh giá. Hệ thống tự động khử PII, phân loại cảm xúc bằng AI và escalation khi cần.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
-            data-testid="btn-open-feedback-form"
-            onClick={() => setIsFormOpen(!isFormOpen)}
+            data-testid="btn-send-survey-email"
+            onClick={handleSendSurveyEmail}
+            disabled={createSurveyMutation.isPending}
+            title={
+              customerEmail
+                ? `Gửi mẫu đánh giá tới ${customerEmail}`
+                : "Khách hàng chưa có địa chỉ email"
+            }
             className="bg-[var(--app-accent)] text-white hover:bg-[#123023]"
           >
-            <Plus className="size-4" />
-            {isFormOpen ? "Close form" : "Submit feedback"}
+            {createSurveyMutation.isPending ? (
+              <>
+                <Loader2 className="size-4 animate-spin" />
+                Đang gửi...
+              </>
+            ) : (
+              <>
+                <Mail className="size-4" />
+                Gửi đánh giá qua email
+              </>
+            )}
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            data-testid="btn-open-feedback-form"
+            onClick={() => setIsOfflineFormOpen((prev) => !prev)}
+          >
+            <PhoneCall className="size-3.5" />
+            {isOfflineFormOpen ? "Đóng form" : "Ghi nhận offline"}
           </Button>
 
           <Button
@@ -194,17 +285,148 @@ function CustomerFeedbackTabContent({ customerId }: CustomerFeedbackTabProps) {
         </div>
       </div>
 
-      {/* New Feedback Form Modal / Drawer */}
-      {isFormOpen && (
+      {/* Survey Send Error */}
+      {surveyError && (
+        <div
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700"
+        >
+          {surveyError}
+        </div>
+      )}
+
+      {/* Latest Sent Survey Link & Status */}
+      {(latestSurvey || surveyHistory.length > 0) && (
+        <Card
+          data-testid="feedback-survey-card"
+          className="border-emerald-200 bg-emerald-50/20"
+        >
+          <CardContent className="space-y-3 p-4">
+            {latestSurvey && (
+              <div
+                data-testid="generated-survey-box"
+                className="space-y-2 rounded-lg border border-emerald-200 bg-white p-3.5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-emerald-800">
+                    {latestSurvey.emailSent
+                      ? `Đã gửi mẫu đánh giá tới ${latestSurvey.recipientEmail}`
+                      : "Đã tạo liên kết khảo sát (dùng 1 lần):"}
+                  </span>
+                  {latestSurvey.emailSent ? (
+                    <Badge tone="success" className="text-[10px]">
+                      Đã gửi email thành công
+                    </Badge>
+                  ) : latestSurvey.emailError ? (
+                    <Badge tone="warning" className="text-[10px]">
+                      Chưa gửi email: {latestSurvey.emailError}
+                    </Badge>
+                  ) : null}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <code className="min-w-0 flex-1 break-all rounded bg-gray-100 px-2.5 py-1.5 text-[11px] text-gray-800">
+                    {latestSurvey.surveyUrl}
+                  </code>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    data-testid="btn-copy-survey-url"
+                    onClick={() => void handleCopySurveyUrl(latestSurvey.surveyUrl)}
+                  >
+                    {copiedUrl ? (
+                      <>
+                        <Check className="size-3.5 text-emerald-600" />
+                        Đã copy
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="size-3.5" />
+                        Copy link
+                      </>
+                    )}
+                  </Button>
+                  <a
+                    href={latestSurvey.surveyUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-8 items-center gap-1 rounded-md border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                  >
+                    <ExternalLink className="size-3.5" />
+                    Mở thử
+                  </a>
+                </div>
+                <p className="text-[11px] text-gray-500">
+                  Hết hạn: {formatDateTime(latestSurvey.expiresAt)}. Mẹo demo: copy
+                  link mở bằng cửa sổ ẩn danh (Incognito) để đóng vai khách hàng gửi
+                  phản hồi.
+                </p>
+              </div>
+            )}
+
+            {surveyHistory.length > 0 && (
+              <div className="space-y-1.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+                  Lịch sử lời mời khảo sát gần đây ({surveyHistory.length})
+                </p>
+                <div className="max-h-36 space-y-1 overflow-y-auto">
+                  {surveyHistory.slice(0, 5).map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded bg-white/80 px-2.5 py-1.5 text-[11px] text-gray-700"
+                    >
+                      <span className="truncate">
+                        {item.recipientEmail || "Link chia sẻ trực tiếp"} ·{" "}
+                        {formatDateTime(item.createdAt)}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {item.emailSentAt && (
+                          <Badge tone="info" className="text-[10px]">
+                            Đã gửi mail
+                          </Badge>
+                        )}
+                        <Badge
+                          tone={
+                            item.status === "USED"
+                              ? "success"
+                              : item.status === "EXPIRED"
+                                ? "neutral"
+                                : "warning"
+                          }
+                          className="text-[10px]"
+                        >
+                          {item.status === "USED"
+                            ? "Khách đã gửi"
+                            : item.status === "EXPIRED"
+                              ? "Hết hạn"
+                              : "Chờ phản hồi"}
+                        </Badge>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Secondary Flow: Log Offline/Phone Feedback */}
+      {isOfflineFormOpen && (
         <Card
           data-testid="feedback-form-card"
-          className="border-emerald-200 bg-emerald-50/20"
+          className="border-slate-200 bg-slate-50/60"
         >
           <CardContent className="p-5">
             <form onSubmit={handleSubmit} className="space-y-4">
-              <h4 className="text-sm font-bold text-[#17221c]">
-                Enter customer feedback
-              </h4>
+              <div>
+                <h4 className="text-sm font-bold text-[#17221c]">
+                  Ghi nhận phản hồi qua điện thoại / trực tiếp (Offline)
+                </h4>
+                <p className="mt-0.5 text-xs text-gray-500">
+                  Chỉ dùng khi khách hàng gọi điện hoặc trao đổi trực tiếp với nhân viên.
+                </p>
+              </div>
 
               {submitError && (
                 <div
@@ -299,7 +521,7 @@ function CustomerFeedbackTabContent({ customerId }: CustomerFeedbackTabProps) {
                   type="button"
                   variant="ghost"
                   size="sm"
-                  onClick={() => setIsFormOpen(false)}
+                  onClick={() => setIsOfflineFormOpen(false)}
                 >
                   Hủy
                 </Button>

@@ -35,26 +35,12 @@ export function LeadStatusBadge({ status, className }: LeadStatusBadgeProps) {
       border: "border-emerald-200",
       dot: "bg-emerald-500",
     },
-    CONTACTED: {
-      label: "Contacted",
-      bg: "bg-amber-50",
-      text: "text-amber-700",
-      border: "border-amber-200",
-      dot: "bg-amber-500",
-    },
-    PROPOSAL_SENT: {
-      label: "Proposal Sent",
-      bg: "bg-indigo-50",
-      text: "text-indigo-700",
-      border: "border-indigo-200",
-      dot: "bg-indigo-500",
-    },
-    NEGOTIATING: {
-      label: "Negotiating",
-      bg: "bg-orange-50",
-      text: "text-orange-700",
-      border: "border-orange-200",
-      dot: "bg-orange-500",
+    NURTURING: {
+      label: "Nurturing",
+      bg: "bg-cyan-50",
+      text: "text-cyan-700",
+      border: "border-cyan-200",
+      dot: "bg-cyan-500",
     },
     CONVERTED: {
       label: "Converted",

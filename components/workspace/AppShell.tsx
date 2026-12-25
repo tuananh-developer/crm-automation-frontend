@@ -176,7 +176,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     pathname === "/login" ||
     pathname.startsWith("/login/") ||
     pathname === "/register" ||
-    pathname.startsWith("/register/");
+    pathname.startsWith("/register/") ||
+    pathname.startsWith("/feedback/survey/");
 
   useEffect(() => {
     if (!mobileOpen) return;

@@ -1,11 +1,12 @@
-/** Workspace member returned by `GET /users` (no passwordHash). */
+/** Active workspace member returned by GET /users/assignees. */
 export type WorkspaceUser = {
   id: string;
   name: string;
-  email: string;
   role: "ADMIN" | "SALES";
-  status: "ACTIVE" | "INACTIVE" | "LOCKED";
-  lastLoginAt: string | null;
-  createdAt: string;
-  updatedAt: string;
+  // These fields are not returned by /users/assignees.
+  email?: string;
+  status?: "ACTIVE" | "INACTIVE" | "LOCKED";
+  lastLoginAt?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
 };

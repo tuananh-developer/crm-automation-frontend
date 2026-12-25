@@ -206,10 +206,11 @@ export function SequenceList() {
             size="sm"
             onClick={() => refetch()}
             disabled={isRefetching}
-            className="size-9 p-0 text-gray-500 hover:text-gray-900"
-            title="Refresh sequence catalog"
+            className="h-9 gap-2 px-3 text-xs font-semibold text-gray-600 hover:text-gray-900"
+            aria-label="Refresh sequence catalog"
           >
             <RefreshCw className={`size-4 ${isRefetching ? "animate-spin" : ""}`} />
+            <span>Refresh</span>
           </Button>
         </div>
 
@@ -394,13 +395,14 @@ export function SequenceList() {
                     {/* Quick Edit metadata */}
                     <Button
                       type="button"
-                      variant="ghost"
+                      variant="outline"
                       size="sm"
                       onClick={() => setSequenceToEdit(seq)}
-                      className="size-8 p-0 text-gray-500 hover:text-gray-900"
-                      title="Edit sequence details"
+                      className="h-8 gap-1.5 px-2.5 text-xs font-semibold text-gray-700 hover:text-gray-900"
+                      aria-label={`Edit ${seq.name}`}
                     >
-                      <FileEdit className="size-4" />
+                      <FileEdit className="size-3.5" />
+                      <span>Edit</span>
                     </Button>
 
                     {/* Open Visual Builder Button */}
@@ -422,10 +424,11 @@ export function SequenceList() {
                       variant="ghost"
                       size="sm"
                       onClick={() => handleDeleteSequence(seq)}
-                      className="size-8 p-0 text-gray-400 hover:text-rose-600 hover:bg-rose-50"
-                      title="Delete or archive sequence"
+                      className="h-8 gap-1.5 px-2.5 text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50"
+                      aria-label={`Delete or archive ${seq.name}`}
                     >
-                      <Trash2 className="size-4" />
+                      <Trash2 className="size-3.5" />
+                      <span>Delete</span>
                     </Button>
                   </div>
                 </div>

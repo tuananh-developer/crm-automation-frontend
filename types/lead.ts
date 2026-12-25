@@ -2,9 +2,7 @@ export type LeadStatus =
   | "NEW"
   | "QUALIFYING"
   | "QUALIFIED"
-  | "CONTACTED"
-  | "PROPOSAL_SENT"
-  | "NEGOTIATING"
+  | "NURTURING"
   | "CONVERTED"
   | "LOST";
 
