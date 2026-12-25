@@ -855,7 +855,7 @@ function RenewalsWorkbenchContent() {
                   ) : visibleAttempts.length === 0 ? (
                     <div className={styles.emptyState}>
                       <strong>No proposals in this status</strong>
-                      <p>Choose another status filter to see the contract's other renewal activity.</p>
+                      <p>Choose another status filter to see this contract&apos;s other renewal activity.</p>
                     </div>
                   ) : (
                     <div className={styles.rowList}>
