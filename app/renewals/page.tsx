@@ -24,6 +24,7 @@ import {
   listApprovalTasks,
   listContracts,
   listRenewalAttempts,
+  updateRenewalAttempt,
 } from "@/services/renewal.service";
 import type { CustomerContract, RenewalAttempt } from "@/types/renewal";
 import { PageHeading, PageHeadingMetric } from "@/components/workspace/PageHeading";
@@ -49,6 +50,38 @@ function formatDate(value: string | null | undefined): string {
     month: "2-digit",
     year: "numeric",
   });
+}
+
+type RenewalAttemptFilter =
+  | "ALL"
+  | "PENDING_APPROVAL"
+  | "APPROVED"
+  | "SENT"
+  | "ISSUES";
+
+function splitRenewalEmail(content: string | null, contractNumber: string) {
+  const raw = content?.trim() ?? "";
+  const match = /^Subject:\\s*(.+)\\r?\\n(?:\\r?\\n)?/i.exec(raw);
+  return {
+    subject: match?.[1]?.trim() || `Contract Renewal Proposal — ${contractNumber}`,
+    body: match ? raw.slice(match[0].length).trim() : raw,
+  };
+}
+
+function matchesAttemptFilter(
+  status: string,
+  filter: RenewalAttemptFilter,
+): boolean {
+  const value = status.toUpperCase();
+  if (filter === "ALL") return true;
+  if (filter === "PENDING_APPROVAL") {
+    return value === "DRAFT" || value === "PENDING_APPROVAL";
+  }
+  if (filter === "APPROVED") {
+    return value === "APPROVED" || value === "PROCESSING";
+  }
+  if (filter === "SENT") return value === "SENT";
+  return ["FAILED", "RETRYABLE_FAILURE", "PERMANENT_FAILURE", "UNKNOWN"].includes(value);
 }
 
 function computeUrgencyLabel(renewalDate: string | null): {
@@ -134,6 +167,10 @@ function RenewalsWorkbenchContent() {
     initialContractId,
   );
   const [selectedAttemptId, setSelectedAttemptId] = useState<string>("");
+  const [attemptFilter, setAttemptFilter] = useState<RenewalAttemptFilter>("ALL");
+  const [isEditingEmail, setIsEditingEmail] = useState(false);
+  const [emailSubject, setEmailSubject] = useState("");
+  const [emailBody, setEmailBody] = useState("");
 
   // New contract form state
   const [customerId, setCustomerId] = useState<string>(initialCustomerId);
@@ -215,18 +252,62 @@ function RenewalsWorkbenchContent() {
   });
 
   const attempts = useMemo(
-    () => attemptsQuery.data ?? [],
+    () =>
+      (attemptsQuery.data ?? []).filter(
+        (attempt) => !attempt.idempotencyKey?.startsWith("audit-"),
+      ),
     [attemptsQuery.data],
   );
 
+  const visibleAttempts = useMemo(
+    () =>
+      attempts.filter((attempt) =>
+        matchesAttemptFilter(attempt.status, attemptFilter),
+      ),
+    [attempts, attemptFilter],
+  );
+
+  const attemptCounts = useMemo(
+    () => ({
+      ALL: attempts.length,
+      PENDING_APPROVAL: attempts.filter((a) =>
+        matchesAttemptFilter(a.status, "PENDING_APPROVAL"),
+      ).length,
+      APPROVED: attempts.filter((a) =>
+        matchesAttemptFilter(a.status, "APPROVED"),
+      ).length,
+      SENT: attempts.filter((a) => a.status.toUpperCase() === "SENT").length,
+      ISSUES: attempts.filter((a) =>
+        matchesAttemptFilter(a.status, "ISSUES"),
+      ).length,
+    }),
+    [attempts],
+  );
+
   const activeAttempt: RenewalAttempt | null = useMemo(() => {
-    if (attempts.length === 0) return null;
+    if (visibleAttempts.length === 0) return null;
     if (selectedAttemptId) {
-      const found = attempts.find((a) => a.id === selectedAttemptId);
+      const found = visibleAttempts.find((a) => a.id === selectedAttemptId);
       if (found) return found;
     }
-    return attempts[0];
-  }, [attempts, selectedAttemptId]);
+    return visibleAttempts[0];
+  }, [visibleAttempts, selectedAttemptId]);
+
+  const linkedApprovalTasks = useMemo(
+    () =>
+      (approvalTasksQuery.data ?? []).filter(
+        (task) => task.metadata?.draftId === activeAttempt?.id,
+      ),
+    [approvalTasksQuery.data, activeAttempt?.id],
+  );
+
+  const emailDraftIsLocked = Boolean(
+    activeAttempt &&
+      (["SENT", "PROCESSING", "UNKNOWN"].includes(
+        activeAttempt.status.toUpperCase(),
+      ) ||
+        activeAttempt.validationResult?.deliveryClaim),
+  );
 
   const createContractMutation = useMutation({
     mutationFn: () =>
@@ -277,6 +358,22 @@ function RenewalsWorkbenchContent() {
     },
   });
 
+  const updateAttemptMutation = useMutation({
+    mutationFn: (input: { attemptId: string; draftContent: string }) =>
+      updateRenewalAttempt(input.attemptId, {
+        draftContent: input.draftContent,
+      }),
+    onSuccess: () => {
+      setIsEditingEmail(false);
+      queryClient.invalidateQueries({
+        queryKey: ["renewal-attempts", activeContract?.id],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["renewal-approval-tasks", activeContract?.id],
+      });
+    },
+  });
+
   const approveAttemptMutation = useMutation({
     mutationFn: (attemptId: string) =>
       approveRenewalAttempt(attemptId, {
@@ -311,6 +408,26 @@ function RenewalsWorkbenchContent() {
     event.preventDefault();
     if (!activeContract) return;
     createAttemptMutation.mutate();
+  };
+
+  const beginEmailEdit = () => {
+    if (!activeAttempt || emailDraftIsLocked) return;
+    const parsed = splitRenewalEmail(
+      activeAttempt.draftContent,
+      activeContract?.contractNumber ?? "",
+    );
+    setEmailSubject(parsed.subject);
+    setEmailBody(parsed.body);
+    setIsEditingEmail(true);
+    updateAttemptMutation.reset();
+  };
+
+  const saveEmailEdit = () => {
+    if (!activeAttempt || !emailSubject.trim() || !emailBody.trim()) return;
+    updateAttemptMutation.mutate({
+      attemptId: activeAttempt.id,
+      draftContent: `Subject: ${emailSubject.trim()}\\n\\n${emailBody.trim()}`,
+    });
   };
 
   return (
@@ -683,8 +800,36 @@ function RenewalsWorkbenchContent() {
               <div className={styles.twoColumn} style={{ marginTop: "1.2rem" }}>
                 <div className={styles.fieldStack}>
                   <h3 className={styles.panelTitle}>
-                    Renewal drafts &amp; delivery attempts ({attempts.length})
+                    Renewal proposals ({attempts.length})
                   </h3>
+
+                  <div className={styles.renewalFilterBar} role="group" aria-label="Filter renewal proposals">
+                    {([
+                      ["ALL", "All"],
+                      ["PENDING_APPROVAL", "Pending approval"],
+                      ["APPROVED", "Approved / processing"],
+                      ["SENT", "Sent"],
+                      ["ISSUES", "Issues"],
+                    ] as const).map(([filter, label]) => (
+                      <button
+                        key={filter}
+                        type="button"
+                        className={
+                          attemptFilter === filter
+                            ? styles.renewalFilterButtonActive
+                            : styles.renewalFilterButton
+                        }
+                        aria-pressed={attemptFilter === filter}
+                        onClick={() => {
+                          setAttemptFilter(filter);
+                          setIsEditingEmail(false);
+                        }}
+                      >
+                        {label}
+                        <span>{attemptCounts[filter]}</span>
+                      </button>
+                    ))}
+                  </div>
 
                   {attemptsQuery.isLoading ? (
                     <p className={styles.loadingState}>
@@ -697,15 +842,17 @@ function RenewalsWorkbenchContent() {
                   ) : attempts.length === 0 ? (
                     <div className={styles.emptyState}>
                       <RefreshCw size={20} />
-                      <strong>No renewal drafts recorded yet</strong>
-                      <p>
-                        WF13 generates drafts automatically during daily scans,
-                        or you can record a renewal draft below for review.
-                      </p>
+                      <strong>No renewal proposals recorded yet</strong>
+                      <p>WF13 will add a proposal when a contract enters its renewal window.</p>
+                    </div>
+                  ) : visibleAttempts.length === 0 ? (
+                    <div className={styles.emptyState}>
+                      <strong>No proposals in this status</strong>
+                      <p>Choose another status filter to see the contract's other renewal activity.</p>
                     </div>
                   ) : (
                     <div className={styles.rowList}>
-                      {attempts.map((attempt) => {
+                      {visibleAttempts.map((attempt) => {
                         const isSelected = activeAttempt?.id === attempt.id;
                         return (
                           <button
@@ -716,7 +863,10 @@ function RenewalsWorkbenchContent() {
                                 ? styles.quoteRowActive
                                 : styles.quoteRow
                             }
-                            onClick={() => setSelectedAttemptId(attempt.id)}
+                            onClick={() => {
+                              setSelectedAttemptId(attempt.id);
+                              setIsEditingEmail(false);
+                            }}
                           >
                             <span className={styles.rowMain}>
                               <strong className={styles.rowTitle}>
@@ -828,11 +978,102 @@ function RenewalsWorkbenchContent() {
                         </div>
                       )}
 
-                      {activeAttempt.draftContent && (
-                        <div className={styles.proposalBody}>
-                          {activeAttempt.draftContent}
+                      <section className={styles.renewalEmailEditor}>
+                        <div className={styles.renewalEmailEditorHeader}>
+                          <div>
+                            <strong>Email content</strong>
+                            <p>Review the subject and message before approving.</p>
+                          </div>
+                          {!isEditingEmail && (
+                            <button
+                              type="button"
+                              className={styles.secondaryButton}
+                              disabled={emailDraftIsLocked}
+                              onClick={beginEmailEdit}
+                            >
+                              Edit email
+                            </button>
+                          )}
                         </div>
-                      )}
+
+                        {isEditingEmail ? (
+                          <div className={styles.fieldStack}>
+                            <label className={styles.field}>
+                              <span className={styles.fieldLabel}>Email subject</span>
+                              <input
+                                type="text"
+                                className={styles.textInput}
+                                maxLength={200}
+                                value={emailSubject}
+                                onChange={(event) => setEmailSubject(event.target.value)}
+                                required
+                              />
+                            </label>
+                            <label className={styles.field}>
+                              <span className={styles.fieldLabel}>Email message</span>
+                              <textarea
+                                className={styles.textArea}
+                                rows={10}
+                                maxLength={20000}
+                                value={emailBody}
+                                onChange={(event) => setEmailBody(event.target.value)}
+                                required
+                              />
+                            </label>
+                            <p className={styles.renewalEditNotice}>
+                              Saving changes resets the previous approval. Review the updated email and approve it again.
+                            </p>
+                            <div className={styles.renewalEditActions}>
+                              <button
+                                type="button"
+                                className={styles.primaryButton}
+                                disabled={
+                                  updateAttemptMutation.isPending ||
+                                  !emailSubject.trim() ||
+                                  !emailBody.trim()
+                                }
+                                onClick={saveEmailEdit}
+                              >
+                                {updateAttemptMutation.isPending ? "Saving changes…" : "Save email changes"}
+                              </button>
+                              <button
+                                type="button"
+                                className={styles.secondaryButton}
+                                disabled={updateAttemptMutation.isPending}
+                                onClick={() => setIsEditingEmail(false)}
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                            {updateAttemptMutation.isError && (
+                              <div className={styles.errorPanel} role="alert">
+                                {getApiErrorMessage(updateAttemptMutation.error)}
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className={styles.renewalEmailPreview}>
+                            <div>
+                              <span className={styles.fieldLabel}>Subject</span>
+                              <strong>
+                                {splitRenewalEmail(
+                                  activeAttempt.draftContent,
+                                  activeContract.contractNumber,
+                                ).subject}
+                              </strong>
+                            </div>
+                            <div>
+                              <span className={styles.fieldLabel}>Message</span>
+                              <p className={styles.proposalBody}>
+                                {splitRenewalEmail(
+                                  activeAttempt.draftContent,
+                                  activeContract.contractNumber,
+                                ).body || "No email body has been saved."}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                      </section>
 
                       <div className={styles.infoPanel}>
                         <ShieldCheck size={17} />
@@ -995,11 +1236,10 @@ function RenewalsWorkbenchContent() {
                     </div>
                   )}
 
-                  {(approvalTasksQuery.data ?? []).length > 0 && (
+                  {linkedApprovalTasks.length > 0 && (
                     <div className={styles.fieldStack}>
                       <span className={styles.fieldLabel}>
-                        Linked human approval tasks (
-                        {(approvalTasksQuery.data ?? []).length})
+                        Approval task for this proposal ({linkedApprovalTasks.length})
                       </span>
                       <div className={styles.tableWrap}>
                         <table className={styles.dataTable}>
@@ -1012,7 +1252,7 @@ function RenewalsWorkbenchContent() {
                             </tr>
                           </thead>
                           <tbody>
-                            {(approvalTasksQuery.data ?? []).map((task) => (
+                            {linkedApprovalTasks.map((task) => (
                               <tr key={task.id}>
                                 <td>
                                   <code className={styles.codeText}>
