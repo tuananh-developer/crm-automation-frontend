@@ -31,6 +31,12 @@ import { LeadActiveSequencesWidget } from "@/components/follow-ups/LeadActiveSeq
 import { LeadEnrollmentModal } from "@/components/follow-ups/LeadEnrollmentModal";
 import { FollowUpExecutionTimeline } from "@/components/follow-ups/FollowUpExecutionTimeline";
 import { leadService } from "@/services/lead.service";
+import {
+  evaluateTimedPollingInterval,
+  isWorkflowRunActive,
+  MAX_POLL_DURATION_MS,
+  POLL_INTERVAL_MS,
+} from "@/lib/workflow-polling";
 
 export default function LeadDetailPage() {
   const params = useParams();
@@ -38,6 +44,10 @@ export default function LeadDetailPage() {
   const [isEnrollModalOpen, setIsEnrollModalOpen] = React.useState(false);
   const [isConvertModalOpen, setIsConvertModalOpen] = React.useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = React.useState(false);
+  const [isEnrichmentPollingTimedOut, setIsEnrichmentPollingTimedOut] =
+    React.useState(false);
+  const enrichmentPollStartedAtRef = React.useRef<number | null>(null);
+  const prevEnrichmentStatusRef = React.useRef<string | null>(null);
 
   // 1. Fetch Lead Details
   const {
@@ -51,7 +61,7 @@ export default function LeadDetailPage() {
     enabled: !!leadId,
   });
 
-  // 2. Fetch Latest AI Enrichment (UC03)
+  // 2. Fetch Latest AI Enrichment (UC03) with bounded auto-polling while PENDING/RUNNING
   const {
     data: latestEnrichment,
     isLoading: isEnrichmentLoading,
@@ -60,7 +70,48 @@ export default function LeadDetailPage() {
     queryKey: ["lead-enrichment", leadId],
     queryFn: () => leadService.getLatestEnrichment(leadId),
     enabled: !!leadId,
+    refetchInterval: (query) => {
+      const result = evaluateTimedPollingInterval({
+        queryStatus: query.state.status,
+        workflowStatus: query.state.data?.status,
+        isActive: isWorkflowRunActive,
+        startedAtMs: enrichmentPollStartedAtRef.current,
+        maxDurationMs: MAX_POLL_DURATION_MS,
+        intervalMs: POLL_INTERVAL_MS,
+      });
+      enrichmentPollStartedAtRef.current = result.nextStartedAtMs;
+      if (result.timedOut) {
+        setTimeout(() => setIsEnrichmentPollingTimedOut(true), 0);
+      }
+      return result.nextInterval;
+    },
   });
+
+  // Refresh Lead profile automatically once enrichment finishes
+  React.useEffect(() => {
+    const prev = prevEnrichmentStatusRef.current;
+    const curr = latestEnrichment?.status ?? null;
+    prevEnrichmentStatusRef.current = curr;
+
+    if (
+      prev &&
+      isWorkflowRunActive(prev) &&
+      (curr === "SUCCESS" || curr === "PARTIAL")
+    ) {
+      refetchLead();
+    }
+  }, [latestEnrichment?.status, refetchLead]);
+
+  const handleEnrichmentTriggered = () => {
+    enrichmentPollStartedAtRef.current = null;
+    setIsEnrichmentPollingTimedOut(false);
+  };
+
+  const handleRetryEnrichmentCheck = () => {
+    enrichmentPollStartedAtRef.current = null;
+    setIsEnrichmentPollingTimedOut(false);
+    refetchEnrichment();
+  };
 
   // 3. Fetch Latest AI Lead Score (UC04)
   const {
@@ -85,6 +136,8 @@ export default function LeadDetailPage() {
   });
 
   const handleRefreshAll = () => {
+    enrichmentPollStartedAtRef.current = null;
+    setIsEnrichmentPollingTimedOut(false);
     refetchLead();
     refetchEnrichment();
     refetchScore();
@@ -219,6 +272,9 @@ export default function LeadDetailPage() {
             lead={lead}
             enrichment={latestEnrichment || null}
             isLoading={isEnrichmentLoading}
+            isPollingTimedOut={isEnrichmentPollingTimedOut}
+            onEnrichmentTriggered={handleEnrichmentTriggered}
+            onCheckAgain={handleRetryEnrichmentCheck}
           />
 
           {/* Lead Details & Notes Card */}

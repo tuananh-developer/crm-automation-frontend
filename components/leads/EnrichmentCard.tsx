@@ -36,12 +36,18 @@ interface EnrichmentCardProps {
   lead: Lead;
   enrichment: LeadEnrichment | null;
   isLoading?: boolean;
+  isPollingTimedOut?: boolean;
+  onEnrichmentTriggered?: () => void;
+  onCheckAgain?: () => void;
 }
 
 export function EnrichmentCard({
   lead,
   enrichment,
   isLoading = false,
+  isPollingTimedOut = false,
+  onEnrichmentTriggered,
+  onCheckAgain,
 }: EnrichmentCardProps) {
   const queryClient = useQueryClient();
   const [selectedProvider, setSelectedProvider] = React.useState<string>("mock");
@@ -51,7 +57,10 @@ export function EnrichmentCard({
     mutationFn: (provider: string) =>
       leadService.triggerEnrichment(lead.id, { provider }),
     onSuccess: (data) => {
-      setFeedbackMessage(data.message || "Enrichment completed successfully!");
+      setFeedbackMessage(
+        data.message || "Enrichment request queued — waiting for results...",
+      );
+      onEnrichmentTriggered?.();
       queryClient.invalidateQueries({ queryKey: ["lead-enrichment", lead.id] });
       queryClient.invalidateQueries({ queryKey: ["lead-detail", lead.id] });
       setTimeout(() => setFeedbackMessage(null), 5000);
@@ -109,50 +118,55 @@ export function EnrichmentCard({
 
   return (
     <Card className="overflow-hidden border border-[#e2e8e4] bg-white shadow-sm">
-      <CardHeader className="flex flex-col gap-3 border-b border-[#edf0ee] bg-gradient-to-r from-emerald-50/40 via-white to-transparent px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-emerald-600/10 text-emerald-700">
-            <Sparkles className="size-4.5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <CardTitle className="text-base font-bold text-gray-900">
-                Company &amp; Contact Intelligence
-              </CardTitle>
-              {enrichment && (
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase",
-                    enrichment.status === "SUCCESS" &&
-                      "bg-emerald-100/70 text-emerald-800",
-                    enrichment.status === "PENDING" &&
-                      "bg-amber-100 text-amber-800",
-                    enrichment.status === "PARTIAL" &&
-                      "bg-sky-100 text-sky-800",
-                    enrichment.status === "FAILED" && "bg-red-100 text-red-800",
-                  )}
-                >
-                  {enrichment.status === "SUCCESS" && (
-                    <CheckCircle2 className="size-3" />
-                  )}
-                  {enrichment.status === "PENDING" && (
-                    <Clock className="size-3 animate-spin" />
-                  )}
-                  {enrichment.status === "FAILED" && (
-                    <AlertCircle className="size-3" />
-                  )}
-                  {enrichment.status}
-                </span>
-              )}
+      <CardHeader className="flex flex-col gap-3 border-b border-[#edf0ee] bg-gradient-to-r from-emerald-50/40 via-white to-transparent px-6 py-4">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="flex min-w-0 flex-1 items-start gap-2.5">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600/10 text-emerald-700">
+              <Sparkles className="size-4.5" />
             </div>
-            <p className="text-xs text-gray-500">
-              AI-driven multi-source profile enrichment
-            </p>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <CardTitle className="text-base font-bold text-gray-900">
+                  Company &amp; Contact Intelligence
+                </CardTitle>
+                {enrichment && (
+                  <span
+                    className={cn(
+                      "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase",
+                      enrichment.status === "SUCCESS" &&
+                        "bg-emerald-100/70 text-emerald-800",
+                      enrichment.status === "PENDING" &&
+                        "bg-amber-100 text-amber-800",
+                      enrichment.status === "PARTIAL" &&
+                        "bg-sky-100 text-sky-800",
+                      enrichment.status === "FAILED" && "bg-red-100 text-red-800",
+                    )}
+                  >
+                    {enrichment.status === "SUCCESS" && (
+                      <CheckCircle2 className="size-3" />
+                    )}
+                    {enrichment.status === "PENDING" &&
+                      (isPollingTimedOut ? (
+                        <Clock className="size-3" />
+                      ) : (
+                        <Loader2 className="size-3 animate-spin" />
+                      ))}
+                    {enrichment.status === "FAILED" && (
+                      <AlertCircle className="size-3" />
+                    )}
+                    {enrichment.status}
+                  </span>
+                )}
+              </div>
+              <p className="mt-0.5 text-xs text-gray-500">
+                AI-driven multi-source profile enrichment
+              </p>
+            </div>
           </div>
         </div>
 
         {/* Action Controls */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <select
             value={selectedProvider}
             onChange={(e) => setSelectedProvider(e.target.value)}
@@ -168,7 +182,7 @@ export function EnrichmentCard({
             size="sm"
             onClick={handleReTrigger}
             disabled={enrichMutation.isPending}
-            className="h-8 gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700 font-medium text-xs shadow-2xs"
+            className="h-8 gap-1.5 whitespace-nowrap bg-emerald-600 text-white hover:bg-emerald-700 font-medium text-xs shadow-2xs"
           >
             {enrichMutation.isPending ? (
               <>
@@ -186,6 +200,29 @@ export function EnrichmentCard({
       </CardHeader>
 
       <CardContent className="p-6">
+        {enrichment?.status === "PENDING" && isPollingTimedOut && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+            <span className="flex items-center gap-2">
+              <Clock className="size-4 shrink-0" />
+              <span>
+                Enrichment is taking longer than expected. Auto-refresh paused.
+              </span>
+            </span>
+            {onCheckAgain && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={onCheckAgain}
+                className="h-7 gap-1 border-amber-300 bg-white px-2.5 text-[11px] font-medium text-amber-900 hover:bg-amber-100"
+              >
+                <RefreshCw className="size-3" />
+                Check again
+              </Button>
+            )}
+          </div>
+        )}
+
         {feedbackMessage && (
           <div
             className={cn(
@@ -245,13 +282,31 @@ export function EnrichmentCard({
           <div className="space-y-6">
             {/* Company Profile Details Grid */}
             <div>
-              <div className="mb-3 flex items-center justify-between">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-gray-400">
                   Company Architecture
                 </span>
-                <div className="flex items-center gap-2">
-                  <Badge tone="neutral" className="text-[11px] font-medium bg-emerald-50 text-emerald-800 border-emerald-200">
-                    Enriched by {enrichment?.provider ? enrichment.provider.toUpperCase() : "AI"}
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge
+                    tone={
+                      enrichment.status === "PENDING"
+                        ? "warning"
+                        : enrichment.status === "FAILED"
+                          ? "danger"
+                          : "neutral"
+                    }
+                    className={cn(
+                      "whitespace-nowrap text-[11px] font-medium",
+                      (enrichment.status === "SUCCESS" ||
+                        enrichment.status === "PARTIAL") &&
+                        "bg-emerald-50 text-emerald-800 border-emerald-200",
+                    )}
+                  >
+                    {enrichment.status === "PENDING"
+                      ? `Pending (${enrichment.provider ? enrichment.provider.toUpperCase() : "AI"})`
+                      : enrichment.status === "FAILED"
+                        ? `Failed (${enrichment.provider ? enrichment.provider.toUpperCase() : "AI"})`
+                        : `Enriched by ${enrichment.provider ? enrichment.provider.toUpperCase() : "AI"}`}
                   </Badge>
                   {formattedEnrichedAt && (
                     <span className="text-[11px] text-gray-500 font-medium">
