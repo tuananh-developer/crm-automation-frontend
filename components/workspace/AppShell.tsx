@@ -154,6 +154,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   description: "Manage quote products and pricing",
                   icon: Package,
                 },
+                {
+                  href: "/admin/users",
+                  label: "User management",
+                  description: "Manage workspace accounts and roles",
+                  icon: Users,
+                },
               ],
             },
           ]
