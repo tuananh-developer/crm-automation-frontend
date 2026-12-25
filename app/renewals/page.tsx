@@ -365,6 +365,11 @@ function RenewalsWorkbenchContent() {
       }),
     onSuccess: () => {
       setIsEditingEmail(false);
+      setConsentGranted(false);
+      setConsentEvidenceReference("");
+      setTemplateApproved(false);
+      setPolicyApproved(false);
+      setApprovalComment("");
       queryClient.invalidateQueries({
         queryKey: ["renewal-attempts", activeContract?.id],
       });
@@ -1194,6 +1199,7 @@ function RenewalsWorkbenchContent() {
                           className={styles.primaryButton}
                           disabled={
                             approveAttemptMutation.isPending ||
+                            isEditingEmail ||
                             activeAttempt.status === "SENT" ||
                             !consentGranted ||
                             !consentEvidenceReference.trim() ||
