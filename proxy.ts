@@ -6,6 +6,13 @@ export function proxy(request: NextRequest) {
   const token = request.cookies.get("crm_access_token")?.value;
 
   const isAuthRoute = pathname === "/login" || pathname === "/register";
+  const isPublicSurveyRoute = pathname.startsWith("/feedback/survey/");
+
+  // Public single-use customer survey links must work without CRM login
+  // (both for unauthenticated customers and staff previewing the link).
+  if (isPublicSurveyRoute) {
+    return NextResponse.next();
+  }
 
   // If user is logged in and visits login/register, redirect to dashboard
   if (isAuthRoute && token) {
