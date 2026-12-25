@@ -170,6 +170,39 @@ export interface EvaluateBulkResult {
   message?: string;
 }
 
+export interface SegmentWorkflowStatistics {
+  total: number;
+  processed: number;
+  matched: number;
+  unmatched: number;
+  matchRate: string;
+}
+
+export interface SegmentWorkflowAiInsight {
+  insight: string;
+  evidence: string;
+  confidence: number;
+}
+
+export interface SegmentWorkflowSummaryPayload {
+  statistics: SegmentWorkflowStatistics | null;
+  aiInsights: SegmentWorkflowAiInsight[];
+  rejectedInsights: number;
+  anomalyDetected: boolean;
+  receivedAt: string | null;
+}
+
+export interface SegmentWorkflowSummaryResponse {
+  workflowRunId: string;
+  segmentId: string;
+  status: "PENDING" | "RUNNING" | "SUCCESS" | "PARTIAL" | "FAILED" | "CANCELLED" | string;
+  startedAt: string | null;
+  finishedAt: string | null;
+  createdAt: string;
+  errorMessage: string | null;
+  summary: SegmentWorkflowSummaryPayload | null;
+}
+
 export const SEGMENT_CRITERIA_FIELDS = [
   {
     value: "score",

@@ -100,6 +100,16 @@ export interface CustomerChurnEvidenceItem {
   [key: string]: unknown;
 }
 
+export interface CustomerChurnTaskSummary {
+  id: string;
+  taskType: string;
+  priority: string;
+  status: string;
+  dueAt: string | null;
+  notes: string | null;
+  createdAt: string;
+}
+
 export interface CustomerChurnAssessment {
   id: string;
   customerId: string;
@@ -111,8 +121,22 @@ export interface CustomerChurnAssessment {
   coverage: Record<string, unknown> | null;
   workflowRunId: string | null;
   metadata: Record<string, unknown> | null;
+  tasks?: CustomerChurnTaskSummary[];
   createdAt: string;
   assessedAt: string;
+}
+
+export interface ChurnWorkflowStatusResponse {
+  workflowRunId: string;
+  customerId: string;
+  status: "PENDING" | "RUNNING" | "SUCCESS" | "FAILED" | "CANCELLED" | "PARTIAL" | string;
+  startedAt: string | null;
+  finishedAt: string | null;
+  createdAt: string;
+  errorMessage: string | null;
+  assessmentId: string | null;
+  retentionTaskCreated: boolean;
+  retentionTask: CustomerChurnTaskSummary | null;
 }
 
 /** WF15 - Strategic Account Health snapshot types. */

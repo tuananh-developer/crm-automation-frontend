@@ -2,8 +2,10 @@
 
 import {
   Building2,
+  Loader2,
   Mail,
   Pencil,
+  Play,
   Power,
   PowerOff,
   Sparkles,
@@ -31,10 +33,12 @@ type SegmentDetailProps = {
   segment: Segment;
   customerCount?: number;
   isMutating?: boolean;
+  isWorkflowRunning?: boolean;
   onEdit: () => void;
   onToggle: () => void;
   onDelete: () => void;
   onEvaluate: () => void;
+  onRunWorkflow?: () => void;
 };
 
 function DetailRow({
@@ -58,10 +62,12 @@ export function SegmentDetail({
   segment,
   customerCount,
   isMutating = false,
+  isWorkflowRunning = false,
   onEdit,
   onToggle,
   onDelete,
   onEvaluate,
+  onRunWorkflow,
 }: SegmentDetailProps) {
   const assignmentType = getSegmentAssignmentType(segment.criteria);
 
@@ -98,10 +104,31 @@ export function SegmentDetail({
           size="sm"
           disabled={isMutating}
           onClick={onEvaluate}
+          title="Direct backend RULE evaluation (does not trigger n8n WF07)"
         >
           <Sparkles />
-          Evaluate
+          Evaluate (RULE)
         </Button>
+        {onRunWorkflow ? (
+          <Button
+            type="button"
+            size="sm"
+            disabled={isMutating || !segment.isActive || isWorkflowRunning}
+            onClick={onRunWorkflow}
+            title={
+              !segment.isActive
+                ? "Activate this segment before running WF07"
+                : "Run the full n8n WF07 workflow with statistics and AI insights"
+            }
+          >
+            {isWorkflowRunning ? (
+              <Loader2 className="animate-spin" />
+            ) : (
+              <Play />
+            )}
+            {isWorkflowRunning ? "WF07 Running…" : "Run WF07"}
+          </Button>
+        ) : null}
         <Button
           type="button"
           variant="destructive"

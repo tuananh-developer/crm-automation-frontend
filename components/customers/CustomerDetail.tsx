@@ -8,6 +8,7 @@ import {
   Activity,
   ArrowLeft,
   Building2,
+  CheckCircle2,
   FileText,
   Globe,
   HeartPulse,
@@ -15,6 +16,7 @@ import {
   Loader2,
   Mail,
   Phone,
+  Play,
   RefreshCw,
   ShieldAlert,
   Star,
@@ -31,11 +33,21 @@ import { CustomerFeedbackTab } from "./CustomerFeedbackTab";
 import { getApiErrorMessage } from "@/services/api-client";
 import { PageHeading } from "@/components/workspace/PageHeading";
 import {
+  createChurnMonitoringIdempotencyKey,
+  getChurnWorkflowStatus,
   getCustomer,
   getCustomerChurnAssessments,
   getCustomerHealthSnapshots,
+  triggerChurnMonitoring,
   updateCustomerStrategicStatus,
 } from "@/services/customer.service";
+import {
+  evaluatePollingInterval,
+  isWorkflowRunActive,
+  isWorkflowRunFailed,
+  MAX_POLL_ATTEMPTS,
+  POLL_INTERVAL_MS,
+} from "@/lib/workflow-polling";
 import { listContracts } from "@/services/renewal.service";
 import { ASSIGNMENT_TYPE_LABELS } from "@/types/segment";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
@@ -205,10 +217,21 @@ function ChurnAssessmentCard({
   const evidenceItems = Array.isArray(assessment.evidence)
     ? assessment.evidence
     : [];
+  const aiExplanationObj = assessment.metadata?.aiExplanation as
+    | { summary?: string }
+    | undefined;
   const explanation =
-    typeof assessment.metadata?.explanation === "string"
-      ? assessment.metadata.explanation
-      : null;
+    typeof aiExplanationObj?.summary === "string" &&
+    aiExplanationObj.summary.trim()
+      ? aiExplanationObj.summary
+      : typeof assessment.metadata?.explanation === "string"
+        ? assessment.metadata.explanation
+        : null;
+  const coverageEntries =
+    assessment.coverage && typeof assessment.coverage === "object"
+      ? Object.entries(assessment.coverage)
+      : [];
+  const tasks = Array.isArray(assessment.tasks) ? assessment.tasks : [];
 
   return (
     <Card>
@@ -271,6 +294,60 @@ function ChurnAssessmentCard({
             <p className="mt-1 text-sm text-[#17221c]">{explanation}</p>
           </div>
         ) : null}
+
+        {coverageEntries.length > 0 ? (
+          <div className="space-y-1.5 border-t border-[#edf0ee] pt-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+              Data Coverage
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {coverageEntries.map(([key, value]) => (
+                <span
+                  key={`${assessment.id}-cov-${key}`}
+                  className="inline-flex items-center gap-1 rounded-md border border-[#e2e8e4] bg-[var(--app-canvas)] px-2 py-0.5 text-xs text-gray-700"
+                >
+                  <span className="font-semibold">{key}:</span>
+                  <span>{typeof value === "object" ? JSON.stringify(value) : String(value)}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        <div className="border-t border-[#edf0ee] pt-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+            Retention Task
+          </p>
+          {tasks.length > 0 ? (
+            <ul className="mt-1.5 space-y-1.5">
+              {tasks.map((task) => (
+                <li
+                  key={task.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-xs"
+                >
+                  <div className="min-w-0">
+                    <span className="font-semibold text-[#17221c]">
+                      {task.taskType} task created
+                    </span>
+                    {task.notes ? (
+                      <p className="mt-0.5 break-words text-gray-600">
+                        {task.notes}
+                      </p>
+                    ) : null}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Badge tone="warning">{task.priority}</Badge>
+                    <Badge tone="info">{task.status}</Badge>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-1 text-xs text-gray-500">
+              No retention task created (retention gate did not pass).
+            </p>
+          )}
+        </div>
 
         {evidenceItems.length > 0 ? (
           <div className="space-y-1.5 border-t border-[#edf0ee] pt-3">
@@ -464,6 +541,91 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
     queryKey: ["customers", customer.id, "churn-assessments"],
     queryFn: () => getCustomerChurnAssessments(customer.id),
   });
+
+  const churnPollAttemptsRef = React.useRef(0);
+  const churnPendingKeyRef = React.useRef<string | null>(null);
+  const lastChurnStatusRef = React.useRef<string | null>(null);
+  const [churnPollingTimedOut, setChurnPollingTimedOut] = React.useState(false);
+  const [churnTriggerError, setChurnTriggerError] = React.useState<string | null>(
+    null,
+  );
+
+  const churnWorkflowQuery = useQuery({
+    queryKey: ["customers", customer.id, "churn-workflow-status"],
+    queryFn: () => getChurnWorkflowStatus(customer.id),
+    refetchInterval: (query) => {
+      const result = evaluatePollingInterval({
+        queryStatus: query.state.status,
+        workflowStatus: query.state.data?.status,
+        isActive: isWorkflowRunActive,
+        pollAttempts: churnPollAttemptsRef.current,
+        maxAttempts: MAX_POLL_ATTEMPTS,
+        intervalMs: POLL_INTERVAL_MS,
+      });
+      churnPollAttemptsRef.current = result.nextAttempts;
+      if (result.timedOut) {
+        setTimeout(() => setChurnPollingTimedOut(true), 0);
+      }
+      return result.nextInterval;
+    },
+  });
+
+  React.useEffect(() => {
+    const nextStatus = churnWorkflowQuery.data?.status ?? null;
+    const prevStatus = lastChurnStatusRef.current;
+    lastChurnStatusRef.current = nextStatus;
+    if (
+      prevStatus &&
+      isWorkflowRunActive(prevStatus) &&
+      nextStatus &&
+      !isWorkflowRunActive(nextStatus)
+    ) {
+      void queryClient.invalidateQueries({
+        queryKey: ["customers", customer.id, "churn-assessments"],
+      });
+    }
+  }, [churnWorkflowQuery.data?.status, customer.id, queryClient]);
+
+  const triggerChurnMutation = useMutation({
+    mutationFn: () => {
+      if (!churnPendingKeyRef.current) {
+        churnPendingKeyRef.current = createChurnMonitoringIdempotencyKey();
+      }
+      return triggerChurnMonitoring(customer.id, churnPendingKeyRef.current);
+    },
+    onMutate: () => {
+      setChurnTriggerError(null);
+    },
+    onSuccess: () => {
+      churnPendingKeyRef.current = null;
+      churnPollAttemptsRef.current = 0;
+      setChurnPollingTimedOut(false);
+      setChurnTriggerError(null);
+      void queryClient.invalidateQueries({
+        queryKey: ["customers", customer.id, "churn-workflow-status"],
+      });
+    },
+    onError: (err: unknown) => {
+      const status = (err as { response?: { status?: number } })?.response?.status;
+      if (status === 400 || status === 409) {
+        churnPendingKeyRef.current = null;
+      }
+      setChurnTriggerError(
+        getApiErrorMessage(err) || "Unable to trigger WF06 churn monitoring.",
+      );
+    },
+  });
+
+  const churnWorkflow = churnWorkflowQuery.data ?? null;
+  const churnWorkflowActive = isWorkflowRunActive(churnWorkflow?.status);
+  const churnWorkflowFailed = isWorkflowRunFailed(churnWorkflow?.status);
+
+  const handleRefreshChurn = () => {
+    churnPollAttemptsRef.current = 0;
+    setChurnPollingTimedOut(false);
+    void churnWorkflowQuery.refetch();
+    void churnQuery.refetch();
+  };
 
   const healthQuery = useQuery({
     queryKey: ["customers", customer.id, "health-snapshots"],
@@ -749,15 +911,122 @@ function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
           {/* WF06 - Churn Risk Monitoring History */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <ShieldAlert className="size-4 text-[var(--app-accent)]" />
             <h3 className="font-bold text-[#17221c]">
               Churn risk history — Monitoring (WF06) (
               {churnAssessments.length})
             </h3>
+            {churnWorkflow ? (
+              <Badge
+                tone={
+                  churnWorkflow.status === "SUCCESS"
+                    ? "success"
+                    : churnWorkflowFailed
+                      ? "danger"
+                      : churnWorkflowActive
+                        ? "info"
+                        : "neutral"
+                }
+              >
+                {churnWorkflowActive ? (
+                  <Loader2 className="size-3 animate-spin" />
+                ) : churnWorkflow.status === "SUCCESS" ? (
+                  <CheckCircle2 className="size-3" />
+                ) : null}
+                {churnWorkflow.status}
+              </Badge>
+            ) : null}
           </div>
-          <Badge tone="neutral">Canonical Backend Policy</Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone="neutral">Canonical Backend Policy</Badge>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleRefreshChurn}
+              disabled={churnWorkflowQuery.isFetching || churnQuery.isFetching}
+            >
+              <RefreshCw
+                className={
+                  churnWorkflowQuery.isFetching || churnQuery.isFetching
+                    ? "animate-spin"
+                    : undefined
+                }
+              />
+              Refresh
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => triggerChurnMutation.mutate()}
+              disabled={triggerChurnMutation.isPending || churnWorkflowActive}
+            >
+              {triggerChurnMutation.isPending || churnWorkflowActive ? (
+                <Loader2 className="animate-spin" />
+              ) : (
+                <Play />
+              )}
+              {triggerChurnMutation.isPending
+                ? "Starting WF06…"
+                : churnWorkflowActive
+                  ? "WF06 Running…"
+                  : "Run WF06"}
+            </Button>
+          </div>
         </div>
+
+        {churnTriggerError ? (
+          <Card className="border-red-200 bg-red-50/70">
+            <CardContent className="p-3 text-xs text-red-700" role="alert">
+              {churnTriggerError}
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {churnWorkflowFailed ? (
+          <Card className="border-red-200 bg-red-50/70">
+            <CardContent className="p-3 text-xs text-red-700" role="alert">
+              {churnWorkflow?.errorMessage ||
+                "WF06 execution failed. Check workflow logs and retry."}
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {churnPollingTimedOut && churnWorkflowActive ? (
+          <Card className="border-amber-200 bg-amber-50/70">
+            <CardContent className="p-3 text-xs text-amber-800">
+              WF06 is still processing. Auto-polling paused — click Refresh to
+              check the latest status.
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {churnWorkflow && churnWorkflow.status === "SUCCESS" ? (
+          <Card className="border-emerald-200 bg-emerald-50/50">
+            <CardContent className="flex flex-wrap items-center justify-between gap-2 p-3 text-xs text-emerald-900">
+              <span>
+                Latest WF06 run completed
+                {churnWorkflow.finishedAt
+                  ? ` at ${formatDateTime(churnWorkflow.finishedAt)}`
+                  : ""}
+                .
+              </span>
+              {churnWorkflow.retentionTaskCreated ? (
+                <Badge tone="warning">
+                  Retention task created
+                  {churnWorkflow.retentionTask?.priority
+                    ? ` · ${churnWorkflow.retentionTask.priority}`
+                    : ""}
+                </Badge>
+              ) : (
+                <Badge tone="neutral">
+                  No retention task created (gate did not pass)
+                </Badge>
+              )}
+            </CardContent>
+          </Card>
+        ) : null}
 
         {churnQuery.isLoading ? (
           <Card>

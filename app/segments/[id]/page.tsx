@@ -12,23 +12,33 @@ import {
 import { getApiErrorMessage } from "@/services/api-client";
 import {
   activateSegment,
+  createSegmentWorkflowIdempotencyKey,
   deactivateSegment,
   deleteSegment,
   evaluateCustomer,
   evaluateSegmentCustomers,
   getSegment,
   getSegmentCustomers,
+  getSegmentWorkflowSummary,
+  triggerSegmentWorkflow,
 } from "@/services/segment.service";
 import { ConfirmDialog } from "@/components/segments/ConfirmDialog";
 import { CustomerSegmentTable } from "@/components/segments/CustomerSegmentTable";
 import { EvaluateCustomerDialog } from "@/components/segments/EvaluateCustomerDialog";
 import { EvaluateResultList } from "@/components/segments/EvaluateResult";
 import { SegmentDetail } from "@/components/segments/SegmentDetail";
+import { SegmentWorkflowSummaryCard } from "@/components/segments/SegmentWorkflowSummaryCard";
 import {
   ErrorState,
   LoadingState,
   Notice,
 } from "@/components/segments/States";
+import {
+  evaluatePollingInterval,
+  isWorkflowRunActive,
+  MAX_POLL_ATTEMPTS,
+  POLL_INTERVAL_MS,
+} from "@/lib/workflow-polling";
 import type {
   SegmentAssignmentType,
   SegmentEvaluationResult,
@@ -56,12 +66,94 @@ export default function SegmentDetailPage() {
   const [evaluationResults, setEvaluationResults] = React.useState<
     SegmentEvaluationResult[]
   >([]);
+  const wf07PollAttemptsRef = React.useRef(0);
+  const wf07PendingKeyRef = React.useRef<string | null>(null);
+  const lastWf07StatusRef = React.useRef<string | null>(null);
+  const [wf07PollingTimedOut, setWf07PollingTimedOut] = React.useState(false);
+  const [wf07TriggerError, setWf07TriggerError] = React.useState<string | null>(
+    null,
+  );
 
   const segmentQuery = useQuery({
     queryKey: ["segments", segmentId],
     queryFn: () => getSegment(segmentId),
     enabled: Boolean(segmentId),
   });
+
+  const wf07SummaryQuery = useQuery({
+    queryKey: ["segments", segmentId, "wf07-summary"],
+    queryFn: () => getSegmentWorkflowSummary(segmentId),
+    enabled: Boolean(segmentId),
+    refetchInterval: (query) => {
+      const result = evaluatePollingInterval({
+        queryStatus: query.state.status,
+        workflowStatus: query.state.data?.status,
+        isActive: isWorkflowRunActive,
+        pollAttempts: wf07PollAttemptsRef.current,
+        maxAttempts: MAX_POLL_ATTEMPTS,
+        intervalMs: POLL_INTERVAL_MS,
+      });
+      wf07PollAttemptsRef.current = result.nextAttempts;
+      if (result.timedOut) {
+        setTimeout(() => setWf07PollingTimedOut(true), 0);
+      }
+      return result.nextInterval;
+    },
+  });
+
+  React.useEffect(() => {
+    const nextStatus = wf07SummaryQuery.data?.status ?? null;
+    const prevStatus = lastWf07StatusRef.current;
+    lastWf07StatusRef.current = nextStatus;
+    if (
+      prevStatus &&
+      isWorkflowRunActive(prevStatus) &&
+      nextStatus &&
+      !isWorkflowRunActive(nextStatus)
+    ) {
+      void queryClient.invalidateQueries({ queryKey: ["segments", segmentId] });
+      void queryClient.invalidateQueries({
+        queryKey: ["segments", segmentId, "customers"],
+      });
+    }
+  }, [wf07SummaryQuery.data?.status, queryClient, segmentId]);
+
+  const wf07TriggerMutation = useMutation({
+    mutationFn: () => {
+      if (!wf07PendingKeyRef.current) {
+        wf07PendingKeyRef.current = createSegmentWorkflowIdempotencyKey();
+      }
+      return triggerSegmentWorkflow(segmentId, wf07PendingKeyRef.current);
+    },
+    onMutate: () => {
+      setWf07TriggerError(null);
+    },
+    onSuccess: () => {
+      wf07PendingKeyRef.current = null;
+      wf07PollAttemptsRef.current = 0;
+      setWf07PollingTimedOut(false);
+      setWf07TriggerError(null);
+      void queryClient.invalidateQueries({
+        queryKey: ["segments", segmentId, "wf07-summary"],
+      });
+    },
+    onError: (err: unknown) => {
+      const status = (err as { response?: { status?: number } })?.response?.status;
+      if (status === 400 || status === 409) {
+        wf07PendingKeyRef.current = null;
+      }
+      setWf07TriggerError(
+        getApiErrorMessage(err) || "Unable to trigger WF07 workflow.",
+      );
+    },
+  });
+
+  const handleRefreshWf07 = () => {
+    wf07PollAttemptsRef.current = 0;
+    setWf07PollingTimedOut(false);
+    void wf07SummaryQuery.refetch();
+    void customersQuery.refetch();
+  };
 
   // `GET /segments/:id/customers` only whitelists page/limit/search/isActive,
   // so the assignment type filter is applied on the returned rows.
@@ -201,12 +293,35 @@ export default function SegmentDetailPage() {
           segmentQuery.data?.customerCount ?? customersQuery.data?.meta?.total
         }
         isMutating={toggleMutation.isPending || deleteMutation.isPending}
+        isWorkflowRunning={
+          wf07TriggerMutation.isPending ||
+          isWorkflowRunActive(wf07SummaryQuery.data?.status)
+        }
         onEdit={() => router.push(`/segments/${segmentId}/edit`)}
         onToggle={() =>
           setConfirmAction(segment.isActive ? "deactivate" : "activate")
         }
         onDelete={() => setConfirmAction("delete")}
         onEvaluate={() => setEvaluateOpen(true)}
+        onRunWorkflow={() => wf07TriggerMutation.mutate()}
+      />
+
+      <SegmentWorkflowSummaryCard
+        isActiveSegment={segment.isActive}
+        workflowData={wf07SummaryQuery.data}
+        isLoading={wf07SummaryQuery.isLoading}
+        isFetching={wf07SummaryQuery.isFetching}
+        isError={wf07SummaryQuery.isError}
+        errorMessage={
+          wf07SummaryQuery.isError
+            ? getApiErrorMessage(wf07SummaryQuery.error)
+            : null
+        }
+        triggerError={wf07TriggerError}
+        isTriggering={wf07TriggerMutation.isPending}
+        isPollingTimedOut={wf07PollingTimedOut}
+        onRun={() => wf07TriggerMutation.mutate()}
+        onRefresh={handleRefreshWf07}
       />
 
       {evaluationResults.length > 0 ? (

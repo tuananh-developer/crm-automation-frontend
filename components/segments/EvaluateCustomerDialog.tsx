@@ -233,13 +233,13 @@ export function EvaluateCustomerDialog({
         {onEvaluateAll ? (
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-gradient-to-r from-emerald-50/80 to-teal-50/80 p-3.5">
             <div>
-              <h4 className="flex items-center gap-1.5 text-sm font-bold text-emerald-950">
-                <Zap className="size-4 text-emerald-600 fill-emerald-600" />
-                Quét & Đánh giá toàn bộ khách hàng
-              </h4>
-              <p className="mt-0.5 text-xs text-emerald-800">
-                Tự động đối soát tất cả {allCustomers.length} khách hàng trong CRM và gán ngay vào phân khúc này.
-              </p>
+                <h4 className="flex items-center gap-1.5 text-sm font-bold text-emerald-950">
+                  <Zap className="size-4 text-emerald-600 fill-emerald-600" />
+                  Quét & Đánh giá toàn bộ (Backend RULE trực tiếp)
+                </h4>
+                <p className="mt-0.5 text-xs text-emerald-800">
+                  Chạy trực tiếp bộ chấm RULE của backend cho {allCustomers.length} khách hàng. Để chạy toàn bộ workflow n8n WF07 (kèm thống kê &amp; AI insights), hãy dùng nút Run WF07 trên trang chi tiết phân khúc.
+                </p>
             </div>
             <Button
               type="button"
