@@ -3274,3 +3274,21 @@
     border-bottom: 0;
   }
 }
+
+
+/* Renewal / workbench metric cards: keep labels and values on separate lines. */
+.statCell > .statLabel {
+  display: block;
+  margin-bottom: 0.45rem;
+  line-height: 1.35;
+}
+
+.statCell > .statValue {
+  display: block;
+  margin-top: 0;
+  max-width: 100%;
+  font-size: clamp(1.35rem, 2vw, 1.9rem);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
