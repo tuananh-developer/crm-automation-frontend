@@ -96,6 +96,10 @@ function formatRelativeTime(value: string): string {
 
 /** Deep link for a notification; review notifications open the task drawer. */
 function getNotificationHref(notification: AppNotification): string | null {
+  if (notification.type === "MEETING_ACTION_ASSIGNED") {
+    return "/customer-tasks";
+  }
+
   if (notification.reviewTaskId) {
     return `/review?task=${notification.reviewTaskId}`;
   }
