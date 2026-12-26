@@ -87,7 +87,7 @@ export default function SalesMeetingsPage() {
     if (!entityId || transcript.trim().length < 20) return;
     if (scheduledAt && isFutureMeetingTime(scheduledAt)) {
       setMeetingTimeError(
-        "Meeting date/time cannot be in the future when analyzing an existing transcript.",
+        "Choose a valid meeting date and time that is not in the future.",
       );
       return;
     }
@@ -153,7 +153,17 @@ export default function SalesMeetingsPage() {
                     aria-invalid={Boolean(meetingTimeError)}
                     aria-describedby={meetingTimeError ? "meeting-time-error" : "meeting-time-help"}
                     onChange={(event) => {
-                      setScheduledAt(event.target.value);
+                      const nextValue = event.target.value;
+                      if (nextValue && isFutureMeetingTime(nextValue)) {
+                        // Reject the selection immediately instead of keeping a future value in the form.
+                        setScheduledAt("");
+                        setMeetingTimeError(
+                          "Future meeting dates and times are not allowed. Choose when the meeting actually took place.",
+                        );
+                        return;
+                      }
+
+                      setScheduledAt(nextValue);
                       setMeetingTimeError("");
                     }}
                   />
