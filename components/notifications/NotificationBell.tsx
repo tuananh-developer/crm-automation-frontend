@@ -67,6 +67,11 @@ const NOTIFICATION_VISUALS: Record<string, NotificationVisual> = {
     icon: Layers,
     tone: "info",
   },
+  MEETING_ACTION_ASSIGNED: {
+    label: "Công việc từ cuộc họp",
+    icon: ClipboardCheck,
+    tone: "info",
+  },
 };
 
 const relativeFormatter = new Intl.RelativeTimeFormat("vi", {
@@ -96,6 +101,10 @@ function formatRelativeTime(value: string): string {
 
 /** Deep link for a notification; review notifications open the task drawer. */
 function getNotificationHref(notification: AppNotification): string | null {
+  if (notification.type === "MEETING_ACTION_ASSIGNED") {
+    return "/customer-tasks";
+  }
+
   if (notification.reviewTaskId) {
     return `/review?task=${notification.reviewTaskId}`;
   }

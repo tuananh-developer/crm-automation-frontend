@@ -138,6 +138,7 @@ export interface MeetingActionItem {
   title: string;
   description: string | null;
   ownerAttendeeId: string | null;
+  assignedTo?: string | null;
   dueDate: string | null;
   evidence: string | null;
   confidence: number | string;
@@ -158,6 +159,7 @@ export interface SalesMeetingDetail {
 export interface ConfirmMeetingActionItemRequest {
   decision: "CONFIRM" | "REJECT";
   comment?: string;
+  assignedTo?: string;
 }
 
 export interface CatalogItem {
