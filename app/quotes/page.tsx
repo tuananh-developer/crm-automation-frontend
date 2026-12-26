@@ -2,7 +2,7 @@
 
 import { type FormEvent, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileText, Plus, Scale, ShieldCheck } from "lucide-react";
+import { FileText, Mail, Plus, Scale, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { leadService } from "@/services/lead.service";
 import { getCustomers } from "@/services/customer.service";
