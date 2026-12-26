@@ -8,6 +8,10 @@ import { leadService } from "@/services/lead.service";
 import { getCustomers } from "@/services/customer.service";
 import { getApiErrorMessage } from "@/services/api-client";
 import { createIdempotencyKey, t12WorkflowService } from "@/services/t12-workflow.service";
+import {
+  isFutureMeetingTime,
+  toLocalDateTimeInputValue,
+} from "@/lib/meeting-time.mjs";
 import { PageHeading, PageHeadingMetric } from "@/components/workspace/PageHeading";
 import styles from "@/components/workspace/workspace.module.css";
 
@@ -17,6 +21,7 @@ export default function SalesMeetingsPage() {
   const [entityId, setEntityId] = useState("");
   const [meetingPurpose, setMeetingPurpose] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
+  const [meetingTimeError, setMeetingTimeError] = useState("");
   const [transcript, setTranscript] = useState("");
   const [attendeeIds, setAttendeeIds] = useState<string[]>([]);
   const [acceptedRun, setAcceptedRun] = useState<string | null>(null);
@@ -80,6 +85,13 @@ export default function SalesMeetingsPage() {
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!entityId || transcript.trim().length < 20) return;
+    if (scheduledAt && isFutureMeetingTime(scheduledAt)) {
+      setMeetingTimeError(
+        "Meeting date/time cannot be in the future when analyzing an existing transcript.",
+      );
+      return;
+    }
+    setMeetingTimeError("");
     requestMutation.mutate();
   };
 
@@ -132,8 +144,27 @@ export default function SalesMeetingsPage() {
                   <input className={styles.textInput} value={meetingPurpose} onChange={(event) => setMeetingPurpose(event.target.value)} maxLength={500} placeholder="e.g. Discovery call, renewal review, solution walkthrough" />
                 </label>
                 <label className={styles.field}>
-                  <span className={styles.fieldLabel}>Scheduled time</span>
-                  <input className={styles.textInput} type="datetime-local" value={scheduledAt} onChange={(event) => setScheduledAt(event.target.value)} />
+                  <span className={styles.fieldLabel}>Meeting date &amp; time</span>
+                  <input
+                    className={styles.textInput}
+                    type="datetime-local"
+                    value={scheduledAt}
+                    max={toLocalDateTimeInputValue()}
+                    aria-invalid={Boolean(meetingTimeError)}
+                    aria-describedby={meetingTimeError ? "meeting-time-error" : "meeting-time-help"}
+                    onChange={(event) => {
+                      setScheduledAt(event.target.value);
+                      setMeetingTimeError("");
+                    }}
+                  />
+                  <span id="meeting-time-help" className={styles.fieldHelp}>
+                    Enter when the meeting actually took place. Future dates cannot be analyzed with an existing transcript.
+                  </span>
+                  {meetingTimeError ? (
+                    <div id="meeting-time-error" className={styles.errorPanel} role="alert">
+                      {meetingTimeError}
+                    </div>
+                  ) : null}
                 </label>
               </div>
             </div>
