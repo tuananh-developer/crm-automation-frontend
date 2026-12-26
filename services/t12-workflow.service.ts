@@ -156,6 +156,23 @@ export const t12WorkflowService = {
     return data;
   },
 
+  async sendQuote(quoteId: string): Promise<{
+    quoteId: string;
+    status: "PROCESSING" | "SENT" | "FAILED" | "UNKNOWN" | string;
+    sentTo: string | null;
+    sentAt: string | null;
+    providerMessageId: string | null;
+    attempts: number;
+    error?: string | null;
+    reused: boolean;
+  }> {
+    const { data } = await apiClient.post(
+      `/quotes/${encodeURIComponent(quoteId)}/send`,
+      {},
+    );
+    return data;
+  },
+
   async decideQuote(
     quoteId: string,
     decision: "approve" | "reject",
