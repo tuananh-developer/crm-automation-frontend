@@ -138,7 +138,7 @@ export interface MeetingActionItem {
   title: string;
   description: string | null;
   ownerAttendeeId: string | null;
-  assignedTo: string | null;
+  assignedTo?: string | null;
   dueDate: string | null;
   evidence: string | null;
   confidence: number | string;
