@@ -29,6 +29,7 @@ import { ConvertLeadModal } from "@/components/leads/ConvertLeadModal";
 import { EditLeadModal } from "@/components/leads/EditLeadModal";
 import { LeadActiveSequencesWidget } from "@/components/follow-ups/LeadActiveSequencesWidget";
 import { LeadEnrollmentModal } from "@/components/follow-ups/LeadEnrollmentModal";
+import { LeadActivityTimeline } from "@/components/leads/LeadActivityTimeline";
 import { FollowUpExecutionTimeline } from "@/components/follow-ups/FollowUpExecutionTimeline";
 import { leadService } from "@/services/lead.service";
 import {
@@ -263,6 +264,8 @@ export default function LeadDetailPage() {
 
       {/* FE-07 UC05: Active Follow-up Cadences & Sequences Widget */}
       <LeadActiveSequencesWidget lead={lead} />
+
+      <LeadActivityTimeline leadId={leadId} />
 
       {/* Main 2-Column Grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

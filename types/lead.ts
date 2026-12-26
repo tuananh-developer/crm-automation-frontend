@@ -24,6 +24,28 @@ export interface LeadOwner {
   role?: string;
 }
 
+export type LeadInteractionType = "EMAIL" | "CALL" | "MEETING" | "MESSAGE" | "NOTE" | "FORM_SUBMIT" | "PAGE_VIEW";
+
+export interface LeadInteraction {
+  id: string;
+  leadId: string;
+  type: LeadInteractionType;
+  channel?: string | null;
+  subject?: string | null;
+  content?: string | null;
+  occurredAt: string;
+  createdBy?: string | null;
+  createdAt: string;
+}
+
+export interface CreateLeadInteractionDto {
+  type: LeadInteractionType;
+  channel?: string;
+  subject?: string;
+  content: string;
+  occurredAt?: string;
+}
+
 export interface Lead {
   id: string;
   firstName: string;

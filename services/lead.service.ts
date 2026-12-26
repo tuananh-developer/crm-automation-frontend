@@ -7,6 +7,8 @@ import type {
   CreateLeadDto,
   CreateLeadSourceDto,
   Lead,
+  LeadInteraction,
+  CreateLeadInteractionDto,
   LeadEnrichment,
   LeadQualification,
   LeadQueryParams,
@@ -37,6 +39,16 @@ export const leadService = {
    */
   async getLeadById(id: string): Promise<Lead> {
     const { data } = await apiClient.get<Lead>(`/leads/${id}`);
+    return data;
+  },
+
+  async getLeadInteractions(leadId: string, limit = 50): Promise<LeadInteraction[]> {
+    const { data } = await apiClient.get<LeadInteraction[]>(`/leads/${leadId}/interactions`, { params: { limit } });
+    return Array.isArray(data) ? data : [];
+  },
+
+  async createLeadInteraction(leadId: string, dto: CreateLeadInteractionDto): Promise<LeadInteraction> {
+    const { data } = await apiClient.post<LeadInteraction>(`/leads/${leadId}/interactions`, dto);
     return data;
   },
 
