@@ -2,7 +2,7 @@
 
 import { type FormEvent, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileText, Plus, Scale, ShieldCheck } from "lucide-react";
+import { FileText, Mail, Plus, Scale, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { leadService } from "@/services/lead.service";
 import { getCustomers } from "@/services/customer.service";
@@ -112,6 +112,14 @@ export default function QuotesPage() {
       setSelectedQuoteId(null);
       setActiveRunId(response.workflowRunId);
       queryClient.invalidateQueries({ queryKey: ["quotes"] });
+    },
+  });
+
+  const sendMutation = useMutation({
+    mutationFn: (quoteId: string) => t12WorkflowService.sendQuote(quoteId),
+    onSuccess: (_response, quoteId) => {
+      queryClient.invalidateQueries({ queryKey: ["quotes"] });
+      queryClient.invalidateQueries({ queryKey: ["quote", quoteId] });
     },
   });
 
@@ -305,6 +313,61 @@ export default function QuotesPage() {
                   </tbody>
                 </table>
               </div>
+              {(detail.status === "APPROVED" || (detail.status === "DRAFT" && !detail.approvalRequired)) && (
+                <div className={styles.approvalBox}>
+                  <div className={styles.panelHeader}>
+                    <div>
+                      <h3 className={styles.panelTitle}>Email delivery</h3>
+                      <p className={styles.panelHint}>The recipient address is read from the saved Lead or Customer record.</p>
+                    </div>
+                    <span className={quoteStatusClass(detail.emailDeliveryStatus === "SENT" ? "APPROVED" : detail.emailDeliveryStatus ?? "DRAFT")}>
+                      {(detail.emailDeliveryStatus ?? "NOT_SENT").toLowerCase().replaceAll("_", " ")}
+                    </span>
+                  </div>
+                  {detail.emailDeliveryStatus === "SENT" ? (
+                    <div className={styles.successPanel}>
+                      Quote sent to <strong>{detail.emailSentTo}</strong>
+                      {detail.emailSentAt ? <> on {new Date(detail.emailSentAt).toLocaleString()}</> : null}.
+                    </div>
+                  ) : detail.emailDeliveryStatus === "UNKNOWN" ? (
+                    <div className={styles.errorPanel}>
+                      Delivery outcome is unknown. Check the recipient mailbox before taking any further action; automatic resend is blocked to prevent duplicates.
+                    </div>
+                  ) : detail.emailDeliveryStatus === "PROCESSING" ? (
+                    <div className={styles.infoPanel}>
+                      A delivery is in progress. Use Check delivery status to reconcile the existing attempt; it will not start a second email.
+                    </div>
+                  ) : detail.emailDeliveryStatus === "FAILED" ? (
+                    <div className={styles.errorPanel}>
+                      Email could not be sent ({detail.emailLastError || "SMTP_DELIVERY_FAILED"}). You can retry while attempts remain.
+                    </div>
+                  ) : (
+                    <div className={styles.infoPanel}>
+                      This quote is approved and ready to email to the Lead or Customer contact.
+                    </div>
+                  )}
+                  {(user?.role === "ADMIN" || detail.createdBy === user?.id) &&
+                    ["NOT_SENT", "FAILED", "PROCESSING"].includes(detail.emailDeliveryStatus ?? "NOT_SENT") &&
+                    (detail.emailDeliveryStatus === "PROCESSING" || (detail.emailDeliveryAttempts ?? 0) < 4) && (
+                    <button
+                      className={styles.primaryButton}
+                      type="button"
+                      disabled={sendMutation.isPending}
+                      onClick={() => sendMutation.mutate(detail.id)}
+                    >
+                      <Mail size={16} />
+                      {sendMutation.isPending
+                        ? "Checking email delivery…"
+                        : detail.emailDeliveryStatus === "PROCESSING"
+                          ? "Check delivery status"
+                          : detail.emailDeliveryStatus === "FAILED"
+                            ? "Retry email"
+                            : "Send quote by email"}
+                    </button>
+                  )}
+                  {sendMutation.isError && <div className={styles.errorPanel} role="alert">{getApiErrorMessage(sendMutation.error)}</div>}
+                </div>
+              )}
               {isAdmin && detail.status === "PENDING_APPROVAL" && (
                 <div className={styles.approvalBox}>
                   <div className={styles.infoPanel}><ShieldCheck size={17} /><span>Admin approval is required before this proposal becomes approved.</span></div>
