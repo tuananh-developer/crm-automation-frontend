@@ -85,7 +85,9 @@ export default function SegmentDetailPage() {
 
   const canAccessWf07 =
     Boolean(segmentQuery.data) &&
-    (user?.role !== "SALES" || segmentQuery.data?.createdBy === user?.id);
+    Boolean(user) &&
+    !auth?.isLoading &&
+    (user.role !== "SALES" || segmentQuery.data.createdBy === user.id);
 
   const wf07SummaryQuery = useQuery({
     queryKey: ["segments", segmentId, "wf07-summary"],
