@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ArrowLeft, Check, Clock3, ShieldCheck, X } from "lucide-react";
 import { getApiErrorMessage } from "@/services/api-client";
+import { getWorkspaceUsers } from "@/services/user.service";
 import { t12WorkflowService } from "@/services/t12-workflow.service";
 import type { MeetingActionItem } from "@/types/t12-workflows";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,8 @@ export default function SalesMeetingDetailPage() {
   const meetingId = params.meetingId;
   const queryClient = useQueryClient();
   const [comments, setComments] = useState<Record<string, string>>({});
+  const [assignedToByItem, setAssignedToByItem] = useState<Record<string, string>>({});
+  const [confirmationError, setConfirmationError] = useState<string | null>(null);
   const meetingQuery = useQuery({
     queryKey: ["sales-meeting", meetingId],
     queryFn: () => t12WorkflowService.getSalesMeeting(meetingId),
@@ -42,14 +45,26 @@ export default function SalesMeetingDetailPage() {
       query.state.data?.meeting.status === "PROCESSING" ? 2500 : false,
   });
 
+  const assigneesQuery = useQuery({
+    queryKey: ["sales-meeting-assignees"],
+    queryFn: getWorkspaceUsers,
+  });
+
   const confirmationMutation = useMutation({
-    mutationFn: ({ itemId, decision }: { itemId: string; decision: "CONFIRM" | "REJECT" }) =>
+    mutationFn: ({ itemId, decision, assignedTo }: { itemId: string; decision: "CONFIRM" | "REJECT"; assignedTo?: string }) =>
       t12WorkflowService.confirmMeetingActionItem(itemId, {
         decision,
+        assignedTo: decision === "CONFIRM" ? assignedTo : undefined,
         comment: comments[itemId]?.trim() || undefined,
       }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["sales-meeting", meetingId] });
+    onSuccess: async () => {
+      setConfirmationError(null);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["sales-meeting", meetingId] }),
+        queryClient.invalidateQueries({ queryKey: ["customer-tasks"] }),
+        queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+        queryClient.invalidateQueries({ queryKey: ["notification-unread-count"] }),
+      ]);
     },
   });
 
@@ -68,8 +83,19 @@ export default function SalesMeetingDetailPage() {
     setComments((current) => ({ ...current, [item.id]: value }));
   };
 
+  const selectedAssigneeFor = (item: MeetingActionItem): string => {
+    const candidate = assignedToByItem[item.id] ?? item.assignedTo ?? item.ownerAttendeeId ?? "";
+    return assigneesQuery.data?.some((user) => user.id === candidate) ? candidate : "";
+  };
+
   const handleDecision = (item: MeetingActionItem, decision: "CONFIRM" | "REJECT") => {
-    confirmationMutation.mutate({ itemId: item.id, decision });
+    setConfirmationError(null);
+    const assignedTo = selectedAssigneeFor(item);
+    if (decision === "CONFIRM" && !assignedTo) {
+      setConfirmationError("Chọn người phụ trách đang hoạt động trước khi xác nhận Action Item.");
+      return;
+    }
+    confirmationMutation.mutate({ itemId: item.id, decision, assignedTo });
   };
 
   return (
@@ -228,10 +254,29 @@ export default function SalesMeetingDetailPage() {
                         <div className={styles.actionItemMeta}>
                           <span>Confidence {Math.round(Number(item.confidence) * 100)}%</span>
                           <span>{item.dueDate ? new Date(item.dueDate).toLocaleDateString() : "No due date"}</span>
-                          {item.ownerAttendeeId && <span>Owner ID {item.ownerAttendeeId}</span>}
+                          {(item.assignedTo || item.ownerAttendeeId) && (
+                            <span>
+                              Assigned to {assigneesQuery.data?.find((user) => user.id === (item.assignedTo || item.ownerAttendeeId))?.name ?? "Workspace user"}
+                            </span>
+                          )}
                         </div>
                         {item.status === "PENDING_CONFIRMATION" && (
                           <div className={styles.actionDecision}>
+                            <label className={styles.field}>
+                              <span className={styles.fieldLabel}>Assign task to (required)</span>
+                              <select
+                                className={styles.textInput}
+                                value={selectedAssigneeFor(item)}
+                                disabled={assigneesQuery.isLoading || assigneesQuery.isError || confirmationMutation.isPending}
+                                onChange={(event) => setAssignedToByItem((current) => ({ ...current, [item.id]: event.target.value }))}
+                              >
+                                <option value="">Select an active workspace user</option>
+                                {(assigneesQuery.data ?? []).map((user) => (
+                                  <option key={user.id} value={user.id}>{user.name} ({user.role})</option>
+                                ))}
+                              </select>
+                              {assigneesQuery.isError && <span className={styles.fieldHelp}>Could not load workspace users. Refresh the page and try again.</span>}
+                            </label>
                             <label className={styles.field}>
                               <span className={styles.fieldLabel}>Decision note (optional)</span>
                               <input className={styles.textInput} value={comments[item.id] ?? ""} onChange={(event) => updateComment(item, event.target.value)} maxLength={2000} placeholder="Add a short note for the record" />
@@ -251,8 +296,15 @@ export default function SalesMeetingDetailPage() {
                     ))}
                   </div>
                 )}
+                {confirmationError && <div className={styles.errorPanel} role="alert">{confirmationError}</div>}
                 {confirmationMutation.isError && <div className={styles.errorPanel} role="alert">{getApiErrorMessage(confirmationMutation.error)}</div>}
-                {confirmationMutation.isSuccess && <div className={styles.successPanel}>Decision saved. The meeting action list has been refreshed.</div>}
+                {confirmationMutation.isSuccess && (
+                  <div className={styles.successPanel}>
+                    {confirmationMutation.data.status === "CONFIRMED" && confirmationMutation.data.taskId
+                      ? <>Action confirmed and task created. <Link href="/customer-tasks" className="underline font-semibold">Open Customer Tasks</Link>.</>
+                      : "Action item rejected. The meeting record has been updated."}
+                  </div>
+                )}
               </div>
             </section>
           </>
