@@ -67,6 +67,11 @@ const NOTIFICATION_VISUALS: Record<string, NotificationVisual> = {
     icon: Layers,
     tone: "info",
   },
+  MEETING_ACTION_ASSIGNED: {
+    label: "Công việc từ cuộc họp",
+    icon: ClipboardCheck,
+    tone: "info",
+  },
 };
 
 const relativeFormatter = new Intl.RelativeTimeFormat("vi", {
