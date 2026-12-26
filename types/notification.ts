@@ -16,7 +16,8 @@ export type NotificationType =
   | "SEGMENT_EVALUATION"
   | "CONVERSATION_SUMMARY_READY"
   | "CUSTOMER_FEEDBACK_PROCESSED"
-  | "MEETING_SUMMARY_AVAILABLE";
+  | "MEETING_SUMMARY_AVAILABLE"
+  | "MEETING_ACTION_ASSIGNED";
 
 export type AppNotification = {
   id: string;
