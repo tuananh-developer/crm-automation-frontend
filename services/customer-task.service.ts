@@ -1,6 +1,6 @@
 import { apiClient } from "@/services/api-client";
 export type CustomerTask = {
- id:string; customerId:string|null; leadId:string|null; taskType:string; title:string; description:string|null;
+ id:string; customerId:string|null; leadId?:string|null; taskType:string; title:string; description:string|null;
  priority:"LOW"|"MEDIUM"|"HIGH"|"CRITICAL"; status:"OPEN"|"IN_PROGRESS"|"COMPLETED"|"CANCELLED";
  assignedTo:string|null; dueAt:string|null; notes:string|null; createdAt:string; completedAt:string|null;
  customer?:{id:string;name:string}|null; lead?:{id:string;firstName:string;lastName:string|null;companyName:string|null}|null; assignedUser?:{id:string;name:string}|null;
