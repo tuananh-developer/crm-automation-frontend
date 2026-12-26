@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "node scripts/start-standalone.mjs",
     "lint": "eslint",
-    "test": "node --test lib/workflow-polling.test.mjs components/customers/customer-polling-tabs.test.mjs"
+    "test": "node --test lib/workflow-polling.test.mjs lib/meeting-time.test.mjs components/customers/customer-polling-tabs.test.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "5.3.0",
