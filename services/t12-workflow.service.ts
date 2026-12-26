@@ -96,7 +96,7 @@ export const t12WorkflowService = {
   async confirmMeetingActionItem(
     actionItemId: string,
     payload: ConfirmMeetingActionItemRequest,
-  ): Promise<{ id: string; summaryId: string; status: string; confirmedBy: string }> {
+  ): Promise<{ id: string; summaryId: string; status: string; confirmedBy: string; assignedTo: string | null; taskId: string | null }> {
     const { data } = await apiClient.patch(
       `/sales-meetings/action-items/${encodeURIComponent(actionItemId)}/confirmation`,
       payload,
