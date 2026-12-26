@@ -243,6 +243,13 @@ export interface QuoteRecord {
   approvedBy: string | null;
   approvedAt: string | null;
   rejectionReason: string | null;
+  emailDeliveryStatus?: "NOT_SENT" | "PROCESSING" | "SENT" | "FAILED" | "UNKNOWN";
+  emailDeliveryAttempts?: number;
+  emailDeliveryStartedAt?: string | null;
+  emailSentTo?: string | null;
+  emailSentAt?: string | null;
+  emailProviderMessageId?: string | null;
+  emailLastError?: string | null;
   pricingSnapshot: Record<string, unknown>;
   createdAt: string;
   updatedAt: string;
